@@ -270,6 +270,39 @@
   margin: 0 0 1.15rem;
 }
 
+/* styles.css strips list markers site-wide (block layouts use ul/ol structurally) and only
+   restores them in default content, so blog bullets and numbers never showed: the
+   imported lists were intact, just drawn as plain lines (70 blogs, 2026-11-30). Same
+   treatment as the older article-detail block. */
+.article-details .article-details-body ul,
+.article-details .article-details-body ol {
+  padding-left: 1.35rem;
+}
+
+.article-details .article-details-body li + li {
+  margin-top: 0.5rem;
+}
+
+.article-details .article-details-body ul {
+  list-style: disc outside;
+}
+
+.article-details .article-details-body ol {
+  list-style: decimal outside;
+}
+
+.article-details .article-details-body ul ul {
+  list-style-type: circle;
+}
+
+.article-details .article-details-body ul ul ul {
+  list-style-type: square;
+}
+
+.article-details .article-details-body li > :is(ul, ol) {
+  margin: 0.5rem 0 0;
+}
+
 .article-details .article-details-body img {
   display: block;
   max-width: 100%;
