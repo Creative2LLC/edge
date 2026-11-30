@@ -60,7 +60,7 @@
   },
   "blog-hero": {
     "looks": "A blog-style page opening on a pale wash: title in a wide left column with the author, date and tag pills under it, an optional intro, and an optional navy side panel to the right with a heading, text and buttons.",
-    "use": "At the top of a blog page, or any page that should open like a blog. On a blog page the blank title, author, date and tags fill in from the blog itself.",
+    "use": "At the top of a blog page, or any page that should open like a blog. On a blog page the blank title, author, date, tags and background image fill in from the blog itself.",
     "on_request": true,
     "fields": {
       "heroTitle": "The page title; leave blank on a blog page.",

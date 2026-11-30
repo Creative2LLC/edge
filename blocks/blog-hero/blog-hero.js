@@ -3,11 +3,12 @@
    the page Hero's navy side panel to the right.
 
    On a blog page every blank field falls back to the blog itself (title from the
-   page, author, date and tags from the backend), and Blog Details below it drops
-   its own hero, so the page never shows two. On any other page it shows what was
-   authored. */
+   page, author, date, tags and header image from the backend), and Blog Details
+   below it drops its own hero, so the page never shows two. On any other page it
+   shows what was authored. */
 import { getMetadata } from '../../scripts/aem.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
+import createRemoteSafePicture from '../../scripts/remote-picture.js';
 import {
   readImageField,
   readLinkField,
@@ -26,6 +27,13 @@ import {
 
 const MAX_TAGS = 6;
 const AUTHOR_CONTENT_ROOT = '/content/edge';
+
+/* The on/off switch for every blog's header image, as Blog Details had before
+   the Blog Hero replaced its hero (shouldTemporarilyHideHeaderImage, 2026-05).
+   true: a blank Background Image shows the blog's own header image.
+   false: every blog shows the plain wash. A Background Image picked on a page
+   shows either way. */
+const SHOW_HEADER_IMAGE = true;
 
 /* Published rows, in model order. panelImageAlt has no row of its own: xwalk
    folds an `<image>Alt` field into its image's <img alt>. Add new fields at the
@@ -366,6 +374,27 @@ function pageTitle() {
   return normalizeText(getMetadata('og:title') || document.title);
 }
 
+/** Puts a picture behind the wash. The image is decorative: the title says it all. */
+function setBackground(block, picture, { dropOnError = false } = {}) {
+  const media = document.createElement('div');
+  media.className = 'blog-hero-background';
+  const img = picture.querySelector('img');
+  if (img) {
+    img.alt = '';
+    // A blog's image can be a DAM path the publish tier does not serve. The
+    // plain wash is a finished design; a broken image is not.
+    if (dropOnError) {
+      img.addEventListener('error', () => {
+        media.remove();
+        block.classList.remove('has-background');
+      }, { once: true });
+    }
+  }
+  media.append(picture);
+  block.prepend(media);
+  block.classList.add('has-background');
+}
+
 export default async function decorate(block) {
   const fields = readFields(block);
   const isBlog = looksLikeBlogPath() || Boolean(document.querySelector('main .article-details'));
@@ -407,17 +436,8 @@ export default async function decorate(block) {
   content.append(layout);
 
   const backgroundPicture = fields.backgroundImage.picture || null;
-  block.replaceChildren();
-  if (backgroundPicture) {
-    const media = document.createElement('div');
-    media.className = 'blog-hero-background';
-    const img = backgroundPicture.querySelector('img');
-    if (img) img.alt = '';
-    media.append(backgroundPicture);
-    block.append(media);
-    block.classList.add('has-background');
-  }
-  block.append(content);
+  block.replaceChildren(content);
+  if (backgroundPicture) setBackground(block, backgroundPicture);
 
   // The byline and tags paint now from what was authored, then fill from the
   // blog's record where a field was left blank.
@@ -435,9 +455,25 @@ export default async function decorate(block) {
   const needsAuthor = !normalizeText(fields.author.value);
   const needsDate = !normalizeText(fields.date.value);
   const needsTags = fields.showTags && !authoredTags.length;
-  if (!isBlog || !(needsAuthor || needsDate || needsTags)) return;
+  const needsImage = SHOW_HEADER_IMAGE && !backgroundPicture;
+  if (!isBlog || !(needsAuthor || needsDate || needsTags || needsImage)) return;
+
+  // Hold the photo's height while the blog's record loads, so the page does not
+  // jump down when the image arrives. Every imported blog has one.
+  if (needsImage) block.classList.add('has-background');
 
   const article = await fetchArticle();
+  const headerImage = needsImage && (article?.header_image || article?.thumbnail);
+  if (headerImage) {
+    setBackground(
+      block,
+      createRemoteSafePicture(headerImage, '', true, [{ width: '750' }, { width: '1600' }]),
+      { dropOnError: true },
+    );
+  } else if (needsImage) {
+    block.classList.remove('has-background');
+  }
+
   if (!article) return;
   renderMeta(
     needsAuthor ? article.author : fields.author.value,

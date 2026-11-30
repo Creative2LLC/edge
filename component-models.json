@@ -1581,7 +1581,7 @@
         "valueType": "string",
         "name": "backgroundImage",
         "label": "Background Image (Optional)",
-        "description": "Shown faintly behind the pale wash. Leave blank for the plain wash, as on resource pages.",
+        "description": "Shown faintly behind the pale wash. Leave blank on a blog page to use the blog's own header image; blank on any other page shows the plain wash.",
         "multi": false
       },
       {
