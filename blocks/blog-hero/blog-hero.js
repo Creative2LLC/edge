@@ -30,10 +30,15 @@ const AUTHOR_CONTENT_ROOT = '/content/edge';
 
 /* The on/off switch for every blog's header image, as Blog Details had before
    the Blog Hero replaced its hero (shouldTemporarilyHideHeaderImage, 2026-05).
-   true: a blank Background Image shows the blog's own header image.
+   true: a blank Background Image shows the blog's own header image, unless the
+   page's Header Image tab says Hide.
    false: every blog shows the plain wash. A Background Image picked on a page
    shows either way. */
 const SHOW_HEADER_IMAGE = true;
+
+/* The Header Image tab's Hide value. Read by value, so it holds on any page
+   whatever its row count. */
+const HIDE_HEADER_IMAGE = 'header-image-hide';
 
 /* Published rows, in model order. panelImageAlt has no row of its own: xwalk
    folds an `<image>Alt` field into its image's <img alt>. Add new fields at the
@@ -56,6 +61,8 @@ const ROW = {
   panelSecondaryLink: 14,
   panelFooterText: 15,
   panelImage: 16,
+  // Added 2026-11-30. Pages published before then have no row: the blog's image shows.
+  headerImage: 17,
 };
 
 const CHOICE_RE = /^(show|hide)$/i;
@@ -108,6 +115,8 @@ function readFields(block) {
     showBreadcrumbs: normalizeText(text('showBreadcrumbs').value).toLowerCase() === 'show',
     breadcrumbs: text('breadcrumbs'),
     backgroundImage: readImageField(block, 'backgroundImage', at('backgroundImage')),
+    hideHeaderImage: normalizeText(text('headerImage').value).toLowerCase() === HIDE_HEADER_IMAGE
+      || rows.some((row) => normalizeText(row.textContent).toLowerCase() === HIDE_HEADER_IMAGE),
     panel: {
       title: text('panelTitle'),
       text: rich('panelText'),
@@ -455,7 +464,7 @@ export default async function decorate(block) {
   const needsAuthor = !normalizeText(fields.author.value);
   const needsDate = !normalizeText(fields.date.value);
   const needsTags = fields.showTags && !authoredTags.length;
-  const needsImage = SHOW_HEADER_IMAGE && !backgroundPicture;
+  const needsImage = SHOW_HEADER_IMAGE && !fields.hideHeaderImage && !backgroundPicture;
   if (!isBlog || !(needsAuthor || needsDate || needsTags || needsImage)) return;
 
   // Hold the photo's height while the blog's record loads, so the page does not

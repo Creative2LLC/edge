@@ -121,7 +121,7 @@
           "valueType": "string",
           "name": "backgroundImage",
           "label": "Background Image (Optional)",
-          "description": "Shown faintly behind the pale wash. Leave blank on a blog page to use the blog's own header image; blank on any other page shows the plain wash.",
+          "description": "Shown faintly behind the pale wash. Leave blank on a blog page to use the blog's own header image (turn that off on the Header Image tab); blank on any other page shows the plain wash.",
           "multi": false
         },
         {
@@ -193,6 +193,29 @@
           "valueType": "string",
           "name": "panelImageAlt",
           "label": "Side Panel Image Alt",
+          "value": ""
+        },
+        {
+          "component": "tab",
+          "name": "tabHeaderImage",
+          "label": "Header Image"
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "headerImage",
+          "label": "Blog Header Image",
+          "description": "On a blog page, a blank Background Image shows the blog's own header image. Choose Hide to show the plain wash on this blog only.",
+          "options": [
+            {
+              "name": "Show the blog's image (Default)",
+              "value": ""
+            },
+            {
+              "name": "Hide",
+              "value": "header-image-hide"
+            }
+          ],
           "value": ""
         }
       ]
