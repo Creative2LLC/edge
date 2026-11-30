@@ -760,6 +760,39 @@ function renderApiList(block, config) {
   let activeController = null;
   let requestToken = 0;
 
+  // Several areas can be on at once (client, 2026-11-30): a pill toggles, the API returns
+  // blogs in ANY of the chosen areas (whereIn), and "All articles" clears them. The pills are
+  // built once and only re-marked after each response; rebuilding them knocked keyboard focus
+  // off the pill just pressed, which matters now that picking areas takes several presses.
+  let areaButtons = [];
+  const syncAreaPills = () => {
+    areaButtons.forEach(({ value, button }) => {
+      const active = value
+        ? state.selectedAudience.has(value)
+        : state.selectedAudience.size === 0;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  };
+  areaButtons = [{ value: '', label: 'All articles' }, ...BLOG_AREAS].map((option) => {
+    const value = normalizeToken(option.value);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'article-list-area-pill';
+    button.textContent = option.label;
+    button.addEventListener('click', () => {
+      if (!value) state.selectedAudience.clear();
+      else if (state.selectedAudience.has(value)) state.selectedAudience.delete(value);
+      else state.selectedAudience.add(value);
+      syncAreaPills();
+      syncUrlState(false);
+      refreshArticles(true);
+    });
+    areaPills.append(button);
+    return { value, button };
+  });
+  syncAreaPills();
+
   const updateFilters = (filters = {}) => {
     const audiences = filters.areas || [];
     const issues = filters.topics || [];
@@ -784,26 +817,7 @@ function renderApiList(block, config) {
     optionLabels.tags = new Map(
       (filters.tags || []).map((option) => [normalizeToken(option.slug), option.name]),
     );
-    areaPills.replaceChildren();
-    const allAreas = [{ value: '', label: 'All articles' }, ...BLOG_AREAS];
-    allAreas.forEach((option) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'article-list-area-pill';
-      const active = option.value === ''
-        ? state.selectedAudience.size === 0
-        : state.selectedAudience.has(normalizeToken(option.value));
-      button.classList.toggle('is-active', active);
-      button.setAttribute('aria-pressed', String(active));
-      button.textContent = option.label;
-      button.addEventListener('click', () => {
-        state.selectedAudience.clear();
-        if (option.value) state.selectedAudience.add(normalizeToken(option.value));
-        syncUrlState(false);
-        refreshArticles(true);
-      });
-      areaPills.append(button);
-    });
+    syncAreaPills();
     syncFilterControls();
   };
   const updateSorting = (sorting = {}, appliedSort = DEFAULT_LIST_SORT) => {
@@ -833,6 +847,7 @@ function renderApiList(block, config) {
         if (facet === 'type') state.selectedType.delete(value);
         if (facet === 'programs') state.selectedPrograms.delete(value);
         if (facet === 'tags') state.selectedTags.delete(value);
+        syncAreaPills();
         syncFilterControls();
         syncUrlState();
         refreshArticles(true);
@@ -995,6 +1010,7 @@ function renderApiList(block, config) {
     state.selectedPrograms.clear();
     state.selectedTags.clear();
     searchInput.value = '';
+    syncAreaPills();
     syncFilterControls();
     syncUrlState();
     loadArticles(true);
