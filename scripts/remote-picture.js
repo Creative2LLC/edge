@@ -27,6 +27,50 @@ export function resolveDamAssetUrl(src) {
   return match ? `${AEM_PUBLISH_ORIGIN}${match[0]}` : value;
 }
 
+/* AEM writes this web copy of every DAM image on upload (up to 1280px, JPEG). */
+const DAM_WEB_RENDITION = '/_jcr_content/renditions/cq5dam.web.1280.1280.jpeg';
+
+/**
+ * The URL to SHOW a DAM photo at: its 1280px web copy, not the original.
+ *
+ * The originals are whatever was uploaded. Measured on /about/ncmec-news
+ * 2026-11-30: 12 blog cards about 324px wide pulled 42.6 MB, the largest
+ * single hero 14.4 MB, and decoding them stalled scrolling and the animations.
+ * All 418 blog images have the web copy: 494 MB of originals become 71 MB
+ * (1.2 MB -> 175 KB on average).
+ *
+ * JPEG only: a PNG may need its transparency and a GIF its animation, and the
+ * web copy is a flat JPEG. Download links keep resolveDamAssetUrl, which
+ * always serves the original file. On an author host this changes nothing.
+ */
+export function resolveDamImageUrl(src) {
+  const value = resolveDamAssetUrl(src);
+  if (!value.startsWith(`${AEM_PUBLISH_ORIGIN}/content/dam/`)) return value;
+  // Already a rendition (or any other node under the asset): leave it alone.
+  if (/\/_?jcr(:|_)content\//i.test(value)) return value;
+  return /\.jpe?g$/i.test(value) ? `${value}${DAM_WEB_RENDITION}` : value;
+}
+
+/**
+ * Shows `img` from its DAM web copy, falling back to the original if the copy
+ * is missing (an asset AEM has not finished processing, say).
+ */
+export function setDamImageSrc(img, src) {
+  const original = resolveDamAssetUrl(src);
+  const shown = resolveDamImageUrl(src);
+  img.decoding = 'async';
+  if (shown !== original) {
+    // Registered before any caller's own error handler, and it stops them: a
+    // missing web copy is not a missing image. If the original fails too, that
+    // second error reaches them as usual.
+    img.addEventListener('error', (event) => {
+      event.stopImmediatePropagation();
+      img.src = original;
+    }, { once: true });
+  }
+  img.src = shown;
+}
+
 /**
  * createOptimizedPicture(), but safe for images hosted somewhere else.
  *
@@ -81,9 +125,9 @@ export default function createRemoteSafePicture(src, alt = '', eager = false, br
 
   const picture = document.createElement('picture');
   const img = document.createElement('img');
-  img.src = value;
   img.alt = alt;
   img.loading = eager ? 'eager' : 'lazy';
+  setDamImageSrc(img, value);
   picture.append(img);
 
   return picture;
