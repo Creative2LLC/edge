@@ -55,7 +55,7 @@ const TYPE_THEMES = {
     abbr: 'PDF',
     badgeLabel: 'PDF',
     title: 'Download PDF',
-    format: 'PDF Document',
+    format: 'PDF',
     contains: 'This download contains:',
   },
   word: {
@@ -63,7 +63,7 @@ const TYPE_THEMES = {
     abbr: 'DOC',
     badgeLabel: 'Word Document',
     title: 'Download Document',
-    format: 'Word Document',
+    format: 'Word',
     contains: 'This document contains:',
   },
   powerpoint: {
@@ -73,7 +73,7 @@ const TYPE_THEMES = {
     abbr: 'PPT',
     badgeLabel: 'Presentation',
     title: 'Download PowerPoint',
-    format: 'Presentation (PowerPoint)',
+    format: 'PowerPoint',
     contains: 'This presentation contains:',
   },
   spreadsheet: {
@@ -81,7 +81,7 @@ const TYPE_THEMES = {
     abbr: 'XLS',
     badgeLabel: 'Spreadsheet',
     title: 'Download Spreadsheet',
-    format: 'Spreadsheet (Excel)',
+    format: 'Excel',
     contains: 'This spreadsheet contains:',
   },
   bundle: {
@@ -89,7 +89,7 @@ const TYPE_THEMES = {
     abbr: 'ZIP',
     badgeLabel: 'Bundle',
     title: 'Download Bundle',
-    format: 'Download Bundle',
+    format: 'ZIP',
     contains: 'This bundle contains:',
   },
   video: {
@@ -1323,22 +1323,11 @@ function buildTypeIcon(entry) {
   return icon;
 }
 
+// Format is the file's format (PDF, Word, PowerPoint, Excel, ZIP, Video), never the
+// resource type: "Financials (PDF)" read as a format was the client's complaint
+// (2026-12-01). An unknown file type shows no Format row.
 function informativeFormatValue(entry) {
-  const override = normalizeText(entry.item.informativeFormatText);
-  if (override) return override;
-
-  const resourceType = normalizeText(entry.resource?.resource_type_label);
-  const { typeKey, theme } = entry;
-  if (!resourceType) return theme.format;
-
-  if (typeKey === 'pdf' && !/pdf/i.test(resourceType)) return `${resourceType} (PDF)`;
-  if (typeKey === 'video' && !/video/i.test(resourceType)) return `${resourceType} (Video)`;
-  if (typeKey === 'powerpoint' && !/(presentation|powerpoint)/i.test(resourceType)) {
-    return `${resourceType} (PowerPoint)`;
-  }
-  if (typeKey === 'word' && !/(word|doc)/i.test(resourceType)) return `${resourceType} (Word)`;
-
-  return resourceType;
+  return normalizeText(entry.item.informativeFormatText) || entry.theme.format;
 }
 
 function labelListText(value) {
@@ -1667,11 +1656,18 @@ function formatDuration(value) {
   return rest ? `${hourText} ${rest} Min` : hourText;
 }
 
+// A General resource with no audience tags is for everyone, and says so; the
+// importer and the backend form leave its audience blank on purpose.
+function audienceFallback(resource) {
+  return resource?.section === 'general' ? 'General' : '';
+}
+
 function informativeMetaValues(entry) {
   const { resource } = entry;
   return {
     audience: normalizeText(entry.item.informativeAudienceText)
-      || labelListText(resource?.audience_labels),
+      || labelListText(resource?.audience_labels)
+      || audienceFallback(resource),
     time: normalizeText(entry.item.informativeTimeText)
       || normalizeText(resource?.duration_label),
     format: informativeFormatValue(entry),

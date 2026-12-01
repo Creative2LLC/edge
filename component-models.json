@@ -23494,7 +23494,7 @@
         "valueType": "string",
         "name": "informativeAudienceText",
         "label": "Audience Override",
-        "description": "Audience text for Horizontal and Informative cards. A new Download Item starts with General. Clear it to use the resource audience tags; hidden when there are none.",
+        "description": "Audience text for Horizontal and Informative cards. A new Download Item starts with General. Clear it to use the resource audience tags (General for a General resource with none).",
         "value": ""
       },
       {
@@ -23510,7 +23510,7 @@
         "valueType": "string",
         "name": "informativeFormatText",
         "label": "Format Override",
-        "description": "Format text for Horizontal and Informative cards. A new Download Item starts with PDF, so change it for a Word, PowerPoint, ZIP or video file. Clear it to use the file type and resource type.",
+        "description": "Optional. Leave blank to show the file's format: PDF, Word, PowerPoint, Excel, ZIP or Video.",
         "value": ""
       },
       {

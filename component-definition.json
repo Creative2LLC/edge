@@ -2670,8 +2670,7 @@
                 "template": {
                   "name": "Download Item",
                   "model": "resource-download-item",
-                  "informativeAudienceText": "General",
-                  "informativeFormatText": "PDF"
+                  "informativeAudienceText": "General"
                 }
               }
             }
