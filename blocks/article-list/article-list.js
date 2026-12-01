@@ -28,6 +28,8 @@ const ARTICLE_SORTS = [
   { value: 'title_asc', label: 'A-Z' },
   { value: 'title_desc', label: 'Z-A' },
 ];
+// Offered only while a search is typed (the API's default order for a search).
+const RELEVANCE_SORT = { value: 'relevance', label: 'Best match' };
 
 // "Browse by area" is this fixed list (client, 2026-11-20), in this order, whether or not
 // any blog carries an area yet. The values are the backend's primary_area slugs
@@ -821,10 +823,15 @@ function renderApiList(block, config) {
     syncFilterControls();
   };
   const updateSorting = (sorting = {}, appliedSort = DEFAULT_LIST_SORT) => {
-    setFilterOptions(sortSelect, 'Sort', ARTICLE_SORTS);
+    // While a search is typed the API lists best matches first (applied sort
+    // "relevance") unless a sort was picked, so the menu offers that too.
+    const searching = appliedSort === RELEVANCE_SORT.value || Boolean(state.query.trim());
+    setFilterOptions(sortSelect, 'Sort', searching ? [RELEVANCE_SORT, ...ARTICLE_SORTS] : ARTICLE_SORTS);
     const fallbackSort = normalizeArticleSort(sorting.default || DEFAULT_LIST_SORT);
     if (!state.hasExplicitSort) {
-      state.sort = normalizeArticleSort(appliedSort || fallbackSort, fallbackSort);
+      state.sort = appliedSort === RELEVANCE_SORT.value
+        ? RELEVANCE_SORT.value
+        : normalizeArticleSort(appliedSort || fallbackSort, fallbackSort);
     } else {
       state.sort = normalizeArticleSort(state.sort, fallbackSort);
     }
@@ -996,8 +1003,11 @@ function renderApiList(block, config) {
     applyFacet(tagSelect, state.selectedPrograms);
   });
   sortSelect.addEventListener('change', () => {
-    state.sort = normalizeArticleSort(sortSelect.value);
-    state.hasExplicitSort = true;
+    // "Best match" is what a search gets by default, so picking it un-picks a sort.
+    state.hasExplicitSort = sortSelect.value !== RELEVANCE_SORT.value;
+    state.sort = state.hasExplicitSort
+      ? normalizeArticleSort(sortSelect.value)
+      : RELEVANCE_SORT.value;
     syncUrlState();
     loadArticles(true);
   });

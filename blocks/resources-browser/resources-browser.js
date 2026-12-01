@@ -28,6 +28,9 @@ import {
 import { bindGatedLink } from '../../scripts/resource-gate.js';
 import { facetLabels } from '../../scripts/resource-taxonomy.js';
 
+// The API's order for a search when no sort is picked ("Best match").
+const RELEVANCE_SORT = 'relevance';
+
 const LEGACY_BLOCK_LABELS = {
   heading: ['heading', 'title'],
   bodyText: ['body text', 'description', 'intro text', 'intro', 'summary'],
@@ -1932,7 +1935,10 @@ function renderApiBrowser(block, config) {
     setFilterOptions(sortSelect, 'Sort', options);
     const fallbackSort = normalizeListSort(sorting.default || DEFAULT_LIST_SORT);
     if (!state.hasExplicitSort) {
-      state.sort = normalizeListSort(appliedSort || fallbackSort, fallbackSort);
+      // A search lists best matches first; the API then offers "Best match" too.
+      state.sort = appliedSort === RELEVANCE_SORT
+        ? RELEVANCE_SORT
+        : normalizeListSort(appliedSort || fallbackSort, fallbackSort);
     } else {
       state.sort = normalizeListSort(state.sort, fallbackSort);
     }
@@ -2118,8 +2124,9 @@ function renderApiBrowser(block, config) {
     applyFacet(lengthSelect, state.selectedLength);
   });
   sortSelect.addEventListener('change', () => {
-    state.sort = normalizeListSort(sortSelect.value);
-    state.hasExplicitSort = true;
+    // "Best match" is what a search gets by default, so picking it un-picks a sort.
+    state.hasExplicitSort = sortSelect.value !== RELEVANCE_SORT;
+    state.sort = state.hasExplicitSort ? normalizeListSort(sortSelect.value) : RELEVANCE_SORT;
     syncUrlState();
     loadResources(true);
   });
