@@ -2,6 +2,16 @@ import { createOptimizedPicture } from './aem.js';
 
 const AEM_PUBLISH_ORIGIN = 'https://publish-p171653-e1855116.adobeaemcloud.com';
 
+/** Spaces and other non-URL characters encoded once; an already-encoded path stays as it is. */
+function encodeDamPath(path) {
+  try {
+    return encodeURI(decodeURI(path));
+  } catch {
+    // A bare "%" that is not an escape: encode just the spaces.
+    return path.replace(/ /g, '%20');
+  }
+}
+
 /**
  * Point a /content/dam/ path at the tier that actually serves it.
  *
@@ -15,6 +25,12 @@ const AEM_PUBLISH_ORIGIN = 'https://publish-p171653-e1855116.adobeaemcloud.com';
  *
  * On an author host the DAM path already resolves against the current origin,
  * and unpublished assets exist ONLY there, so leave it untouched.
+ *
+ * DAM file names can contain spaces ("blog-dna-solving-the murder-of-mary-
+ * theresa.png"; 21 of 427 blog images on 2026-12-01). The path runs to its
+ * query, fragment or a quote, not to the first space, and is percent-encoded.
+ * Stopping at the space requested ".../blog-dna-solving-the", a 404, so the
+ * Blog Hero dropped its photo and the blog's cards showed none.
  */
 export function resolveDamAssetUrl(src) {
   const value = `${src || ''}`.trim();
@@ -23,8 +39,8 @@ export function resolveDamAssetUrl(src) {
     return value;
   }
 
-  const match = value.match(/\/content\/dam\/[^?#"'\s]+/);
-  return match ? `${AEM_PUBLISH_ORIGIN}${match[0]}` : value;
+  const match = value.match(/\/content\/dam\/[^?#"']+/);
+  return match ? `${AEM_PUBLISH_ORIGIN}${encodeDamPath(match[0].trim())}` : value;
 }
 
 /* AEM writes this web copy of every DAM image on upload (up to 1280px, JPEG). */
