@@ -644,7 +644,8 @@ function buildResourceCard(resource, row) {
 
   if (resource.title) {
     const titleEl = document.createElement('h3');
-    titleEl.className = 'resources-card-title';
+    // Shared listing-card title size (24px), same as the blog and resource browsers.
+    titleEl.className = 'resources-card-title u-card-title';
     applyRichText(titleEl, resource.titleSource, resource.titleHtml, resource.title);
     content.append(titleEl);
   }

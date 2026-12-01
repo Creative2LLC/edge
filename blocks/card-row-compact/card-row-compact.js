@@ -109,7 +109,8 @@ function buildCard(data) {
   // Title
   if (data.titleField.value || data.titleField.source) {
     const h3 = document.createElement('h3');
-    h3.className = 'card-row-compact-card-title';
+    // Shared listing-card title size (24px), same as the blog and resource browsers.
+    h3.className = 'card-row-compact-card-title u-card-title';
     if (data.titleColor) h3.style.color = data.titleColor;
     if (data.titleField.source) {
       moveInstrumentation(data.titleField.source, h3);
@@ -136,8 +137,10 @@ function buildCard(data) {
   }
 
   // Link — Text link unless a style was picked in Link Style (the old link colour field,
-  // whose hex values are ignored). One with nowhere to go is not published; in the
-  // editor it still shows, disabled, so the author can see the URL is missing.
+  // whose hex values are ignored). One with nowhere to go is not published. In the
+  // editor it still shows, in the style picked, with a note that the URL is missing.
+  // (It used to show disabled, and the disabled look paints over every style, so
+  // changing Link Style on a card without a URL seemed to do nothing.)
   const linkText = data.linkTextField.value;
   const linkHref = data.linkUrlField.value;
   const isEditor = Boolean(document.querySelector('[data-aue-resource]'));
@@ -145,15 +148,17 @@ function buildCard(data) {
     const link = document.createElement(linkHref ? 'a' : 'span');
     link.className = 'card-row-compact-card-link';
     link.textContent = linkText;
-    if (linkHref) {
-      link.href = linkHref;
-    } else {
-      link.setAttribute('aria-disabled', 'true');
-      link.title = 'Add a URL to publish this link';
-    }
     applyButtonStyle(link, resolveExplicitButtonStyle(data.linkStyle, 'text-link'));
     if (data.linkTextField.source) moveInstrumentation(data.linkTextField.source, link);
     content.append(link);
+    if (linkHref) {
+      link.href = linkHref;
+    } else {
+      const note = document.createElement('p');
+      note.className = 'card-row-compact-card-link-missing';
+      note.textContent = 'No Link URL yet, so this link is hidden on the live page.';
+      content.append(note);
+    }
   }
 
   card.append(content);

@@ -99,6 +99,19 @@
   margin-top: auto;
 }
 
+/* Editor-only: the card has Link Text but no Link URL. A note, not a control, on a
+   light chip so it reads on any card colour. */
+.card-row-compact .card-row-compact-card-link-missing {
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px dashed var(--ncmec-red);
+  border-radius: 6px;
+  background-color: var(--ncmec-white);
+  color: var(--ncmec-red);
+  font-size: var(--body-sm-size);
+  line-height: 1.35;
+}
+
 /* === Responsive === */
 
 /* Tablet */
