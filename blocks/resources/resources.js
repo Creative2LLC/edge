@@ -771,6 +771,44 @@ async function loadApiResources(config) {
     .map((item) => ({ data: mapApiResource(item), row: null }));
 }
 
+// A resource's own landing page: /resources/<library>-resources/<slug>, under /es too,
+// and /content/edge/... with .html in the editor. Hub pages (/resources/missing-children-
+// issues) do not match, so they keep the newest resources.
+const RESOURCE_PAGE = /\/resources\/[a-z0-9-]+-resources\/([^/?#]+?)(?:\.html)?\/?$/i;
+
+function resourcePageSlug(pathname = window.location.pathname) {
+  const slug = pathname.match(RESOURCE_PAGE)?.[1] || '';
+  try { return decodeURIComponent(slug); } catch { return slug; }
+}
+
+/**
+ * On a resource's own page: the resources most like it. Picked pages (and typed slugs)
+ * come first, in order, then the backend fills the rest by shared audience, topic, type
+ * and tags: the page's record and its `related_articles`, the endpoint Related Blogs and
+ * Resources Carousel use. Null when the page has no published record yet, so the caller
+ * can fall back to the newest.
+ */
+async function loadRelatedResources(config, slug) {
+  const apiRoot = normalizeApiBaseUrl(config.apiBaseUrl);
+  if (!apiRoot || !slug) return null;
+
+  // The backend caps related_limit at 12.
+  const limit = Math.min(parseIntSafe(config.limit, 6), 12);
+  const url = new URL(`/api/resources/${encodeURIComponent(slug)}`, `${apiRoot}/`);
+  url.searchParams.set('related_limit', String(limit));
+  url.searchParams.set('locale', currentSiteLocale());
+  [...new Set([...(config.pins || []), ...parseList(config.selected)])]
+    .forEach((pin) => url.searchParams.append('related_pins[]', pin));
+
+  const response = await fetch(url.toString(), { headers: { Accept: 'application/json' } });
+  if (!response.ok) return null;
+  const payload = await response.json();
+  const related = payload.data?.related_articles || [];
+  return related.length
+    ? related.slice(0, limit).map((item) => ({ data: mapApiResource(item), row: null }))
+    : null;
+}
+
 async function decorateBlock(block, pins = []) {
   const configRows = extractConfigRows(block);
   const settings = parseKeyValueLines(readConfigField(configRows, 'settings', [5, 4]));
@@ -822,6 +860,14 @@ async function decorateBlock(block, pins = []) {
     })
     .filter(Boolean);
 
+  // On a resource's own page, with no cards authored and no tag presets, the block shows
+  // the resources most like this one (the landing template's default). Picked pages
+  // still lead. Authored cards or presets keep the block exactly as configured.
+  const presets = [config.audiencePreset, config.issuePreset, config.typePreset, config.tagPreset,
+    config.languagePreset, config.programPreset, config.gradeAgePreset];
+  const relatedSlug = resources.length === 0 && !presets.some(Boolean) ? resourcePageSlug() : '';
+  if (relatedSlug && !config.apiBaseUrl) config.apiBaseUrl = getSiteSearchConfig().apiBaseUrl;
+
   if (config.apiBaseUrl) {
     // This block builds its whole DOM only after the API answers, so without a
     // placeholder the section is simply absent for the length of the request.
@@ -844,7 +890,11 @@ async function decorateBlock(block, pins = []) {
     });
 
     try {
-      resources = await loadApiResources(config);
+      // No published record for this page yet (or nothing related): the newest, as before,
+      // without the page itself.
+      const related = relatedSlug ? await loadRelatedResources(config, relatedSlug) : null;
+      resources = related ?? (await loadApiResources(config))
+        .filter((item) => !relatedSlug || item.data.slug !== relatedSlug);
     } catch (error) {
       // Fall back to inline-authored cards when the API is unavailable.
     }
