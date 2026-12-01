@@ -2034,9 +2034,20 @@ export default async function decorate(block) {
   // as candidates — settle them against the API before anything else. Skip
   // this when the item already has a file (the file is authoritative), which
   // also avoids probing a plain title like "test" as if it were a slug.
+  //
+  // A cell holding this page's own slug (the backend stamps Resource Slug on every item it
+  // writes) is never copy, so it is claimed first, without the API. Items with a file are
+  // never sent to the API, and the stamped slug used to come out as the button label (a
+  // short slug) or as a line of the description (a long one).
+  const ownSlugs = new Set([config.slug, slugFromPathname()]
+    .map((slug) => normalizeText(slug).toLowerCase()).filter(Boolean));
   await Promise.all(items.map(async (item) => {
     if (!item.textEntries) return;
-    if (!item.fileHref && !item.videoUrl) {
+    const ownSlug = (item.slugCandidates || [])
+      .find((candidate) => ownSlugs.has(candidate.toLowerCase()));
+    if (ownSlug) {
+      item.resourceSlug = ownSlug;
+    } else if (!item.fileHref && !item.videoUrl) {
       const resolved = await resolveSlugCandidates(item, config.apiBaseUrl);
       if (resolved) item.resourceSlug = resolved.slug;
     }
