@@ -85,6 +85,7 @@ export default {
           'mental-health-professionals',
           'native-indigenous-tribal',
           'policymakers',
+          'supporters',
           'survivors',
         ],
         issue: [
@@ -246,6 +247,17 @@ export default {
         labels: {
           prevention: 'Survivors',
           general: 'Survivors',
+        },
+        sections: [
+          'general',
+        ],
+      },
+      {
+        value: 'supporters',
+        label: 'Supporters',
+        labels: {
+          prevention: 'Supporters',
+          general: 'Supporters',
         },
         sections: [
           'general',

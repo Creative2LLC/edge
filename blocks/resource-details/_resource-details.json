@@ -126,6 +126,10 @@
               "value": "policymakers"
             },
             {
+              "name": "Supporters",
+              "value": "supporters"
+            },
+            {
               "name": "Survivors",
               "value": "survivors"
             }
