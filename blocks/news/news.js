@@ -65,7 +65,8 @@ const BLOG_FILTER_PARAM = {
 // namespaced like theirs, then the page it links to. A published page finds the mode by
 // value; its link is the row right after it.
 const VIEW_MORE_RE = /^news-more-(expand|link)$/;
-const DEFAULT_VIEW_MORE_HREF = '/blog';
+// The blog browser. The old /blog listing was unpublished on 2026-12-01.
+const DEFAULT_VIEW_MORE_HREF = '/about/ncmec-news';
 
 // "Pull From Blog" is the last field of an article: image, title, subtitle, link, tags,
 // imageAlt, linkStyle, blog.

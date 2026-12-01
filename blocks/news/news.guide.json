@@ -12,12 +12,12 @@
       "blogFilter": "Limits blogFeed to one area, topic, story type or program, e.g. a topic page's own topic. Empty = any topic.",
       "featuredMode": "featured shows the first card large; none (default) keeps every card the same size.",
       "viewMoreMode": "news-more-expand (default) reveals the extra cards in place; news-more-link turns the button into a link and shows only the first cards.",
-      "viewMoreLink": "Only with news-more-link: the page the button opens. Empty = the blog browser (/blog)."
+      "viewMoreLink": "Only with news-more-link: the page the button opens. Empty = the blog browser (/about/ncmec-news)."
     }
   },
   "news-article": {
     "fields": {
-      "blog": "A blog page to fill this card from (/content/edge/resources/Blogs/…): its image, title, summary and tags. Anything typed in the other fields wins.",
+      "blog": "A blog page to fill this card from (/content/edge/about/ncmec-news/…): its image, title, summary and tags. Anything typed in the other fields wins.",
       "title": "Only when not pulling from a blog: the article title.",
       "subtitle": "Only when not pulling from a blog: one or two sentences.",
       "link": "Only when not pulling from a blog: where the card goes.",

@@ -285,7 +285,7 @@
           "valueType": "string",
           "name": "viewMoreLink",
           "label": "View More Link (Optional)",
-          "description": "Where the View More button goes when it links. Leave blank for the blog browser (/blog)."
+          "description": "Where the View More button goes when it links. Leave blank for the blog browser (/about/ncmec-news)."
         }
       ]
     },
