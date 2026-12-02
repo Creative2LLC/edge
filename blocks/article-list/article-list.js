@@ -425,17 +425,24 @@ function buildArticleHref(article, config) {
   return resolveSiteHref(own);
 }
 
+let articleTitleSeq = 0;
+
 function buildCard(article, index = 0, config = {}) {
   const card = document.createElement('article');
   card.className = 'article-list-card';
   card.style.setProperty('--article-card-index', String(index % 12));
   const linkHref = buildArticleHref(article, config);
 
+  // The whole card opens the article. The cover is for the mouse and touch only
+  // (tabindex -1, aria-hidden): it used to be a second focusable link, so keyboard
+  // users tabbed twice per card and screen readers heard every article twice.
+  // "Read More" below is the one real link, described by the title (2026-12-02).
   if (linkHref) {
     const cover = document.createElement('a');
     cover.className = 'article-list-card-link-cover';
     cover.href = linkHref;
-    cover.setAttribute('aria-label', article.title || 'Open article');
+    cover.tabIndex = -1;
+    cover.setAttribute('aria-hidden', 'true');
     card.append(cover);
   }
 
@@ -470,6 +477,8 @@ function buildCard(article, index = 0, config = {}) {
   // Shared listing-card title size (24px); the list view keeps its larger heading.
   title.className = 'article-list-card-title u-card-title';
   title.textContent = article.title || 'Article';
+  articleTitleSeq += 1;
+  title.id = `article-list-card-title-${articleTitleSeq}`;
   body.append(title);
 
   const excerptText = cardExcerpt(article);
@@ -485,6 +494,8 @@ function buildCard(article, index = 0, config = {}) {
     link.className = 'article-list-card-link';
     link.href = linkHref;
     link.textContent = 'Read More';
+    // Every card says "Read More": the title says which article.
+    link.setAttribute('aria-describedby', title.id);
     // The shared text-link style draws its own arrow; the block no longer does.
     applyButtonStyle(link, 'text-link');
     body.append(link);
