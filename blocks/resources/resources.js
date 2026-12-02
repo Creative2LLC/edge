@@ -18,6 +18,7 @@ import focusScrollableRegion from '../../scripts/a11y-utils.js';
 import { bindGatedLink } from '../../scripts/resource-gate.js';
 import { showSkeleton } from '../../scripts/skeleton.js';
 import getSiteSearchConfig from '../../scripts/site-search-config.js';
+import { observeCardTextBudget } from '../../scripts/card-text-budget.js';
 import {
   applyButtonStyle,
   isDarkSurface,
@@ -478,7 +479,10 @@ function mapApiResource(resource) {
     iconSrc: '',
     iconColor: '',
     title: resource.title || '',
-    subtitle: resource.excerpt || '',
+    // The card description: the top download's copy for an imported resource (its
+    // hero intro is blank on purpose), else the intro. The API already falls back.
+    subtitle: resource.card_excerpt || resource.excerpt || '',
+    fromLibrary: true,
     linkUrl: resource.primary_url || resource.detail_path || resource.download_url || resource.resource_url || '',
     detailUrl: resource.detail_path || '',
     downloadUrl: resource.download_url || resource.resource_url || '',
@@ -560,6 +564,8 @@ function buildResourceCard(resource, row) {
   const labels = resourceActionLabels();
   const card = document.createElement('div');
   card.className = 'resources-card';
+  // A library resource (picked or related) shares the listing cards' line budget.
+  if (resource.fromLibrary) card.classList.add('resources-card-library');
   if (row) {
     moveInstrumentation(row, card);
     setItemLabel(card, [resource.title, resource.subtitle]);
@@ -955,6 +961,17 @@ async function decorateBlock(block, pins = []) {
   });
   inner.append(cardsContainer);
   focusScrollableRegion(cardsContainer, 'Resource cards');
+  // Library cards: title + description within the same 5 lines as the Resource Browser
+  // and Related Blogs cards (scripts/card-text-budget.js). Hand-made cards are left as
+  // authored.
+  if (resources.some(({ data }) => data.fromLibrary)) {
+    observeCardTextBudget(cardsContainer, {
+      card: '.resources-card-library',
+      title: '.resources-card-title',
+      text: '.resources-card-subheading',
+      property: '--resources-card-text-lines',
+    });
+  }
 
   const emptyState = document.createElement('p');
   emptyState.className = 'resources-empty';

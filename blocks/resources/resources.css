@@ -236,6 +236,30 @@ main > .section > .resources-wrapper {
   margin: 0;
 }
 
+/* Library cards (picked or related resources) share the listing cards' 5-line budget:
+   the title is capped at all 5, and scripts/card-text-budget.js gives the description
+   what is left through --resources-card-text-lines. Both end in an ellipsis when cut.
+   Hand-made cards are not clamped. */
+.resources .resources-card-library .resources-card-title,
+.resources .resources-card-library .resources-card-subheading {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+}
+
+.resources .resources-card-library .resources-card-title {
+  -webkit-line-clamp: 5;
+}
+
+.resources .resources-card-library .resources-card-subheading {
+  -webkit-line-clamp: var(--resources-card-text-lines, 3);
+}
+
+/* The title used the whole budget. Has to beat the -webkit-box display above. */
+.resources .resources-card-library .resources-card-subheading[hidden] {
+  display: none;
+}
+
 .resources .resources-card-title p + p {
   margin-top: 0.25em;
 }
