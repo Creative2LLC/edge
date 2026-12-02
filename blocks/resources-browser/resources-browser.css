@@ -148,7 +148,7 @@ main > .section > .resources-browser-wrapper {
 
 .resources-browser .resources-browser-meta {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   gap: 16px;
   margin: 4px 0 30px;
@@ -156,6 +156,7 @@ main > .section > .resources-browser-wrapper {
 }
 
 .resources-browser .resources-browser-active-filters {
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -244,11 +245,13 @@ main > .section > .resources-browser-wrapper {
   color: var(--ncmec-blue-medium);
 }
 
+/* Left-aligned and the same size and weight as the blog listing's count
+   (.article-list-count), client 2026-12-02. */
 .resources-browser .resources-browser-count {
-  margin: 0 0 0 auto;
-  color: #6b6763;
-  font-size: var(--caption-size);
-  font-weight: 800;
+  margin: 0;
+  color: var(--ncmec-gray-dark);
+  font-size: var(--body-sm-size);
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -295,6 +298,7 @@ main > .section > .resources-browser-wrapper {
 }
 
 .resources-browser .resources-browser-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -544,8 +548,19 @@ main > .section > .resources-browser-wrapper {
   max-width: 760px;
 }
 
+/* The whole card is clickable (resources-browser.js addCardCover): a mouse/touch-only
+   cover over the card. The real link sits above it, so a click on its own text is an
+   ordinary link click and keyboard focus lands on it. */
+.resources-browser .resources-browser-card-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
 /* Card link: the Text link style from the button standard; this only places it. */
 .resources-browser .resources-browser-card-link {
+  position: relative;
+  z-index: 2;
   width: fit-content;
   margin-top: auto;
 }
@@ -645,10 +660,6 @@ main > .section > .resources-browser-wrapper {
   .resources-browser .resources-browser-meta {
     align-items: flex-start;
     flex-direction: column;
-  }
-
-  .resources-browser .resources-browser-count {
-    margin-left: 0;
   }
 
   .resources-browser .resources-browser-cards,

@@ -871,6 +871,34 @@ function appendResourceCardImage(card, resource) {
   card.append(imageWrap);
 }
 
+let cardTitleSeq = 0;
+
+/**
+ * The whole card opens the resource, like the blog cards (client, 2026-12-02).
+ *
+ * The cover is for the mouse and touch only: tabindex -1 and aria-hidden, so keyboard
+ * and screen-reader users still meet ONE link per card — its label, described by the
+ * title — not the same destination twice. The link's own ::after (text-link arrow) and
+ * ::before (gated padlock) are taken, which is why this is an element. A download goes
+ * through the real link, so gating and download tracking still run. Not in the editor,
+ * where it would sit over the fields authors click to select.
+ */
+function addCardCover(card, link, action) {
+  if (document.querySelector('[data-aue-resource]')) return;
+  const cover = document.createElement('a');
+  cover.className = 'resources-browser-card-cover';
+  cover.href = link.href;
+  cover.tabIndex = -1;
+  cover.setAttribute('aria-hidden', 'true');
+  if (action.isDownload) {
+    cover.addEventListener('click', (event) => {
+      event.preventDefault();
+      link.click();
+    });
+  }
+  card.prepend(cover);
+}
+
 function buildResourceCard(resource, row = null) {
   const labels = resourceBrowserActionLabels();
   const card = document.createElement('article');
@@ -906,11 +934,15 @@ function buildResourceCard(resource, row = null) {
   }
   content.append(meta);
 
+  let titleId = '';
   if (resource.title) {
     const title = document.createElement('h3');
     // Shared listing-card title size (24px); the list view keeps its larger heading.
     title.className = 'resources-browser-card-title u-card-title';
     title.textContent = resource.title;
+    cardTitleSeq += 1;
+    titleId = `resources-browser-card-title-${cardTitleSeq}`;
+    title.id = titleId;
     content.append(title);
   }
 
@@ -956,6 +988,9 @@ function buildResourceCard(resource, row = null) {
       link.rel = 'noopener noreferrer';
     }
     link.textContent = decorateButtonText(action.label);
+    // "View Resource" on every card: the title says which one. Described rather than
+    // folded into the name, because a gated link rewrites its own label and text.
+    if (titleId) link.setAttribute('aria-describedby', titleId);
     applyButtonStyle(link, 'text-link');
     if (action.isDownload) {
       bindGatedLink(link, {
@@ -966,6 +1001,7 @@ function buildResourceCard(resource, row = null) {
       });
     }
     content.append(link);
+    if (!card.querySelector('.resources-browser-card-cover')) addCardCover(card, link, action);
   });
 
   card.append(content);
@@ -1212,8 +1248,12 @@ function buildShell(config) {
   header.append(controls);
   inner.append(header);
 
+  // Count first, then the chips, then Clear All — the blog listing's order
+  // (article-list), so the "Showing 1-8" line sits left in both.
   const meta = document.createElement('div');
   meta.className = 'resources-browser-meta';
+  const count = document.createElement('p');
+  count.className = 'resources-browser-count';
   const activeFilters = document.createElement('div');
   activeFilters.className = 'resources-browser-active-filters';
   const clearAllButton = document.createElement('button');
@@ -1221,9 +1261,7 @@ function buildShell(config) {
   clearAllButton.type = 'button';
   clearAllButton.textContent = 'Clear All';
   clearAllButton.hidden = true;
-  const count = document.createElement('p');
-  count.className = 'resources-browser-count';
-  meta.append(activeFilters, clearAllButton, count);
+  meta.append(count, activeFilters, clearAllButton);
   inner.append(meta);
 
   const cardsContainer = document.createElement('div');
