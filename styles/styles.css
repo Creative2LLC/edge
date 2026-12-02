@@ -1714,6 +1714,13 @@ a.button.secondary:where(.nav-tool-accent, .nav-search-trigger) {
   transition: var(--button-transition);
 }
 
+/* A hidden button stays hidden. The rule above outranks the global [hidden] rule, so a
+   block hiding a button with the hidden attribute (the resource browser's Load More in
+   Pagination mode) still showed it. Same fix as .pagination[hidden]. */
+.button:is(a, button, span, div, input)[hidden]:not([hidden="until-found"]) {
+  display: none;
+}
+
 /* Layout, not look: default-content buttons have always had this spacing. */
 :where(.button-container) > .button:is(a, button):not(:where(.nav-tool-accent, .nav-search-trigger)) {
   margin: 12px 0;
