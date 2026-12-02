@@ -8,6 +8,7 @@ import {
   markButtonSurface,
   resolveButtonStyle,
 } from '../../scripts/button-utils.js';
+import watchImageKind from '../../scripts/image-kind.js';
 
 function getField(row, name, index) {
   return readTextField(row, name, { fallbackCell: row.children[index] });
@@ -42,6 +43,9 @@ function buildCard(data, variant) {
     if (data.logoField.source) moveInstrumentation(data.logoField.source, img);
     logoWrap.append(img);
     content.append(logoWrap);
+    // A photo in the logo field runs edge to edge across the top of the card; a logo
+    // keeps its centred box (scripts/image-kind.js tells them apart).
+    watchImageKind(img, (kind) => card.classList.toggle('card-row-card-has-photo', kind === 'photo'));
   }
 
   if (variant === 'vertical' && (data.titleField.value || data.titleField.source)) {

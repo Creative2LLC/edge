@@ -122,6 +122,39 @@
   max-width: 241px;
 }
 
+/* ===== PHOTO INSTEAD OF A LOGO =====
+   card-row.js (scripts/image-kind.js) marks a card whose image is a photo. The photo
+   runs edge to edge across the top of the card at 2:1 and the text starts under it;
+   logos keep the centred box above. Both variants. */
+.card-row .card-row-card.card-row-card-has-photo {
+  justify-content: flex-start;
+  padding-top: 0;
+  overflow: hidden;
+}
+
+.card-row .card-row-card-has-photo .card-row-card-content {
+  justify-content: flex-start;
+  padding-top: 0;
+}
+
+.card-row .card-row-card-has-photo .card-row-card-logo {
+  display: block;
+  align-self: stretch;
+  max-width: none;
+  max-height: none;
+  margin: 0 -24px 8px;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+}
+
+.card-row .card-row-card-has-photo .card-row-card-logo img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+}
+
 /* ===== BUTTON — styled by the button standard; this only places it ===== */
 .card-row-card-button {
   margin-top: 16px;
