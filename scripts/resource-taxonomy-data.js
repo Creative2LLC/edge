@@ -101,8 +101,8 @@ export default {
           'long-term-missing-children',
           'missing-children',
           'online-enticement',
-          'runaway-abducted-children',
           'sextortion',
+          'safety-prevention',
         ],
         resource_type: [
           'checklists',
@@ -117,6 +117,7 @@ export default {
           'tip-sheet',
           'toolkit',
           'video',
+          'training',
         ],
         programs: [],
         length: [],
@@ -133,7 +134,7 @@ export default {
         value: 'families',
         label: 'Families',
         labels: {
-          prevention: 'Parents/Caregivers',
+          prevention: 'Parents/Guardians',
           general: 'Families',
         },
         sections: [
@@ -525,9 +526,7 @@ export default {
           prevention: 'Runaway & Abducted Children',
           general: 'Runaway & Abducted Children',
         },
-        sections: [
-          'general',
-        ],
+        sections: [],
       },
       {
         value: 'cyberbullying',
@@ -604,6 +603,17 @@ export default {
         },
         sections: [
           'prevention',
+        ],
+      },
+      {
+        value: 'safety-prevention',
+        label: 'Safety & Prevention',
+        labels: {
+          prevention: 'Safety & Prevention',
+          general: 'Safety & Prevention',
+        },
+        sections: [
+          'general',
         ],
       },
     ],
@@ -804,6 +814,17 @@ export default {
         labels: {
           prevention: 'Program and Issue Overviews',
           general: 'Program and Issue Overviews',
+        },
+        sections: [
+          'general',
+        ],
+      },
+      {
+        value: 'training',
+        label: 'Training',
+        labels: {
+          prevention: 'Training',
+          general: 'Training',
         },
         sections: [
           'general',
