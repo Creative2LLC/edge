@@ -77,6 +77,11 @@
   background: #dfe9ee;
 }
 
+.related-articles .related-articles-card-media picture {
+  display: block;
+  height: 100%;
+}
+
 .related-articles .related-articles-card-media img {
   display: block;
   width: 100%;

@@ -8,7 +8,7 @@
    shows what was authored. */
 import { getMetadata } from '../../scripts/aem.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
-import createRemoteSafePicture from '../../scripts/remote-picture.js';
+import { createMediaPicture } from '../../scripts/remote-picture.js';
 import {
   readImageField,
   readLinkField,
@@ -474,9 +474,10 @@ export default async function decorate(block) {
   const article = await fetchArticle();
   const headerImage = needsImage && (article?.header_image || article?.thumbnail);
   if (headerImage) {
+    // The EDS media copy at the page's width; the DAM image if there is none yet.
     setBackground(
       block,
-      createRemoteSafePicture(headerImage, '', true, [{ width: '750' }, { width: '1600' }]),
+      createMediaPicture(article.header_image_media, headerImage, { eager: true, layout: 'hero' }),
       { dropOnError: true },
     );
   } else if (needsImage) {

@@ -68,22 +68,37 @@ export function resolveDamImageUrl(src) {
 }
 
 /**
+ * When `img` fails to load, tries each of `urls` in turn.
+ *
+ * Registered when the image is built, so before any caller's own error
+ * handler, and it stops those handlers while a fallback is left: a missing
+ * copy is not a missing image. When the last URL fails too, that error
+ * reaches the callers as usual. A <picture>'s <source>s are dropped on the
+ * first fallback, or the browser would keep choosing them over img.src.
+ */
+function fallBackThrough(img, urls) {
+  const queue = [...new Set(urls.filter(Boolean))];
+  if (!queue.length) return;
+  const onError = (event) => {
+    const next = queue.shift();
+    if (!queue.length) img.removeEventListener('error', onError);
+    event.stopImmediatePropagation();
+    img.closest('picture')?.querySelectorAll('source').forEach((source) => source.remove());
+    img.removeAttribute('srcset');
+    img.removeAttribute('sizes');
+    img.src = next;
+  };
+  img.addEventListener('error', onError);
+}
+
+/**
  * Shows `img` from its DAM web copy, falling back to the original if the copy
  * is missing (an asset AEM has not finished processing, say).
  */
 export function setDamImageSrc(img, src) {
-  const original = resolveDamAssetUrl(src);
   const shown = resolveDamImageUrl(src);
   img.decoding = 'async';
-  if (shown !== original) {
-    // Registered before any caller's own error handler, and it stops them: a
-    // missing web copy is not a missing image. If the original fails too, that
-    // second error reaches them as usual.
-    img.addEventListener('error', (event) => {
-      event.stopImmediatePropagation();
-      img.src = original;
-    }, { once: true });
-  }
+  fallBackThrough(img, [resolveDamAssetUrl(src)].filter((url) => url !== shown));
   img.src = shown;
 }
 
@@ -146,5 +161,77 @@ export default function createRemoteSafePicture(src, alt = '', eager = false, br
   setDamImageSrc(img, value);
   picture.append(img);
 
+  return picture;
+}
+
+/* A file in the EDS media bus. EDS serves it from the site's own host, at any path. */
+const EDS_MEDIA_PATH = /^\/media_[0-9a-f]+\.(jpe?g|png|gif|webp|avif)$/i;
+
+/**
+ * Widths to offer and how wide the image is drawn (`sizes`), per place it
+ * appears. The browser picks the smallest width that covers the drawn size at
+ * the screen's pixel density.
+ */
+export const MEDIA_IMAGE_LAYOUTS = {
+  // Blog cards: three or four across from 700px (about 440px each), one across below.
+  card: { widths: [480, 750, 1200], sizes: '(min-width: 700px) 460px, 100vw' },
+  // A featured card: the image is half the row from 701px, full width below.
+  feature: { widths: [750, 1200, 1600], sizes: '(min-width: 701px) 50vw, 100vw' },
+  // The Blog Hero photo fills the page width.
+  hero: { widths: [750, 1200, 1600, 2000], sizes: '100vw' },
+};
+
+function mediaUrl(path, width, format) {
+  return `${path}?width=${width}&format=${format}&optimize=medium`;
+}
+
+/**
+ * A blog's image from the EDS media copy of its page, resized and as WebP,
+ * with the DAM image as the fallback.
+ *
+ * `media` is the "/media_<hash>.<ext>" path the article API gives as
+ * `thumbnail_media` / `header_image_media`. The backend keeps it only after
+ * checking that the media file is the DAM image byte for byte
+ * (ArticleImageMediaService), and only while the blog still uses that image.
+ *
+ * Why: the DAM serves every width the same file. A card about 440px wide
+ * pulled the 1280px JPEG web copy (median 152 KB), and PNGs and GIFs came as
+ * the original upload, up to 4 MB. From the media copy a card averages about
+ * 42 KB and a 4 MB PNG is 100-230 KB, transparency kept (measured 2026-12-01
+ * over all 427 blogs). `webply` is lossy WebP: plain `webp` keeps a PNG
+ * lossless, and nearly as heavy.
+ *
+ * Without a media path, or on an AEM author host (where "/media_…" is not
+ * served), this is createRemoteSafePicture(fallbackSrc). If the media copy
+ * fails to load, the image falls back to the DAM web copy, then the original.
+ *
+ * Other areas can use this too once their images have a media path, or
+ * renditions of their own (option 2 of the 2026-12-01 image audit).
+ */
+export function createMediaPicture(media, fallbackSrc, { alt = '', eager = false, layout = 'card' } = {}) {
+  const path = `${media || ''}`.trim();
+  const onAuthor = typeof window !== 'undefined' && window.location.hostname.includes('adobeaemcloud.com');
+  if (!EDS_MEDIA_PATH.test(path) || onAuthor) {
+    return createRemoteSafePicture(fallbackSrc, alt, eager);
+  }
+
+  const { widths, sizes } = MEDIA_IMAGE_LAYOUTS[layout] || MEDIA_IMAGE_LAYOUTS.card;
+  const ext = path.slice(path.lastIndexOf('.') + 1).toLowerCase().replace('jpeg', 'jpg');
+  const picture = document.createElement('picture');
+  const source = document.createElement('source');
+  source.type = 'image/webp';
+  source.sizes = sizes;
+  source.srcset = widths.map((width) => `${mediaUrl(path, width, 'webply')} ${width}w`).join(', ');
+  const img = document.createElement('img');
+  // In the <picture> before it gets a src, so the browser never fetches the
+  // fallback format first.
+  picture.append(source, img);
+  img.alt = alt;
+  img.loading = eager ? 'eager' : 'lazy';
+  img.decoding = 'async';
+  if (fallbackSrc) {
+    fallBackThrough(img, [resolveDamImageUrl(fallbackSrc), resolveDamAssetUrl(fallbackSrc)]);
+  }
+  img.src = mediaUrl(path, widths[Math.min(1, widths.length - 1)], ext);
   return picture;
 }

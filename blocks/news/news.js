@@ -1,6 +1,6 @@
 import { moveInstrumentation } from '../../scripts/scripts.js';
 import { createOptimizedPicture, getMetadata } from '../../scripts/aem.js';
-import createRemoteSafePicture from '../../scripts/remote-picture.js';
+import { createMediaPicture } from '../../scripts/remote-picture.js';
 import resolveSiteHref, { currentSiteLocale } from '../../scripts/link-utils.js';
 import { buildListFilterHref } from '../../scripts/list-filter-state.js';
 import { showSkeleton } from '../../scripts/skeleton.js';
@@ -401,6 +401,8 @@ function mergeBlog(article, blog) {
     // The card's title sits beside the image and names it, so a blog image is decorative.
     imageAlt: authoredImage ? article.imageAlt : '',
     remoteImage: !authoredImage && Boolean(image),
+    // The blog image's EDS media copy, resized (the DAM image is the fallback).
+    imgMedia: authoredImage ? '' : (blog.thumbnail_media || ''),
     title: article.title || normalizeText(blog.title),
     subheading: article.subheading || normalizeText(blog.excerpt),
     excerpt: !article.subheading && Boolean(normalizeText(blog.excerpt)),
@@ -450,9 +452,9 @@ function buildReadMore(article, style = '') {
   return a;
 }
 
-function buildPicture(article, width) {
+function buildPicture(article, width, layout = 'card') {
   if (article.remoteImage) {
-    return createRemoteSafePicture(article.imgSrc, article.imageAlt, false, [{ width }]);
+    return createMediaPicture(article.imgMedia, article.imgSrc, { alt: article.imageAlt, layout });
   }
   return createOptimizedPicture(article.imgSrc, article.imageAlt, false, [{ width }]);
 }
@@ -491,7 +493,7 @@ function buildFeaturedCard(article, row) {
 
   featured.append(content);
 
-  const pic = article.imgSrc ? buildPicture(article, '800') : null;
+  const pic = article.imgSrc ? buildPicture(article, '800', 'feature') : null;
   if (pic) {
     const imageWrap = document.createElement('div');
     imageWrap.className = 'news-featured-image';

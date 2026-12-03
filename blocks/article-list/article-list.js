@@ -1,4 +1,4 @@
-import createRemoteSafePicture from '../../scripts/remote-picture.js';
+import { createMediaPicture } from '../../scripts/remote-picture.js';
 import resolveSiteHref from '../../scripts/link-utils.js';
 import { applyButtonStyle } from '../../scripts/button-utils.js';
 import { readListFilterState, writeListFilterState } from '../../scripts/list-filter-state.js';
@@ -450,14 +450,8 @@ function buildCard(article, index = 0, config = {}) {
   if (image) {
     const media = document.createElement('div');
     media.className = 'article-list-card-media';
-    media.append(
-      createRemoteSafePicture(
-        image,
-        article.title || 'Article image',
-        false,
-        [{ width: '750' }, { width: '1200' }],
-      ),
-    );
+    // The EDS media copy, resized; the DAM image if the blog has none yet.
+    media.append(createMediaPicture(article.thumbnail_media, image, { alt: article.title || 'Article image' }));
     card.append(media);
   }
 

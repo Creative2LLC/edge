@@ -1,4 +1,4 @@
-import createRemoteSafePicture from '../../scripts/remote-picture.js';
+import { createMediaPicture } from '../../scripts/remote-picture.js';
 import resolveSiteHref from '../../scripts/link-utils.js';
 import { buildListFilterHref } from '../../scripts/list-filter-state.js';
 import {
@@ -237,14 +237,11 @@ function buildHero(article, config) {
   if (image) {
     const media = document.createElement('div');
     media.className = 'article-detail-hero-media';
-    media.append(
-      createRemoteSafePicture(
-        image,
-        article.title || 'Article image',
-        true,
-        [{ width: '750' }, { width: '1600' }],
-      ),
-    );
+    media.append(createMediaPicture(article.header_image_media, image, {
+      alt: article.title || 'Article image',
+      eager: true,
+      layout: 'hero',
+    }));
     section.append(media);
   } else {
     section.classList.add('is-without-image');

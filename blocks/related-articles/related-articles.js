@@ -7,7 +7,7 @@ import {
 } from '../../scripts/block-field-utils.js';
 import { bindGatedLink } from '../../scripts/resource-gate.js';
 import { showSkeleton } from '../../scripts/skeleton.js';
-import { resolveDamAssetUrl, setDamImageSrc } from '../../scripts/remote-picture.js';
+import { createMediaPicture, resolveDamAssetUrl } from '../../scripts/remote-picture.js';
 import { observeCardTextBudget } from '../../scripts/card-text-budget.js';
 
 // Tags a card can carry before the one-line fit (keepPillsOnOneLine) hides the rest.
@@ -349,12 +349,11 @@ function buildCard(item, config) {
   if (item.thumbnail) {
     const media = document.createElement('div');
     media.className = 'related-articles-card-media';
-    const image = document.createElement('img');
-    image.alt = item.title || 'Related article image';
-    image.loading = 'lazy';
-    // The DAM's web copy, not the original upload (up to 14 MB on legacy blogs).
-    setDamImageSrc(image, item.thumbnail);
-    media.append(image);
+    // A blog's EDS media copy, resized; otherwise (a resource, or a blog not
+    // checked yet) the DAM's web copy, never the original upload (up to 14 MB).
+    media.append(createMediaPicture(item.thumbnail_media, item.thumbnail, {
+      alt: item.title || 'Related article image',
+    }));
     card.append(media);
   }
 
