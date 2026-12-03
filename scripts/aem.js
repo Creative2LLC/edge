@@ -1411,6 +1411,33 @@ function findFlattenedOptionValue(children, allowedValues, fallback = '') {
 }
 
 /**
+ * A flattened colored-button's horizontal alignment and icon position. Both use
+ * left/right, and pages publish the fields in either order: "center, top, …, download,
+ * left" or "download, left, center, top". The first left/center/right is therefore not
+ * the alignment. As colored-button's own reader does, anchor on the LAST vertical
+ * alignment: the alignment is the value right before it, and the icon position is a
+ * left/right/none that is not that value.
+ */
+function findFlattenedButtonPlacement(children, fallbacks = {}) {
+  const tokens = children.map((child) => childText(child));
+  const verticalIndex = tokens.reduce((last, token, index) => (
+    ['top', 'middle', 'bottom'].includes(token) ? index : last
+  ), -1);
+  const anchoredIndex = verticalIndex > 0
+    && ['left', 'center', 'right', 'stretch'].includes(tokens[verticalIndex - 1])
+    ? verticalIndex - 1
+    : -1;
+  const horizontalAlign = anchoredIndex >= 0
+    ? tokens[anchoredIndex]
+    : findFlattenedOptionValue(children, ['left', 'center', 'right', 'stretch'], fallbacks.horizontalAlign || 'center');
+  const iconPosition = tokens.find((token, index) => (
+    index !== anchoredIndex && ['left', 'right', 'none'].includes(token)
+  )) || fallbacks.iconPosition || 'left';
+
+  return { horizontalAlign, iconPosition };
+}
+
+/**
  * First strict {edge}-{size} spacing token among a cell's config paragraphs.
  *
  * paddingStyle, marginStyle and contentPaddingStyle share one option vocabulary, so
@@ -1644,13 +1671,16 @@ function getFlattenedStatisticsGroups(children) {
     if (isFlattenedStatisticsStart(children, index)) starts.push(index);
   }
 
+  // Every group ends at the first picture after its value and label, not just the last
+  // one. A later "start" can be the alignment pair of a colored-text or button further
+  // down, and then the picture, caption and colour between them are another block's: on
+  // /get-help/cybertiplinedata the 1.9M stat ate the brochure (shown as its icon) and the
+  // "Reports by State" caption. A stat's own icon image sits BEFORE its value and label
+  // in the model, so this cut never takes it.
   return starts.map((start, index) => {
     const nextStart = starts[index + 1] ?? children.length;
     const candidate = children.slice(start, nextStart);
-    const end = index === starts.length - 1
-      ? getFlattenedStatisticsEndIndex(candidate)
-      : candidate.length;
-    return candidate.slice(0, end);
+    return candidate.slice(0, getFlattenedStatisticsEndIndex(candidate));
   }).filter((group) => isFlattenedStatisticsGroup(group));
 }
 
@@ -2106,6 +2136,7 @@ function normalizeFlattenedPromoColumn(column) {
   const titleFontSize = isDarkColor(getSectionBackgroundValue(column)) ? '27px' : '';
   const buttonColors = findFlattenedHexValues(buttonConfigChildren);
   const buttonIcon = buttonConfigChildren.find((child) => child.querySelector('picture, img'));
+  const buttonPlacement = findFlattenedButtonPlacement(buttonConfigChildren);
 
   if (title && !title.closest('.colored-text, .colored-button')) {
     const textBlock = createFlattenedBlock('colored-text', [
@@ -2148,11 +2179,7 @@ function normalizeFlattenedPromoColumn(column) {
         ['yes', 'no'],
         'no',
       )),
-      createBlockFieldRow('horizontal alignment', findFlattenedOptionValue(
-        buttonConfigChildren,
-        ['left', 'center', 'right', 'stretch'],
-        'center',
-      )),
+      createBlockFieldRow('horizontal alignment', buttonPlacement.horizontalAlign),
       createBlockFieldRow('vertical alignment', findFlattenedOptionValue(
         buttonConfigChildren,
         ['top', 'middle', 'bottom'],
@@ -2163,11 +2190,7 @@ function normalizeFlattenedPromoColumn(column) {
       createBlockFieldRow('icon', buttonIcon),
       createBlockFieldRow('icon name', ''),
       createBlockFieldRow('icon alt', buttonIcon?.querySelector('img')?.alt || ''),
-      createBlockFieldRow('icon position', findFlattenedOptionValue(
-        buttonConfigChildren,
-        ['left', 'right', 'none'],
-        'left',
-      )),
+      createBlockFieldRow('icon position', buttonPlacement.iconPosition),
       createBlockFieldRow('icon size', ''),
       createBlockFieldRow('minimum height', ''),
       createBlockFieldRow('layout options', ''),

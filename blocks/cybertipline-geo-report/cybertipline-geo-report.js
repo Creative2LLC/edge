@@ -22,7 +22,7 @@ const BLOCK_ROW_INDEX = {
   sampleDataMode: 7,
   textMode: 8,
   disclaimerText: 9,
-  // Impact Geo Report only: the CyberTipline model stops at the disclaimer.
+  // Last in both models (added after pages were published, so blank on those = classic).
   mapStyle: 10,
 };
 
@@ -53,6 +53,11 @@ const REPORT_TYPES = {
     sampleDescription: 'Sample data is enabled for block testing while the CyberTipline API has no published dataset.',
     sampleReportTitle: 'Sample CyberTipline Report',
     sourceDataAttribute: 'cybertiplineGeoReportSource',
+    // The classic CyberTipline maps (2026-12-03, client request): solid navy states and
+    // countries that turn orange, with a white card of the counts, and no detail panel.
+    // Map Style "shaded" opts out. Styled by .is-classic-tipline, NOT the impact look.
+    classicMap: true,
+    classicClass: 'is-classic-tipline',
   },
   impact: {
     heading: 'Missing Children by State',
@@ -756,11 +761,36 @@ function buildMapCardIcon(key) {
   return icon;
 }
 
-function buildMapCardMetric(entry) {
+// The classic CyberTipline card's own marks, from the old ncmec.org map: the NCMEC family
+// mark for referrals and a check in a circle for informational reports.
+function buildClassicMapCardIcon(key) {
+  if (key === 'referrals') {
+    const mark = document.createElement('span');
+    mark.className = 'cybertipline-geo-report-map-card-mark is-family';
+    mark.setAttribute('aria-hidden', 'true');
+    return mark;
+  }
+
+  if (key !== 'informational') return null;
+
+  const check = svgElement('svg', {
+    viewBox: '0 0 40 41',
+    focusable: 'false',
+    'aria-hidden': 'true',
+    class: 'cybertipline-geo-report-map-card-mark is-check',
+  });
+  check.append(
+    svgElement('path', { d: 'M36.3352 16.9757C37.0963 20.7112 36.5539 24.5948 34.7982 27.9787C33.0426 31.3627 30.18 34.0425 26.6877 35.5713C23.1954 37.1 19.2845 37.3854 15.6073 36.3797C11.9301 35.374 8.70882 33.1381 6.48063 30.0448C4.25243 26.9515 3.15204 23.1878 3.36294 19.3814C3.57384 15.575 5.0833 11.9559 7.63958 9.12768C10.1959 6.29948 13.6445 4.43312 17.4103 3.83982C21.1761 3.24652 25.0315 3.96216 28.3335 5.8674' }),
+    svgElement('path', { d: 'M15 18.6413L20 23.6413L36.6667 6.97461' }),
+  );
+  return check;
+}
+
+function buildMapCardMetric(entry, classic = false) {
   const metric = document.createElement('div');
   metric.className = `cybertipline-geo-report-map-card-metric is-${entry.key}`;
 
-  const icon = buildMapCardIcon(entry.key);
+  const icon = (classic && buildClassicMapCardIcon(entry.key)) || buildMapCardIcon(entry.key);
 
   const value = document.createElement('strong');
   value.textContent = entry.displayValue;
@@ -805,9 +835,10 @@ function renderMapCard(card, row, event, wrap) {
   const title = document.createElement('h3');
   title.textContent = row.label;
 
+  const classic = Boolean(card.closest('.is-classic-tipline'));
   const metrics = document.createElement('div');
   metrics.className = 'cybertipline-geo-report-map-card-metrics';
-  rowBreakdownEntries(row).forEach((entry) => metrics.append(buildMapCardMetric(entry)));
+  rowBreakdownEntries(row).forEach((entry) => metrics.append(buildMapCardMetric(entry, classic)));
 
   const total = document.createElement('div');
   total.className = 'cybertipline-geo-report-map-card-total';
@@ -1178,7 +1209,9 @@ async function buildWorldMapPanel(rows, dataset, onPreview, onSelect) {
   const caption = document.createElement('p');
   caption.className = 'cybertipline-geo-report-map-caption';
   caption.textContent = dataset.metadata?.map_caption
-    || 'Hover or select a country marker to view report details.';
+    || (markerRows.length
+      ? 'Hover or select a country marker to view report details.'
+      : 'Hover or select a country to view report details.');
 
   wrap.append(svg, hoverCard, caption);
   return wrap;
@@ -1426,6 +1459,7 @@ export default async function decorate(block) {
   block.classList.toggle('is-sample-data', Boolean(sampleDataset));
   block.classList.toggle('cybertipline-geo-report-text-light', normalizeTextMode(textModeField.value) === 'light');
   block.classList.toggle('is-classic-map', classicMap);
+  if (reportConfig.classicClass) block.classList.toggle(reportConfig.classicClass, classicMap);
   if (sampleDataset) block.dataset[config.sourceDataAttribute] = 'sample';
   else delete block.dataset[config.sourceDataAttribute];
 

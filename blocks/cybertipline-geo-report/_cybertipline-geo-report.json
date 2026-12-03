@@ -146,6 +146,24 @@
           "label": "Disclaimer Text",
           "description": "Optional text displayed under the map/list area.",
           "value": ""
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "mapStyle",
+          "label": "Map Style",
+          "description": "Classic is the NCMEC CyberTipline map: solid navy states or countries that turn orange, with a card of each one's counts. Shaded colors each one by its count beside a detail panel.",
+          "options": [
+            {
+              "name": "Classic (solid map)",
+              "value": ""
+            },
+            {
+              "name": "Shaded, with detail panel",
+              "value": "shaded"
+            }
+          ],
+          "value": ""
         }
       ]
     },

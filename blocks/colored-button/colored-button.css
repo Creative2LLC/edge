@@ -152,6 +152,15 @@
   outline: none;
 }
 
+/* An outlined button's label is its outline colour on a clear fill. The shared hover above
+   switches the label to the text colour (white by default) and leaves the fill clear, so on
+   a light section the label vanished. Fill with the outline colour instead; the text colour
+   is already the readable one for that fill. */
+.colored-button.colored-button-appearance-outlined:not(.colored-button-invert-hover) .colored-button-link:hover,
+.colored-button.colored-button-appearance-outlined:not(.colored-button-invert-hover) .colored-button-link:focus-visible {
+  background-color: var(--colored-button-border);
+}
+
 .colored-button.colored-button-invert-hover:not(.colored-button-appearance-inverted) .colored-button-link:hover,
 .colored-button.colored-button-invert-hover:not(.colored-button-appearance-inverted) .colored-button-link:focus-visible {
   background-color: var(--colored-button-text);

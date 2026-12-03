@@ -923,3 +923,171 @@
     transform: scaleX(1);
   }
 }
+
+/* CLASSIC CYBERTIPLINE MAP (2026-12-03, client request): the old ncmec.org CyberTipline data
+   maps. Solid navy states and countries with white borders, orange under the pointer, and a
+   white card of Referrals, Informational and Total. No detail panel; the map takes the width.
+   Map Style "shaded" opts out. The impact report's classic map is a different look, in
+   impact-geo-report.css; this class is never set there. The map/table switch stays the
+   site's standard control. */
+.cybertipline-geo-report.is-classic-tipline {
+  /* The old map's navy was #143C74; Navy Medium is the brand navy nearest it. */
+  --tipline-classic-navy: var(--ncmec-navy-medium);
+  --tipline-classic-highlight: var(--ncmec-yellow-dark);
+  --tipline-classic-rule: rgb(0 75 118 / 30%);
+}
+
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map-wrap {
+  min-height: 0;
+  padding: 64px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map {
+  width: min(100%, 1100px);
+  min-height: 0;
+  justify-self: center;
+}
+
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map path[data-state],
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map path[data-state].has-data {
+  fill: var(--tipline-classic-navy);
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  filter: none;
+}
+
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map path[data-state].has-data:hover,
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map path[data-state].has-data:focus-visible,
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map path[data-state].is-selected {
+  fill: var(--tipline-classic-highlight);
+  stroke: #fff;
+  stroke-width: 1.5;
+  filter: none;
+}
+
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map .us-map-borders {
+  stroke: #fff;
+}
+
+/* .is-classic-map is repeated for weight: the base rules colour a country's inner <path>
+   at four classes, and a country drawn as a <g> needs its paths recoloured too. */
+.cybertipline-geo-report.is-classic-tipline.is-classic-map .cybertipline-geo-report-world-country,
+.cybertipline-geo-report.is-classic-tipline.is-classic-map .cybertipline-geo-report-world-country path {
+  color: var(--tipline-classic-navy);
+  stroke: #fff;
+  stroke-width: 0.5;
+}
+
+.cybertipline-geo-report.is-classic-tipline.is-classic-map .cybertipline-geo-report-world-country.has-data:hover,
+.cybertipline-geo-report.is-classic-tipline.is-classic-map .cybertipline-geo-report-world-country.has-data:focus-visible,
+.cybertipline-geo-report.is-classic-tipline.is-classic-map .cybertipline-geo-report-world-country.has-data.is-selected,
+.cybertipline-geo-report.is-classic-tipline.is-classic-map .cybertipline-geo-report-world-country.has-data:hover path,
+.cybertipline-geo-report.is-classic-tipline.is-classic-map .cybertipline-geo-report-world-country.has-data:focus-visible path,
+.cybertipline-geo-report.is-classic-tipline.is-classic-map .cybertipline-geo-report-world-country.has-data.is-selected path {
+  color: var(--tipline-classic-highlight);
+  filter: none;
+  stroke: #fff;
+  stroke-width: 0.5;
+}
+
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map-caption {
+  justify-self: center;
+  text-align: center;
+}
+
+/* The card: white, navy type, the counts beside orange marks. The old Total was Yellow,
+   1.8:1 on white, so it stays navy like the other numbers (as the shaded card does). */
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map-card {
+  gap: 0;
+  padding: 8px 24px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--tipline-classic-navy);
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 10%), 0 8px 10px -6px rgb(0 0 0 / 10%);
+}
+
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map-card::after {
+  box-shadow: none;
+}
+
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map-card h3 {
+  padding: 22px 16px;
+  border-bottom-color: var(--tipline-classic-rule);
+  color: var(--tipline-classic-navy);
+}
+
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map-card-metrics {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  padding: 22px 0;
+  border-bottom-color: var(--tipline-classic-rule);
+}
+
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map-card-metric {
+  grid-template-columns: auto auto;
+  column-gap: 16px;
+}
+
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map-card-mark {
+  grid-row: span 2;
+}
+
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map-card-mark.is-family {
+  display: block;
+  width: 66px;
+  height: 41px;
+  background-color: var(--tipline-classic-highlight);
+  mask: url("/icons/ncmec-family-mark.svg") center / contain no-repeat;
+}
+
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map-card-mark.is-check {
+  width: 36px;
+  height: 37px;
+  fill: none;
+  stroke: var(--tipline-classic-highlight);
+  stroke-width: 2.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map-card-metric strong,
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map-card-metric span:last-child {
+  color: var(--tipline-classic-navy);
+  text-align: center;
+}
+
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map-card-total {
+  padding: 22px 0;
+  color: var(--tipline-classic-navy);
+}
+
+.cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map-card-total strong {
+  color: var(--tipline-classic-navy);
+  font-size: inherit;
+}
+
+@media (width <= 700px) {
+  .cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map-card {
+    padding: 4px 16px;
+  }
+
+  .cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map-card-metrics {
+    gap: 18px;
+  }
+
+  .cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map-card-mark.is-family {
+    width: 48px;
+    height: 30px;
+  }
+
+  .cybertipline-geo-report.is-classic-tipline .cybertipline-geo-report-map-card-mark.is-check {
+    width: 28px;
+    height: 29px;
+  }
+}
