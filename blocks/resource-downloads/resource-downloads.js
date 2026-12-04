@@ -18,7 +18,7 @@
  * first item when it auto-creates a landing page for a DAM asset.
  */
 
-import createRemoteSafePicture from '../../scripts/remote-picture.js';
+import createRemoteSafePicture, { createMediaPicture } from '../../scripts/remote-picture.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
 import resolveSiteHref, { currentSiteLocale } from '../../scripts/link-utils.js';
 import {
@@ -1129,7 +1129,16 @@ function buildImage(entry, width = 400) {
   }
 
   if (entry.imageSrc && !isVideoFile(entry.imageSrc) && !isFileHref(entry.imageSrc)) {
-    return createRemoteSafePicture(entry.imageSrc, entry.title, false, [{ width: `${width}` }]);
+    // When the picture is the resource's own card image (borrowed, or the top
+    // download whose thumbnail the card image is derived from), the API has
+    // the EDS media copy of it: resized and WebP instead of the DAM original.
+    const isCardImage = normalizeText(entry.imageSrc) === normalizeText(entry.resource?.thumbnail);
+    return createMediaPicture(isCardImage ? entry.resource.thumbnail_media : '', entry.imageSrc, {
+      alt: entry.title,
+      // Row and banner previews stay that small on phones; cards go full width.
+      sizes: width <= 240 ? `${width}px` : `(min-width: 701px) ${width}px, 100vw`,
+      breakpoints: [{ width: `${width}` }],
+    });
   }
 
   return null;

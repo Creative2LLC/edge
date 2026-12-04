@@ -179,6 +179,10 @@ export const MEDIA_IMAGE_LAYOUTS = {
   feature: { widths: [750, 1200, 1600], sizes: '(min-width: 701px) 50vw, 100vw' },
   // The Blog Hero photo fills the page width.
   hero: { widths: [750, 1200, 1600, 2000], sizes: '100vw' },
+  // Resource cards: four across from 1021px (about 310px wide; the carousel's
+  // 346x300 box crops a 1.2:1 thumbnail at 360px), two across to 681px, one
+  // below. Thumbnails are 1200px wide, so nothing larger is asked for.
+  tile: { widths: [480, 750, 1200], sizes: '(min-width: 1021px) 360px, (min-width: 681px) 50vw, 100vw' },
 };
 
 function mediaUrl(path, width, format) {
@@ -186,13 +190,14 @@ function mediaUrl(path, width, format) {
 }
 
 /**
- * A blog's image from the EDS media copy of its page, resized and as WebP,
- * with the DAM image as the fallback.
+ * A blog's or resource's image from the EDS media copy of its page, resized
+ * and as WebP, with the DAM image as the fallback.
  *
- * `media` is the "/media_<hash>.<ext>" path the article API gives as
- * `thumbnail_media` / `header_image_media`. The backend keeps it only after
- * checking that the media file is the DAM image byte for byte
- * (ArticleImageMediaService), and only while the blog still uses that image.
+ * `media` is the "/media_<hash>.<ext>" path the article and resource APIs
+ * give as `thumbnail_media` (and `header_image_media` for blogs). The
+ * backend keeps it only after checking that the media file is the same size
+ * as the DAM image (ArticleImageMediaService, ResourceImageMediaService), and
+ * only while the record still uses that image.
  *
  * Why: the DAM serves every width the same file. A card about 440px wide
  * pulled the 1280px JPEG web copy (median 152 KB), and PNGs and GIFs came as
@@ -202,20 +207,24 @@ function mediaUrl(path, width, format) {
  * lossless, and nearly as heavy.
  *
  * Without a media path, or on an AEM author host (where "/media_…" is not
- * served), this is createRemoteSafePicture(fallbackSrc). If the media copy
- * fails to load, the image falls back to the DAM web copy, then the original.
+ * served), this is createRemoteSafePicture(fallbackSrc, alt, eager,
+ * breakpoints). If the media copy fails to load, the image falls back to the
+ * DAM web copy, then the original.
  *
- * Other areas can use this too once their images have a media path, or
- * renditions of their own (option 2 of the 2026-12-01 image audit).
+ * `sizes` replaces the layout's own, for a block that draws the same image
+ * at several widths.
  */
-export function createMediaPicture(media, fallbackSrc, { alt = '', eager = false, layout = 'card' } = {}) {
+export function createMediaPicture(media, fallbackSrc, {
+  alt = '', eager = false, layout = 'card', sizes: sizesOverride = '', breakpoints = undefined,
+} = {}) {
   const path = `${media || ''}`.trim();
   const onAuthor = typeof window !== 'undefined' && window.location.hostname.includes('adobeaemcloud.com');
   if (!EDS_MEDIA_PATH.test(path) || onAuthor) {
-    return createRemoteSafePicture(fallbackSrc, alt, eager);
+    return createRemoteSafePicture(fallbackSrc, alt, eager, breakpoints);
   }
 
-  const { widths, sizes } = MEDIA_IMAGE_LAYOUTS[layout] || MEDIA_IMAGE_LAYOUTS.card;
+  const { widths, sizes: layoutSizes } = MEDIA_IMAGE_LAYOUTS[layout] || MEDIA_IMAGE_LAYOUTS.card;
+  const sizes = sizesOverride || layoutSizes;
   const ext = path.slice(path.lastIndexOf('.') + 1).toLowerCase().replace('jpeg', 'jpg');
   const picture = document.createElement('picture');
   const source = document.createElement('source');

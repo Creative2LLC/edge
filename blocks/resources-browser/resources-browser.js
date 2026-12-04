@@ -1,6 +1,6 @@
 import { moveInstrumentation } from '../../scripts/scripts.js';
 import getSiteSearchConfig from '../../scripts/site-search-config.js';
-import createRemoteSafePicture from '../../scripts/remote-picture.js';
+import createRemoteSafePicture, { createMediaPicture } from '../../scripts/remote-picture.js';
 import resolveSiteHref, { currentSiteLocale } from '../../scripts/link-utils.js';
 import { applyButtonStyle, decorateButtonText } from '../../scripts/button-utils.js';
 import { readListFilterState, writeListFilterState } from '../../scripts/list-filter-state.js';
@@ -627,6 +627,8 @@ function mapApiResource(resource) {
   return {
     imagePicture: null,
     imgSrc: resource.thumbnail || '',
+    // The same image from the resource page's EDS media, resized and as WebP.
+    imgMedia: resource.thumbnail_media || '',
     imageAlt: resource.title || '',
     title: resource.title || '',
     // The top download's own description, else the hero's. The backend
@@ -857,7 +859,9 @@ function appendResourceCardImage(card, resource) {
       }
     }
   } else if (resource.imgSrc) {
-    const picture = createRemoteSafePicture(resource.imgSrc, resource.imageAlt, false, [{ width: '800' }]);
+    const picture = createMediaPicture(resource.imgMedia, resource.imgSrc, {
+      alt: resource.imageAlt, layout: 'tile', breakpoints: [{ width: '800' }],
+    });
     if (picture) imageWrap.append(picture);
     else {
       imageWrap.classList.add('is-placeholder');

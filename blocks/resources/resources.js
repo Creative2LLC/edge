@@ -1,5 +1,5 @@
 import { moveInstrumentation } from '../../scripts/scripts.js';
-import createRemoteSafePicture from '../../scripts/remote-picture.js';
+import createRemoteSafePicture, { createMediaPicture } from '../../scripts/remote-picture.js';
 import resolveSiteHref, { currentSiteLocale } from '../../scripts/link-utils.js';
 import {
   getFieldSelector,
@@ -474,6 +474,8 @@ function mapApiResource(resource) {
   return {
     imagePicture: null,
     imgSrc: resource.thumbnail || '',
+    // The same image from the resource page's EDS media, resized and as WebP.
+    imgMedia: resource.thumbnail_media || '',
     imageAlt: resource.title || '',
     iconPicture: null,
     iconSrc: '',
@@ -593,7 +595,9 @@ function buildResourceCard(resource, row) {
     }
     card.append(imageWrap);
   } else if (resource.imgSrc) {
-    const picture = createRemoteSafePicture(resource.imgSrc, resource.imageAlt, false, [{ width: '400' }]);
+    const picture = createMediaPicture(resource.imgMedia, resource.imgSrc, {
+      alt: resource.imageAlt, layout: 'tile', breakpoints: [{ width: '400' }],
+    });
     if (picture) {
       const imageWrap = document.createElement('div');
       imageWrap.className = 'resources-card-image';
