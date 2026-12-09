@@ -1,0 +1,234 @@
+/* Image Tabs: a heading and description, tabs, and under the selected tab a section
+   heading and description over an even grid of logo tiles.
+   The tab buttons are the site's standard tabs (.tab-list > .tab in styles.css).
+   Phones show 2 logos per row, tablets 3, desktops the authored 3 to 6. */
+
+.image-tabs {
+  --image-tabs-gap: 16px;
+  --image-tabs-per-row: 2;
+
+  display: grid;
+  gap: 32px;
+}
+
+/* ---- headings and descriptions: the block's own, and each tab's ---- */
+
+.image-tabs-header,
+.image-tabs-panel-header {
+  display: grid;
+  gap: 12px;
+  max-width: var(--container-text);
+}
+
+.image-tabs-panel-header {
+  margin-bottom: 32px;
+}
+
+.image-tabs-heading {
+  margin: 0;
+  color: var(--ncmec-navy-dark);
+}
+
+/* 18px on a desktop, as the client asked, under either heading. */
+.image-tabs-description {
+  color: var(--ncmec-gray-dark);
+  font-size: var(--body-size);
+  font-weight: var(--body-weight-medium);
+}
+
+.image-tabs-description > :first-child {
+  margin-top: 0;
+}
+
+.image-tabs-description > :last-child {
+  margin-bottom: 0;
+}
+
+.image-tabs.is-on-dark .image-tabs-heading,
+.image-tabs.is-on-dark .image-tabs-description {
+  color: var(--body-on-dark-color);
+}
+
+/* ---- tab row ---- */
+
+/* A #link to a tab stops just below the sticky header, which the JS measures. */
+.image-tabs-tab {
+  scroll-margin-top: var(--image-tabs-scroll-offset, calc(var(--nav-height) + 32px));
+}
+
+/* Many tabs: one scrolling row rather than several wrapped rows. */
+.image-tabs-tablist.is-scroll {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.image-tabs-tablist.is-scroll .image-tabs-tab {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+.image-tabs-panel:focus-visible {
+  outline: 2px solid var(--control-focus);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* ---- logo grid ---- */
+
+.image-tabs-list {
+  display: grid;
+  grid-template-columns: repeat(var(--image-tabs-per-row), minmax(0, 1fr));
+  gap: var(--image-tabs-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.image-tabs-item {
+  display: flex;
+  margin: 0;
+}
+
+/* Every tile is the same shape, and white whatever the section colour, because many
+   logos are JPEGs with a white background of their own. */
+.image-tabs-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  background: var(--ncmec-white);
+  border: 1px solid var(--ncmec-gray-light);
+  border-radius: 12px;
+}
+
+/* The logo is scaled to fit inside the padding, never cropped. */
+.image-tabs-logo {
+  position: absolute;
+  inset: 14% 10%;
+  display: block;
+}
+
+.image-tabs-logo picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.image-tabs-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* No logo: the partner's name, centred in the tile. */
+.image-tabs-tile.is-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 10%;
+  text-align: center;
+}
+
+.image-tabs-name {
+  color: var(--ncmec-navy-dark);
+  font-size: var(--body-size);
+  font-weight: var(--body-weight-bold);
+  line-height: 1.3;
+  overflow-wrap: normal;
+  text-wrap: balance;
+}
+
+a.image-tabs-tile {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+a.image-tabs-tile:hover {
+  border-color: var(--ncmec-blue-dark);
+  box-shadow: 0 8px 24px rgb(0 38 77 / 12%);
+  transform: translateY(-2px);
+}
+
+a.image-tabs-tile:focus-visible {
+  outline: 3px solid var(--ncmec-blue-dark);
+  outline-offset: 3px;
+}
+
+.image-tabs.is-on-dark a.image-tabs-tile:focus-visible {
+  outline-color: var(--ncmec-white);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a.image-tabs-tile {
+    transition: none;
+  }
+
+  a.image-tabs-tile:hover {
+    transform: none;
+  }
+}
+
+/* ---- editor only ---- */
+
+.image-tabs-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  border-style: dashed;
+  color: var(--ncmec-gray-dark);
+  text-align: center;
+}
+
+.image-tabs-editor-note {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px dashed var(--ncmec-gray-medium);
+  border-radius: 8px;
+  color: var(--ncmec-gray-dark);
+  font-size: var(--body-sm-size);
+}
+
+.image-tabs-panel > .image-tabs-editor-note {
+  padding: 24px;
+  text-align: center;
+}
+
+/* ---- sizes ---- */
+
+@media (width >= 600px) {
+  .image-tabs {
+    --image-tabs-gap: 20px;
+    --image-tabs-per-row: 3;
+  }
+
+  .image-tabs-logo {
+    inset: 16% 14%;
+  }
+}
+
+/* 5 and 6 per row wait for a wide screen, so the logos never get too small. */
+@media (width >= 900px) {
+  .image-tabs {
+    --image-tabs-gap: 24px;
+  }
+
+  .image-tabs.image-tabs-cols-4,
+  .image-tabs.image-tabs-cols-5,
+  .image-tabs.image-tabs-cols-6 {
+    --image-tabs-per-row: 4;
+  }
+}
+
+@media (width >= 1200px) {
+  .image-tabs.image-tabs-cols-5 {
+    --image-tabs-per-row: 5;
+  }
+
+  .image-tabs.image-tabs-cols-6 {
+    --image-tabs-per-row: 6;
+  }
+}

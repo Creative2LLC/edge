@@ -79,6 +79,7 @@
       "need-help",
       "columns",
       "tabs",
+      "image-tabs",
       "fragment",
       "embed",
       "video",
@@ -371,6 +372,13 @@
     "id": "icon-text-row",
     "components": [
       "icon-text-row-item"
+    ]
+  },
+  {
+    "id": "image-tabs",
+    "components": [
+      "image-tabs-tab",
+      "image-tabs-logo"
     ]
   },
   {

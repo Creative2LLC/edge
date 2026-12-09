@@ -15066,6 +15066,117 @@
     ]
   },
   {
+    "id": "image-tabs",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "heading",
+        "label": "Heading (optional)",
+        "description": "Shown above the tabs, at the 36px heading size. Leave blank for none.",
+        "value": ""
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "description",
+        "label": "Description (optional)",
+        "description": "Shown under the heading, at the 18px body size.",
+        "value": ""
+      },
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "columns",
+        "label": "Logos Per Row",
+        "description": "On a desktop. Phones show 2 per row and tablets 3; 5 and 6 per row start on wide screens.",
+        "value": "4",
+        "options": [
+          {
+            "name": "3 Logos",
+            "value": "3"
+          },
+          {
+            "name": "4 Logos",
+            "value": "4"
+          },
+          {
+            "name": "5 Logos",
+            "value": "5"
+          },
+          {
+            "name": "6 Logos",
+            "value": "6"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "image-tabs-tab",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "label",
+        "label": "Tab Label",
+        "description": "The words on the tab button, e.g. Corporate Partners. Every Image Tabs Logo below this tab in the content tree, up to the next tab, shows under it. Links to #corporate-partners open this tab.",
+        "value": "New tab"
+      },
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "icon",
+        "label": "Tab Icon (optional)",
+        "description": "Small icon left of the label (about 24px square). Upload a dark version; it turns white on the selected tab.",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "heading",
+        "label": "Section Heading (optional)",
+        "description": "Shown at the top of this tab's logos, at the 36px heading size.",
+        "value": ""
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "description",
+        "label": "Section Description (optional)",
+        "description": "Shown under the section heading, at the 18px body size.",
+        "value": ""
+      }
+    ]
+  },
+  {
+    "id": "image-tabs-logo",
+    "fields": [
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "logo",
+        "label": "Logo (optional)",
+        "description": "The partner's logo, ideally on a white or transparent background. It is scaled to fit its tile, never cropped.",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "text",
+        "label": "Text (optional)",
+        "description": "The partner's name. With no logo, the name is shown in the tile instead. With a logo, it is read to screen-reader users in place of the logo.",
+        "value": ""
+      },
+      {
+        "component": "aem-content",
+        "name": "link",
+        "label": "Link (optional)",
+        "description": "Makes the whole tile a link, e.g. to the partner's website. Leave blank for a tile that is not a link."
+      }
+    ]
+  },
+  {
     "id": "image-text-card-row",
     "fields": [
       {

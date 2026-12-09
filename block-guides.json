@@ -747,6 +747,37 @@
       "secondary_text": "Optional second button, with secondary_link."
     }
   },
+  "image-tabs": {
+    "looks": "An optional heading and description, a row of tabs, and under the selected tab an optional section heading and description over an even grid of logos on white tiles. A logo can be a name in its tile instead. 2 per row on phones, 3 on tablets, 3 to 6 on desktops. With fewer than two tabs there is no tab row.",
+    "use": "Partners, sponsors or funders grouped into categories readers switch between, e.g. Corporate Partners, Foundations and In-Kind Partners. Add a tab, then the logos for it below it, then the next tab and its logos.",
+    "avoid": "A short strip of logos: use Logo Carousel. Cards with text and links in tabs: use Tabs. Logos with partner quotes: use Partners Showcase.",
+    "items": {
+      "min": 1
+    },
+    "fields": {
+      "heading": "Optional heading above the tabs, at the 36px size, e.g. 'Our Partners'.",
+      "description": "Optional one to three sentences under the heading.",
+      "columns": "Logos per row on a desktop: 3, 4 (default), 5 or 6. Use 5 or 6 for long lists."
+    }
+  },
+  "image-tabs-logo": {
+    "fields": {
+      "logo": "The partner's logo, on a white or transparent background. Leave empty when there is none and give the name.",
+      "text": "The partner's name, e.g. 'Capital One'. Shown in the tile when there is no logo; otherwise the logo's alt text.",
+      "link": "Optional link to the partner's website; the whole tile becomes the link."
+    }
+  },
+  "image-tabs-tab": {
+    "required": [
+      "label"
+    ],
+    "fields": {
+      "label": "The category on the tab button, one to three words, e.g. 'Foundations'. It becomes the link #foundations, which opens this tab. Every logo after it, up to the next tab, shows under it.",
+      "icon": "Optional small dark icon left of the label; it turns white on the selected tab.",
+      "heading": "Optional heading over this tab's logos, at the 36px size, e.g. 'Foundations'.",
+      "description": "Optional one to three sentences about this category, under its heading."
+    }
+  },
   "image-text-card-row": {
     "looks": "A row of tall cards: a picture at the top (often a document cover), an optional small icon, a title, a subtitle, a paragraph and a link, on a warm grey panel. A small-image style puts a cover thumbnail at the top left instead.",
     "use": "Publications, briefs or reports, each with a cover image and a link.",
