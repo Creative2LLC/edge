@@ -1851,9 +1851,24 @@ body.poster-results-direct-page main > .section:not(.poster-results-direct-secti
   border-radius: 4pt;
 }
 
+/* One child: the photo carries the flyer, as on the legacy one (about 3.9in wide
+   there). Its size is fixed, so it is the same on every sheet; the facts take what
+   is left beside it and drop under it when that is under 2.2in (A4, or two photos on
+   a portrait sheet). Two photos (the first plus an age progression) sit side by side. */
+.is-single .poster-results-print-person {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.14in 0.2in;
+}
+
+.is-single .poster-results-print-info {
+  flex: 1 1 2.2in;
+  min-width: 0;
+}
+
 .is-single .poster-results-print-photos img {
-  width: 2.2in;
-  height: 2.75in;
+  width: 3.4in;
+  height: 4.25in;
 }
 
 .is-associates .poster-results-print-photos img {
@@ -1893,6 +1908,12 @@ body.poster-results-direct-page main > .section:not(.poster-results-direct-secti
   width: 62%;
 }
 
+/* A single child's two photos (see .is-single above). */
+.is-single .poster-results-print-photos img:not(:only-child) {
+  width: 2.7in;
+  height: 3.38in;
+}
+
 .poster-results-print-name {
   font-size: 12pt;
   font-weight: 700;
@@ -1923,6 +1944,27 @@ body.poster-results-direct-page main > .section:not(.poster-results-direct-secti
   flex: none;
   width: 9pt;
   height: 9pt;
+}
+
+/* The single-child flyer's text grows with its photo. */
+.is-single .poster-results-print-name {
+  font-size: 16pt;
+}
+
+.is-single .poster-results-print-ids {
+  margin-bottom: 0.08in;
+  font-size: 9pt;
+}
+
+.poster-results-print .is-single .poster-results-fact {
+  margin-bottom: 0.05in;
+  font-size: 11pt;
+}
+
+.poster-results-print .is-single .poster-results-fact-icon,
+.poster-results-print .is-single .poster-results-fact-icon svg {
+  width: 11pt;
+  height: 11pt;
 }
 
 /* --- associates + description ----------------------------------------- */

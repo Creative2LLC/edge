@@ -10,12 +10,20 @@ import { createPaginationControls } from '../../scripts/pagination-controls.js';
 import { resolveDamAssetUrl } from '../../scripts/remote-picture.js';
 import { loadScript } from '../../scripts/aem.js';
 
+// SUBMIT A TIP opens the Missing Child Quick Report form with the child's name, photo
+// and poster link filled in, as the legacy poster's blue bar did
+// (/gethelpnow/quickreport.html?missingName=&img=&posterUrl=). Blocks authored before
+// 2026-12-09 hold the old default, the CyberTipline, which is not a tip form for a
+// missing child, so that value counts as unset.
+const QUICK_REPORT_PATH = '/get-help/amber-alerts/missing-child-quick-report';
+const STALE_SUBMIT_TIP_URLS = ['/gethelpnow/cybertipline'];
+
 const DEFAULTS = {
   heading: 'Poster Results',
   eyebrow: 'Poster Search',
   apiBaseUrl: 'https://stunning-dust-ntqeawud3dqy.on-vapor.com',
   submitLabel: 'Search',
-  submitTipUrl: '/gethelpnow/cybertipline',
+  submitTipUrl: QUICK_REPORT_PATH,
   organizationLogo: new URL('./NCMEC_Heart_Logo.png', import.meta.url).href,
   organizationLogoAlt: 'National Center for Missing & Exploited Children',
   qrCodeUrl: '',
@@ -147,6 +155,17 @@ function normalizeText(value) {
 function normalizePosterHeading(value) {
   const heading = normalizeText(value);
   return heading === 'Search Missing Children Posters' ? DEFAULTS.heading : heading;
+}
+
+function normalizeSubmitTipUrl(value) {
+  const url = normalizeText(value);
+  const path = url
+    .replace(/^https?:\/\/[^/]+/i, '')
+    .replace(/^\/content\/edge(?=\/)/i, '')
+    .replace(/(?:\.html)?\/?(?:[?#].*)?$/i, '');
+  return !url || STALE_SUBMIT_TIP_URLS.includes(path.toLowerCase())
+    ? DEFAULTS.submitTipUrl
+    : url;
 }
 
 function normalizeApiBaseUrl(value) {
@@ -1102,7 +1121,7 @@ function createActionLink(label, href) {
 
 // eslint-disable-next-line no-unused-vars -- Retained while the action is temporarily disabled.
 function createReportSightingLink(childName) {
-  const url = new URL('/amber-alerts/missing-child-quick-report', window.location.origin);
+  const url = new URL(QUICK_REPORT_PATH, window.location.origin);
   url.searchParams.set('missingName', childName);
   url.searchParams.set('posterUrl', window.location.href);
 
@@ -1162,13 +1181,28 @@ function createShareButton() {
   });
 }
 
+// The tip form (same site) opens with the child it is about: missingName, img and
+// posterUrl are the legacy quick report's parameters, which missing-child-quick-report
+// reads. A link to another site is left as authored.
+function submitTipHref(config, tip = {}) {
+  const url = new URL(config.submitTipUrl || DEFAULTS.submitTipUrl, window.location.origin);
+  if (url.origin !== window.location.origin) return url.href;
+  [['missingName', tip.name], ['img', tip.image], ['posterUrl', tip.posterUrl]]
+    .forEach(([key, value]) => {
+      if (normalizeText(value)) url.searchParams.set(key, normalizeText(value));
+    });
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
 function createActionBar(config, options = {}) {
-  const { includePrint = true, includeTip = true, reportSightingName = '' } = options;
+  const {
+    includePrint = true, includeTip = true, reportSightingName = '', tip = {},
+  } = options;
   const actions = document.createElement('div');
   actions.className = 'poster-results-detail-actions';
 
   actions.append(createActionLink('CALL 911', 'tel:911'));
-  if (includeTip) actions.append(createActionLink('SUBMIT A TIP', config.submitTipUrl));
+  if (includeTip) actions.append(createActionLink('SUBMIT A TIP', submitTipHref(config, tip)));
   if (includePrint) {
     actions.append(createActionButton('PRINT POSTER', () => window.print()));
   }
@@ -1270,9 +1304,33 @@ function isUnidentifiedPoster(payload, child) {
     || Boolean(normalizeText(child?.dateFound || child?.foundCity || child?.foundState));
 }
 
+// The legacy poster's age rule (PosterService.makeParticipant): a person counts as a
+// child only when their age now (ageNow, else approximateAge) is a whole number under 18.
+// A blank age or an estimated range ("8-20") does not count.
+function isUnderEighteen(person) {
+  const age = normalizeText(firstValue(person, ['ageNow', 'age', 'approximateAge']));
+  return /^[-+]?\d+$/.test(age) && Number(age) < 18;
+}
+
+// The title follows the person the poster is about: "Missing" once they are 18 or
+// older (a child missing since 1978 is now an adult), "Missing Child" under 18, and
+// "Missing Children" when another child on the case is also under 18 (legacy
+// PosterService.parsePosterData).
 function posterTypeLabel(children, unidentified) {
   if (unidentified) return 'Unidentified';
-  return children.length > 1 ? 'Missing Children' : 'Missing Child';
+  if (!isUnderEighteen(children[0])) return 'Missing';
+  return children.filter(isUnderEighteen).length > 1 ? 'Missing Children' : 'Missing Child';
+}
+
+// Each person's own heading, by the same age rule (legacy PosterService.makeParticipant):
+// the poster's subject is "Missing Child" or "Missing"; anyone else on the case is an
+// "Associated Child" under 18 and an "Associated Companion" otherwise (an adult sibling,
+// or a sibling missing for decades). Everyone on an unidentified case is "Unidentified".
+function participantHeading(person, subject, unidentified) {
+  if (unidentified) return 'Unidentified';
+  const child = isUnderEighteen(person);
+  if (subject) return child ? 'Missing Child' : 'Missing';
+  return child ? 'Associated Child' : 'Associated Companion';
 }
 
 // Simple line icons (Lucide-style) shown beside each fact, matching the legacy
@@ -1739,11 +1797,18 @@ function renderPosterDetail(container, meta, payload, config, onBack, {
   const detail = document.createElement('article');
   detail.className = 'poster-results-detail';
 
+  // A tip is always about the case's child, even on a companion's poster.
   detail.append(
     createMissingChildHeading(selectedRelated
       ? readablePersonType(companions[0])
       : posterTypeLabel(children, unidentified)),
-    createActionBar(config),
+    createActionBar(config, {
+      tip: {
+        name: displayName(mainChild, ''),
+        image: childPhotoSources(mainChild)[0],
+        posterUrl: printPosterUrl(payload, mainChild),
+      },
+    }),
   );
 
   const back = document.createElement('button');
@@ -1754,17 +1819,17 @@ function renderPosterDetail(container, meta, payload, config, onBack, {
   back.addEventListener('click', onBack);
   detail.append(back);
 
-  const childEntries = children.map((person, index) => {
-    let heading = 'Associated Child';
-    if (index === 0) heading = selectedRelated ? 'Missing Child' : '';
-    return {
-      person,
-      main: !selectedRelated && index === 0,
-      unidentified,
-      heading,
-      backupImages: [publicChildPhotoUrl(payload, person)],
-    };
-  });
+  const childEntries = children.map((person, index) => ({
+    person,
+    main: !selectedRelated && index === 0,
+    unidentified,
+    // The poster's subject is already named by the h1, so it gets no heading of its own,
+    // except on a companion's poster, where the child is listed after the companion.
+    heading: index === 0 && !selectedRelated
+      ? ''
+      : participantHeading(person, index === 0, unidentified),
+    backupImages: [publicChildPhotoUrl(payload, person)],
+  }));
   const companionEntries = companions.map((person, index) => ({
     person,
     main: selectedRelated && index === 0,
@@ -2205,6 +2270,15 @@ function enterDirectPosterPage(block) {
   }
 }
 
+// The search feed sends age -1 when it has no age: always for unidentified people,
+// whose estimate is in approxAge ("8-20"). The legacy results show that estimate as
+// Age Now, and the poster shows the same value as Estimated Age.
+function searchCardAge(person) {
+  const age = normalizeText(person.age);
+  if (age && age !== '-1') return age;
+  return normalizeText(person.approxAge || person.approximateAge);
+}
+
 function createResultCard(person) {
   const card = document.createElement('article');
   card.className = 'poster-results-card';
@@ -2259,7 +2333,7 @@ function createResultCard(person) {
   [
     ['Missing Since', formatPosterDate(person.missingDate)],
     ['Missing From', formatPosterLocation(locationText(person))],
-    ['Age Now', person.age],
+    ['Age Now', searchCardAge(person)],
   ].forEach(([label, value]) => {
     if (!normalizeText(value)) return;
     const dt = document.createElement('dt');
@@ -2394,7 +2468,9 @@ export default async function decorate(block) {
         getFieldValue(block, 'apiBaseUrl', FIELD_ROWS.apiBaseUrl, DEFAULTS.apiBaseUrl),
       ),
     submitLabel: getFieldValue(block, 'submitLabel', FIELD_ROWS.submitLabel, DEFAULTS.submitLabel),
-    submitTipUrl: getFieldValue(block, 'submitTipUrl', FIELD_ROWS.submitTipUrl, DEFAULTS.submitTipUrl),
+    submitTipUrl: normalizeSubmitTipUrl(
+      getFieldValue(block, 'submitTipUrl', FIELD_ROWS.submitTipUrl, DEFAULTS.submitTipUrl),
+    ),
     organizationLogo: getFieldValue(
       block,
       'organizationLogo',
