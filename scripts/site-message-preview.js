@@ -78,9 +78,15 @@ export function buildMessageInfo(message, kindLabel) {
   const details = [placementLabel(message)];
   if (message.kind === 'banner') {
     details.push(message.closable ? 'Visitors can close it' : 'Visitors cannot close it');
+    details.push(message.link && !message.linkText
+      ? 'The whole banner is a link, so clicking it can\'t open the pop-up'
+      : 'Clicking it opens the live pop-up (links in it still go to their pages)');
+  } else if (message.bannerClickOnly) {
+    details.push('Opens only when a visitor clicks the banner, never by itself');
   } else {
     const delay = message.delaySeconds ? `, ${message.delaySeconds} seconds after the page loads` : ', as soon as the page loads';
     details.push(`${FREQUENCY_LABELS[message.frequency] || FREQUENCY_LABELS['frequency-session']}${delay}`);
+    details.push('Clicking the banner also opens it');
   }
   details.push(`If more than one ${message.kind === 'banner' ? 'banner' : 'pop-up'} is live on a page, only the top one shows.`);
 

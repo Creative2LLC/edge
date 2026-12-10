@@ -26237,7 +26237,7 @@
         "valueType": "string",
         "name": "linkText",
         "label": "Button Text",
-        "description": "Optional. Shows the link as a button with these words. Leave blank to make the whole banner the link.",
+        "description": "Optional. Shows the link as a button with these words. Leave blank to make the whole banner the link (it then can't open the pop-up: the link wins).",
         "value": ""
       },
       {
@@ -26409,7 +26409,7 @@
         "valueType": "string",
         "name": "delay",
         "label": "When It Opens",
-        "description": "After the page has loaded. On a first visit it also waits until the cookie banner has been answered.",
+        "description": "After the page has loaded (on a first visit it also waits until the cookie banner has been answered), or only when a visitor clicks the Site Banner. Clicking the banner opens a live pop-up whichever you pick.",
         "options": [
           {
             "name": "After 3 seconds",
@@ -26426,6 +26426,10 @@
           {
             "name": "After 10 seconds",
             "value": "delay-10"
+          },
+          {
+            "name": "Only when the banner is clicked",
+            "value": "delay-click"
           }
         ],
         "value": "delay-3"

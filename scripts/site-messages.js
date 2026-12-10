@@ -1,5 +1,5 @@
 /* Site Messages: the site-wide banner and pop-up (modal) that authors run from one page,
-   Fragments > Site Messages (/content/edge/fragments/site-messages, live at
+   Fragments > Site Messages (/content/edge/Fragments/site-messages, live at
    /fragments/site-messages). /fragments is already left out of the sitemap and of site
    search, so the page itself never surfaces anywhere.
 
@@ -7,6 +7,11 @@
    an author sets it to Live, and can carry a start and end time and a list of pages. On
    every page the site shows the FIRST live banner and the FIRST live modal, in page order,
    that apply to that page. Turning one on, or off, is a publish of that one page.
+
+   On the author (where the client mostly works) they read the author's copy of that page,
+   so they show as soon as it is saved. Inside the Universal Editor the banner shows too,
+   but the pop-up opens only from a click on the banner, never by itself: it would cover
+   the page being edited.
 
    This module is on the critical path (scripts.js calls startSiteMessages in loadEager),
    so it holds only what the banner needs to paint: reading the blocks, the rules, the
@@ -43,7 +48,7 @@ const CHOICES = {
   showOn: ['show-all', 'show-home', 'show-only', 'show-except'],
   closable: ['closable-no', 'closable-yes'],
   frequency: ['frequency-session', 'frequency-always', 'frequency-day', 'frequency-week', 'frequency-once'],
-  delay: ['delay-0', 'delay-3', 'delay-5', 'delay-10'],
+  delay: ['delay-0', 'delay-3', 'delay-5', 'delay-10', 'delay-click'],
   background: ['bg-blue-tint', 'bg-navy', 'bg-blue-dark', 'bg-yellow', 'bg-white'],
 };
 const DEFAULTS = {
@@ -233,11 +238,14 @@ export function readBanner(block) {
 /** A Site Modal block as plain data (see readBanner). */
 export function readModal(block) {
   const fields = readFields(block, MODAL_ROWS);
+  const delay = readChoice(block, fields, 'delay');
   const modal = {
     kind: 'modal',
     ...commonSettings(block, fields),
     frequency: readChoice(block, fields, 'frequency'),
-    delaySeconds: Number(readChoice(block, fields, 'delay').replace('delay-', '')) || 0,
+    delaySeconds: Number(delay.replace('delay-', '')) || 0,
+    // Never opens by itself: only from a click on the banner.
+    bannerClickOnly: delay === 'delay-click',
     heading: fields.heading.value,
     textHtml: normalizeText(fields.text.value) ? fields.text.html : '',
     buttonText: fields.buttonText.value,
@@ -402,6 +410,36 @@ export function buildBannerBar(banner, { preview = false, onClose } = {}) {
   return bar;
 }
 
+/**
+ * Lets a click on the banner open the pop-up. The heading becomes the button, stretched
+ * over the whole bar (or, with no heading, a labelled button covers it). Links and the
+ * close button sit above it, so a click on them always does what they say; a banner
+ * that is one big link gets no opener at all, because the link wins everywhere.
+ * @param {HTMLElement} bar from buildBannerBar
+ * @param {{ label?: string, onOpen: Function }} options
+ * @returns {HTMLButtonElement|null}
+ */
+export function addBannerOpener(bar, { label = '', onOpen }) {
+  if (bar.classList.contains('is-linked') || bar.querySelector('.site-banner-bar-open')) return null;
+  const opener = document.createElement('button');
+  opener.type = 'button';
+  opener.className = 'site-banner-bar-open';
+  opener.setAttribute('aria-haspopup', 'dialog');
+  const heading = bar.querySelector('.site-banner-bar-heading');
+  if (heading) {
+    opener.textContent = heading.textContent;
+    heading.replaceChildren(opener);
+  } else {
+    opener.classList.add('is-overlay');
+    opener.setAttribute('aria-label', label || 'More about this announcement');
+    // First in the bar, so it comes first when tabbing; positioning keeps it underneath.
+    bar.prepend(opener);
+  }
+  opener.addEventListener('click', onOpen);
+  bar.classList.add('is-openable');
+  return opener;
+}
+
 /* ---- Live: storage helpers ------------------------------------------------ */
 
 function storageGet(storage, key) {
@@ -491,6 +529,7 @@ function showBanner(banner) {
     }
   });
 
+  bar.dataset.siteMessageName = banner.name || banner.id;
   document.body.prepend(bar);
   document.body.classList.add('has-site-banner');
   activeBar = bar;
@@ -556,20 +595,40 @@ function pageLoaded() {
 
 const wait = (ms) => new Promise((resolve) => { window.setTimeout(resolve, ms); });
 
-async function scheduleModal(modal) {
-  await pageLoaded();
-  // The cookie consent block loads in loadLazy; give it a moment to open first.
-  await wait(Math.max(modal.delaySeconds, 1) * 1000);
-  await cookieBannerSettled();
-  if (!modalIsDue(modal) || document.querySelector('dialog.site-modal-dialog[open]')) return;
-
+/** Opens the pop-up now (its code and styles load on first use). */
+async function openModal(modal) {
+  if (document.querySelector('dialog.site-modal-dialog[open]')) return;
   const base = window.hlx?.codeBasePath || '';
   const [module] = await Promise.all([
     import(`${base}/blocks/site-modal/site-modal.js`),
     loadCSS(`${base}/blocks/site-modal/site-modal.css`),
   ]);
+  if (document.querySelector('dialog.site-modal-dialog[open]')) return;
+  // Seen, so it doesn't open again by itself later in the visit.
   markModalSeen(modal);
   module.openSiteModal(modal, { trackEvent });
+}
+
+async function scheduleModal(modal) {
+  await pageLoaded();
+  // The cookie consent block loads in loadLazy; give it a moment to open first.
+  await wait(Math.max(modal.delaySeconds, 1) * 1000);
+  await cookieBannerSettled();
+  if (!modalIsDue(modal)) return;
+  await openModal(modal);
+}
+
+/** A click on the banner opens the page's pop-up, whatever its schedule says. */
+function connectBannerToModal(modal) {
+  if (!activeBar || !modal) return;
+  const bannerName = activeBar.dataset.siteMessageName || activeBar.dataset.siteMessage;
+  addBannerOpener(activeBar, {
+    label: modal.heading,
+    onOpen: () => {
+      trackEvent('site_banner_click', { message: bannerName, action: 'open_popup' });
+      openModal(modal).catch(() => {});
+    },
+  });
 }
 
 /* ---- Live: loading the Site Messages page --------------------------------- */
@@ -649,14 +708,15 @@ function readCache() {
  * Starts the site's banner and modal. Called from loadEager, before the page first
  * paints: a banner this visitor saw on an earlier page paints straight away from the
  * cache, so it never pushes the page down. The page is then read fresh, which adds,
- * swaps or removes the banner and schedules the modal. Never in the editor, where they
- * would sit on top of the page being edited, and never on the Site Messages page itself,
- * which shows its own previews.
+ * swaps or removes the banner and schedules the modal. In the editor the modal waits for
+ * a click on the banner. Never on the Site Messages page itself, which shows its own
+ * previews.
  */
 export function startSiteMessages() {
-  if (window.isErrorPage || isUniversalEditor()) return;
+  if (window.isErrorPage) return;
   if (currentSitePath().toLowerCase().replace(/^\/es(?=\/)/, '') === SITE_MESSAGES_PATH) return;
 
+  const inEditor = isUniversalEditor();
   const cachedBanner = pickBanner(readCache()?.banners);
   if (cachedBanner) showBanner(cachedBanner);
 
@@ -667,8 +727,12 @@ export function startSiteMessages() {
       const modal = (messages?.modals || [])
         .find((candidate) => scheduleState(candidate, now) === 'live' && appliesToPage(candidate));
 
-      if (banner) showBanner(banner);
-      else removeBanner();
+      if (banner) {
+        showBanner(banner);
+        connectBannerToModal(modal);
+      } else {
+        removeBanner();
+      }
 
       // Every banner that is (or will be) live, so the next page can choose for itself.
       const banners = (messages?.banners || [])
@@ -677,7 +741,7 @@ export function startSiteMessages() {
         ? JSON.stringify({ savedAt: now, path: messagesPaths()[0], banners })
         : null);
 
-      if (modal) scheduleModal(modal).catch(() => {});
+      if (modal && !modal.bannerClickOnly && !inEditor) scheduleModal(modal).catch(() => {});
     })
     .catch(() => {});
 }

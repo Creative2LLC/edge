@@ -3489,6 +3489,40 @@ button.is-loading {
   text-decoration-thickness: 2px;
 }
 
+/* A banner that opens the pop-up: the heading is a button, stretched over the bar like
+   the whole-bar link (with no heading, a labelled button covers the bar). Links and the
+   close button sit above it, so they always win the click. */
+.site-banner-bar-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.site-banner-bar-open.is-overlay {
+  position: absolute;
+  inset: 0;
+}
+
+.site-banner-bar-open::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.site-banner-bar-open:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+.site-banner-bar.is-openable:hover .site-banner-bar-open {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .site-banner-bar .site-banner-bar-text-link,
 .site-banner-bar-actions,
 .site-banner-bar-close {

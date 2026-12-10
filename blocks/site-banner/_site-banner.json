@@ -154,7 +154,7 @@
           "valueType": "string",
           "name": "linkText",
           "label": "Button Text",
-          "description": "Optional. Shows the link as a button with these words. Leave blank to make the whole banner the link.",
+          "description": "Optional. Shows the link as a button with these words. Leave blank to make the whole banner the link (it then can't open the pop-up: the link wins).",
           "value": ""
         },
         {

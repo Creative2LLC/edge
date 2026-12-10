@@ -85,6 +85,10 @@
 /* The Site Messages page has no hero, and on desktop the header only reserves the
    utility bar's height (the nav floats over the hero), so the first block would sit
    under the nav. */
+main > .section:first-of-type:has(.site-banner, .site-modal) {
+  padding-top: 24px;
+}
+
 @media (width >= 900px) {
   main > .section:first-of-type:has(.site-banner, .site-modal) {
     padding-top: calc(var(--nav-height) + 40px);
