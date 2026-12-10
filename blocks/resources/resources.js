@@ -1,5 +1,6 @@
 import { moveInstrumentation } from '../../scripts/scripts.js';
 import createRemoteSafePicture, { createMediaPicture } from '../../scripts/remote-picture.js';
+import applyPngBackdrop from '../../scripts/png-backdrop.js';
 import resolveSiteHref, { currentSiteLocale } from '../../scripts/link-utils.js';
 import {
   getFieldSelector,
@@ -593,6 +594,7 @@ function buildResourceCard(resource, row) {
         resource.imagePicture.replaceWith(optimized);
       }
     }
+    applyPngBackdrop(imageWrap, imageWrap.querySelector('img'));
     card.append(imageWrap);
   } else if (resource.imgSrc) {
     const picture = createMediaPicture(resource.imgMedia, resource.imgSrc, {
@@ -602,6 +604,7 @@ function buildResourceCard(resource, row) {
       const imageWrap = document.createElement('div');
       imageWrap.className = 'resources-card-image';
       imageWrap.append(picture);
+      applyPngBackdrop(imageWrap, picture.querySelector('img'));
       card.append(imageWrap);
     }
   } else if (inEditor) {

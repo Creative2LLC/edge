@@ -349,6 +349,34 @@ main > .section > .resources-browser-wrapper {
   transition: transform 0.42s ease;
 }
 
+/* PNG covers, in the General and Prevention libraries alike.
+   A PNG (the resource covers are cut out on a transparent background) is shown whole
+   over a blurred, enlarged copy of itself, like the Resource Downloads cards (client,
+   2026-12-09). scripts/png-backdrop.js adds the class and sets --png-backdrop. */
+.resources-browser .resources-browser-card-image.has-png-backdrop {
+  position: relative;
+  overflow: hidden;
+  background: var(--ncmec-gray-lightest);
+}
+
+.resources-browser .resources-browser-card-image.has-png-backdrop::before {
+  position: absolute;
+  inset: 0;
+  background: var(--png-backdrop, none) center / cover no-repeat;
+  content: "";
+  filter: blur(22px) saturate(1.15);
+  opacity: 0.6;
+  transform: scale(1.25);
+}
+
+.resources-browser .resources-browser-card-image.has-png-backdrop picture {
+  position: relative;
+}
+
+.resources-browser .resources-browser-card-image.has-png-backdrop img {
+  object-fit: contain;
+}
+
 .resources-browser .resources-browser-card-image.is-placeholder::before {
   content: "";
   position: absolute;

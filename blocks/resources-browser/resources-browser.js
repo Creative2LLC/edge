@@ -1,6 +1,7 @@
 import { moveInstrumentation } from '../../scripts/scripts.js';
 import getSiteSearchConfig from '../../scripts/site-search-config.js';
 import createRemoteSafePicture, { createMediaPicture } from '../../scripts/remote-picture.js';
+import applyPngBackdrop from '../../scripts/png-backdrop.js';
 import resolveSiteHref, { currentSiteLocale } from '../../scripts/link-utils.js';
 import { applyButtonStyle, decorateButtonText } from '../../scripts/button-utils.js';
 import { readListFilterState, writeListFilterState } from '../../scripts/list-filter-state.js';
@@ -872,6 +873,7 @@ function appendResourceCardImage(card, resource) {
     imageWrap.setAttribute('aria-hidden', 'true');
   }
 
+  applyPngBackdrop(imageWrap, imageWrap.querySelector('img'));
   card.append(imageWrap);
 }
 

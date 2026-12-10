@@ -1,4 +1,6 @@
-import { createOptimizedPicture, getMetadata } from '../../scripts/aem.js';
+import { getMetadata } from '../../scripts/aem.js';
+import createRemoteSafePicture from '../../scripts/remote-picture.js';
+import applyPngBackdrop from '../../scripts/png-backdrop.js';
 import {
   debounce,
   fetchSiteSearch,
@@ -147,17 +149,19 @@ function buildResultCard(result, index = 0) {
   article.className = 'site-search-card';
   article.style.setProperty('--site-search-index', String(index % 12));
 
-  if (result.image_url) {
+  // Most results' images are DAM paths, which the site's own host does not serve: the
+  // remote-safe picture loads them from AEM publish (and resizes /media_ files as before).
+  const picture = result.image_url && createRemoteSafePicture(
+    result.image_url,
+    result.title || 'Search result image',
+    false,
+    [{ width: '750' }, { width: '1200' }],
+  );
+  if (picture) {
     const media = document.createElement('div');
     media.className = 'site-search-card-media';
-    media.append(
-      createOptimizedPicture(
-        result.image_url,
-        result.title || 'Search result image',
-        false,
-        [{ width: '750' }, { width: '1200' }],
-      ),
-    );
+    media.append(picture);
+    applyPngBackdrop(media, picture.querySelector('img'));
     article.append(media);
   } else {
     article.classList.add('site-search-card-no-image');

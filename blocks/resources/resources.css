@@ -190,6 +190,34 @@ main > .section > .resources-wrapper {
    full picture panel above. The old 183px box shrank it and pinned it left
    (client, 2026-11-06 notes). */
 
+/* PNG covers.
+   A PNG (the resource covers are cut out on a transparent background) is shown whole
+   over a blurred, enlarged copy of itself, like the Resource Downloads cards (client,
+   2026-12-09). scripts/png-backdrop.js adds the class and sets --png-backdrop. */
+.resources .resources-card-image.has-png-backdrop {
+  position: relative;
+  overflow: hidden;
+  background: var(--ncmec-gray-lightest);
+}
+
+.resources .resources-card-image.has-png-backdrop::before {
+  position: absolute;
+  inset: 0;
+  background: var(--png-backdrop, none) center / cover no-repeat;
+  content: "";
+  filter: blur(22px) saturate(1.15);
+  opacity: 0.6;
+  transform: scale(1.25);
+}
+
+.resources .resources-card-image.has-png-backdrop picture {
+  position: relative;
+}
+
+.resources .resources-card-image.has-png-backdrop img {
+  object-fit: contain;
+}
+
 /* Card content */
 .resources .resources-card-content {
   padding: 20px;

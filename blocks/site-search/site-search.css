@@ -127,6 +127,34 @@
   object-fit: cover;
 }
 
+/* PNG results (resource covers).
+   A PNG (the resource covers are cut out on a transparent background) is shown whole
+   over a blurred, enlarged copy of itself, like the Resource Downloads cards (client,
+   2026-12-09). scripts/png-backdrop.js adds the class and sets --png-backdrop. */
+.site-search .site-search-card-media.has-png-backdrop {
+  position: relative;
+  overflow: hidden;
+  background: var(--ncmec-gray-lightest);
+}
+
+.site-search .site-search-card-media.has-png-backdrop::before {
+  position: absolute;
+  inset: 0;
+  background: var(--png-backdrop, none) center / cover no-repeat;
+  content: "";
+  filter: blur(22px) saturate(1.15);
+  opacity: 0.6;
+  transform: scale(1.25);
+}
+
+.site-search .site-search-card-media.has-png-backdrop picture {
+  position: relative;
+}
+
+.site-search .site-search-card-media.has-png-backdrop img {
+  object-fit: contain;
+}
+
 .site-search .site-search-card-media-placeholder {
   display: grid;
   place-items: center;
