@@ -583,11 +583,17 @@ function isAuthorPath() {
   return pathname === AUTHOR_ROOT || pathname.startsWith(`${AUTHOR_ROOT}/`);
 }
 
+/* On the author the folder is /content/edge/Fragments (capital F, as it was created);
+   published, every path is lower case. */
+const AUTHOR_FOLDER_SPELLINGS = ['/Fragments', '/fragments'];
+
 function messagesPaths() {
-  const prefix = isAuthorPath() ? AUTHOR_ROOT : '';
-  const english = `${prefix}${SITE_MESSAGES_PATH}`;
   const spanish = /^(?:\/content\/edge)?\/es(?:[/.]|$)/.test(window.location.pathname);
-  return spanish ? [`${prefix}/es${SITE_MESSAGES_PATH}`, english] : [english];
+  const locales = spanish ? ['/es', ''] : [''];
+  if (!isAuthorPath()) return locales.map((locale) => `${locale}${SITE_MESSAGES_PATH}`);
+  const page = SITE_MESSAGES_PATH.replace(/^\/fragments/, '');
+  return locales.flatMap((locale) => AUTHOR_FOLDER_SPELLINGS
+    .map((folder) => `${AUTHOR_ROOT}${locale}${folder}${page}`));
 }
 
 /** The first banner that is live now and applies here; a closed one still counts (and hides). */
@@ -649,7 +655,7 @@ function readCache() {
  */
 export function startSiteMessages() {
   if (window.isErrorPage || isUniversalEditor()) return;
-  if (currentSitePath().replace(/^\/es(?=\/)/, '') === SITE_MESSAGES_PATH) return;
+  if (currentSitePath().toLowerCase().replace(/^\/es(?=\/)/, '') === SITE_MESSAGES_PATH) return;
 
   const cachedBanner = pickBanner(readCache()?.banners);
   if (cachedBanner) showBanner(cachedBanner);
