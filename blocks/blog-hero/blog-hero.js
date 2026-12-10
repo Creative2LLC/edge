@@ -15,7 +15,7 @@ import {
   readRichTextField,
   readTextField,
 } from '../../scripts/block-field-utils.js';
-import { applyButtonStyle, markButtonSurface } from '../../scripts/button-utils.js';
+import buildHeroSidePanel from '../../scripts/hero-side-panel.js';
 import resolveSiteHref, { isTopLevelPage } from '../../scripts/link-utils.js';
 import { buildListFilterHref } from '../../scripts/list-filter-state.js';
 import {
@@ -308,75 +308,6 @@ function authoredTagEntries(value) {
     .map((label) => ({ label }));
 }
 
-/* ---- Side panel (the page Hero's navy panel) --------------------------- */
-
-function panelLink(textField, linkField, style) {
-  const href = normalizeText(linkField.value);
-  const label = normalizeText(textField.value);
-  if (!href && !label) return null;
-  const anchor = document.createElement('a');
-  anchor.className = 'blog-hero-side-panel-btn';
-  anchor.href = href ? resolveSiteHref(href) : '#';
-  anchor.textContent = label || 'Learn More';
-  applyButtonStyle(anchor, style);
-  if (textField.source) moveInstrumentation(textField.source, anchor);
-  else if (linkField.source) moveInstrumentation(linkField.source, anchor);
-  return anchor;
-}
-
-function buildSidePanel(panel, inEditor) {
-  const panelEl = document.createElement('aside');
-  panelEl.className = 'blog-hero-side-panel';
-
-  const picture = panel.image.picture || null;
-  if (picture) {
-    const media = document.createElement('div');
-    media.className = 'blog-hero-side-panel-image';
-    media.append(picture);
-    panelEl.append(media);
-    panelEl.classList.add('has-panel-image');
-  }
-
-  const parts = [
-    fieldElement('h2', 'blog-hero-side-panel-title u-h3', panel.title),
-    fieldElement('div', 'blog-hero-side-panel-text', panel.text, { html: true }),
-  ].filter(Boolean);
-  panelEl.append(...parts);
-
-  const primary = panelLink(panel.primaryText, panel.primaryLink, 'primary');
-  const secondary = panelLink(panel.secondaryText, panel.secondaryLink, 'text-link');
-  if (primary || secondary) {
-    const actions = document.createElement('div');
-    actions.className = 'blog-hero-side-panel-actions';
-    // The panel is always navy, so its buttons take the dark form.
-    markButtonSurface(actions, true);
-    actions.append(...[primary, secondary].filter(Boolean));
-    panelEl.append(actions);
-    parts.push(actions);
-  }
-
-  const footer = fieldElement('div', 'blog-hero-side-panel-footer', panel.footer, { html: true });
-  if (footer) {
-    panelEl.append(footer);
-    parts.push(footer);
-  }
-
-  if (parts.length) return panelEl;
-  if (picture) {
-    panelEl.classList.add('is-image-only');
-    return panelEl;
-  }
-  if (!inEditor) return null;
-
-  // An empty panel still needs something to click in the editor.
-  const hint = document.createElement('p');
-  hint.className = 'blog-hero-side-panel-text';
-  hint.textContent = 'Side panel: fill the Side Panel tab, or leave it empty to hide this.';
-  panelEl.append(hint);
-  panelEl.classList.add('is-placeholder');
-  return panelEl;
-}
-
 /* ---- Decorate ---------------------------------------------------------- */
 
 function pageTitle() {
@@ -436,7 +367,8 @@ export default async function decorate(block) {
 
   layout.append(main);
 
-  const panel = buildSidePanel(fields.panel, fields.inEditor);
+  // Hidden while empty, in the editor too: authors add it from the Side Panel tab.
+  const panel = buildHeroSidePanel(fields.panel, 'blog-hero');
   if (panel) {
     layout.append(panel);
     block.classList.add('has-side-panel');

@@ -134,7 +134,7 @@
           "valueType": "string",
           "name": "panelTitle",
           "label": "Side Panel Title",
-          "description": "The navy panel to the right of the title, as on the page Hero. It shows when any panel field is filled.",
+          "description": "The navy panel to the right of the title, as on the page Hero. It shows when any panel field is filled, and stays hidden while they are all empty.",
           "value": ""
         },
         {

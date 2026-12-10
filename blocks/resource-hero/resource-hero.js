@@ -14,6 +14,7 @@ import { resourceSection, taxonomyLabelMap } from '../../scripts/resource-taxono
 import { bindGatedLink } from '../../scripts/resource-gate.js';
 import { applyButtonStyle } from '../../scripts/button-utils.js';
 import { isTopLevelPage } from '../../scripts/link-utils.js';
+import buildHeroSidePanel from '../../scripts/hero-side-panel.js';
 
 const AEM_PUBLISH_ASSET_ORIGIN = 'https://publish-p171653-e1855116.adobeaemcloud.com';
 
@@ -103,6 +104,15 @@ const TITLE_WEIGHT_TOKENS = ['title-bold', 'title-black'];
 const ALLOW_AUTHOR_TYPE_OVERRIDES = false;
 
 const RESOURCE_FIELD_NAMES = Object.keys(FIELD_INDEX);
+
+// The Side Panel tab (2026-12-10), the page Hero's navy panel as on the Blog Hero. Its
+// rows come AFTER every older row, so pages published before it keep their shape and
+// show no panel. panelImageAlt has no row: xwalk folds it into the image's <img alt>.
+const PANEL_ROWS = [
+  'panelTitle', 'panelText', 'panelPrimaryText', 'panelPrimaryLink',
+  'panelSecondaryText', 'panelSecondaryLink', 'panelFooterText', 'panelImage',
+];
+const PANEL_FIELD_NAMES = [...PANEL_ROWS, 'panelImageAlt'];
 
 // Tag values and labels come from the backend taxonomy (npm run build:taxonomy).
 // The value sets double as cell recognisers on flattened published pages, so
@@ -292,6 +302,29 @@ function getCurrentShapeCells(block) {
     || !/^(default|compact|)$/.test(cellText(at('variant')))
     || !/^(circle|underline|)$/.test(cellText(at('markerStyle')))) return null;
   return Object.fromEntries(CURRENT_SHAPE_ROWS.map((name) => [name, at(name)]));
+}
+
+/**
+ * Takes the Side Panel rows off a published block and returns their cells by name.
+ *
+ * Only a block of the current shape plus the panel rows qualifies (no older revision of
+ * the model published 37 rows; live pages have 28 or 29). The rows are removed so every
+ * reader below sees exactly the shape it always has, and so the panel's picture is never
+ * taken for the hero's background image. The editor binds fields by name instead.
+ */
+function takePanelCells(block) {
+  if (isUniversalEditor()) return {};
+  const rows = getBlockRows(block);
+  if (rows.length !== CURRENT_SHAPE_ROWS.length + PANEL_ROWS.length) return {};
+
+  const cellOf = (row) => row.children[0] || row;
+  const last = CURRENT_SHAPE_ROWS.length - 1;
+  if (!/^(default|compact|)$/.test(cellText(cellOf(rows[0])))
+    || !/^(circle|underline|)$/.test(cellText(cellOf(rows[last])))) return {};
+
+  const panelRows = rows.slice(CURRENT_SHAPE_ROWS.length);
+  panelRows.forEach((row) => row.remove());
+  return Object.fromEntries(PANEL_ROWS.map((name, index) => [name, cellOf(panelRows[index])]));
 }
 
 function getFlattenedEntries(block) {
@@ -1062,6 +1095,47 @@ function getPicture(block, aemFields, alt) {
   );
 }
 
+/** The Side Panel's fields: bound by name in the editor, by position on a published page. */
+function readPanelFields(block, aemFields, cells) {
+  const at = (name) => ({ fallbackCell: cells[name] || null });
+  const text = (name) => {
+    const field = readTextField(block, name, at(name));
+    return { ...field, value: field.value || normalizeFieldValue(aemFields[name]) };
+  };
+  const rich = (name) => {
+    const field = readRichTextField(block, name, at(name));
+    return { ...field, html: field.html || normalizeFieldValue(aemFields[name]) };
+  };
+  const link = (name) => {
+    const field = readLinkField(block, name, at(name));
+    return { ...field, value: field.value || normalizeFieldValue(aemFields[name]) };
+  };
+
+  const alt = normalizeFieldValue(aemFields.panelImageAlt);
+  const imageField = readImageField(block, 'panelImage', at('panelImage'));
+  let { picture } = imageField;
+  if (picture && imageField.source && imageField.source !== picture) {
+    moveFieldBinding(imageField.source, picture);
+  }
+  const imagePath = picture ? '' : normalizeFieldValue(aemFields.panelImage);
+  if (imagePath) {
+    picture = createOptimizedPicture(resolveAssetUrl(imagePath), alt, false, [{ width: '600' }]);
+  }
+  const img = picture?.querySelector('img');
+  if (img && alt) img.alt = alt;
+
+  return {
+    title: text('panelTitle'),
+    text: rich('panelText'),
+    primaryText: text('panelPrimaryText'),
+    primaryLink: link('panelPrimaryLink'),
+    secondaryText: text('panelSecondaryText'),
+    secondaryLink: link('panelSecondaryLink'),
+    footer: rich('panelFooterText'),
+    image: { picture },
+  };
+}
+
 function buildHiddenArchive(block) {
   const rows = getBlockRows(block)
     .filter((row) => row.querySelector('[data-aue-prop], [data-richtext-prop]'));
@@ -1184,8 +1258,12 @@ export default async function decorate(block) {
 
   const blockPath = getAueResourcePath(block);
   const aemFields = blockPath
-    ? await readAueResourceFields(blockPath, RESOURCE_FIELD_NAMES)
+    ? await readAueResourceFields(blockPath, [...RESOURCE_FIELD_NAMES, ...PANEL_FIELD_NAMES])
     : {};
+  // Before anything else reads the block: this takes the panel's rows (and picture) out.
+  const panelCells = takePanelCells(block);
+  // Hidden while empty, in the editor too: authors add it from the Side Panel tab.
+  const sidePanel = buildHeroSidePanel(readPanelFields(block, aemFields, panelCells), 'resource-hero');
   const fields = readFields(block, aemFields);
   const archive = buildHiddenArchive(block);
 
@@ -1252,6 +1330,10 @@ export default async function decorate(block) {
   });
 
   layout.append(main);
+  if (sidePanel) {
+    layout.append(sidePanel);
+    block.classList.add('has-side-panel');
+  }
   content.append(layout);
 
   const children = [];

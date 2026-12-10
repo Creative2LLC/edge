@@ -34,7 +34,8 @@ module.exports = {
       // 11 settings + 8 "Selected Resource Page" pickers (2026-11-20).
       resources: 19,
       'resource-item': 8,
-      'resource-hero': 36,
+      // 36 + the Side Panel tab's rows (2026-12-10).
+      'resource-hero': 38,
       'resources-browser': 13,
       'resources-browser-item': 9,
       'mega-nav-row': 6,

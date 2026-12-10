@@ -425,6 +425,107 @@
   border: 0;
 }
 
+/* ---- Side panel (the page Hero's navy panel) ---- */
+.resource-hero-side-panel {
+  align-self: center;
+  width: 100%;
+  border-radius: 10px;
+  padding: 28px 26px;
+  background: var(--ncmec-navy-dark);
+  box-shadow: 0 20px 40px rgb(0 0 0 / 14%);
+  color: var(--ncmec-white);
+}
+
+/* With only an image, the panel is the image (as the field's help text says). */
+.resource-hero-side-panel.is-image-only {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.resource-hero-side-panel-image {
+  overflow: hidden;
+  margin-bottom: 18px;
+  border-radius: 6px;
+}
+
+.resource-hero-side-panel.is-image-only .resource-hero-side-panel-image {
+  margin-bottom: 0;
+}
+
+.resource-hero-side-panel .resource-hero-side-panel-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 250px;
+  object-fit: contain;
+}
+
+.resource-hero-side-panel-title {
+  margin: 0;
+  color: var(--ncmec-white);
+}
+
+.resource-hero-side-panel-text,
+.resource-hero-side-panel-footer {
+  margin-top: 14px;
+  color: rgb(255 255 255 / 92%);
+  font-size: var(--body-size);
+  font-weight: var(--body-weight-medium);
+  line-height: var(--caption-line-height);
+}
+
+.resource-hero-side-panel-footer {
+  margin-top: 18px;
+  color: rgb(255 255 255 / 78%);
+  font-size: var(--caption-size);
+}
+
+.resource-hero-side-panel .resource-hero-side-panel-text > *,
+.resource-hero-side-panel .resource-hero-side-panel-footer > * {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.resource-hero-side-panel .resource-hero-side-panel-text > * + * {
+  margin-top: 0.6em;
+}
+
+/* As on the page Hero: the first paragraph is the panel's lead line. */
+.resource-hero-side-panel .resource-hero-side-panel-text > :first-child {
+  font-size: var(--body-lg-size);
+  font-weight: var(--body-weight-bold);
+}
+
+/* Blue Light on Navy Dark is about 9:1. */
+.resource-hero-side-panel .resource-hero-side-panel-footer a {
+  color: var(--ncmec-blue-light);
+}
+
+.resource-hero-side-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 22px;
+  margin-top: 24px;
+}
+
+/* Side by side from 900px: the title keeps ~70%, the panel takes the rest, as on the
+   Blog Hero. Stacked below that, with the panel under the title. */
+.resource-hero.has-side-panel .resource-hero-layout {
+  gap: 2rem;
+}
+
+@media (width >= 900px) {
+  .resource-hero.has-side-panel .resource-hero-layout {
+    grid-template-columns: minmax(0, 7fr) minmax(320px, 3fr);
+    column-gap: 56px;
+  }
+}
+
 @media (width <= 760px) {
   /* No floor on phones, photo or not (the Height field still applies). */
   .resource-hero.resource-hero-has-image,

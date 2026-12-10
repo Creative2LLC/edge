@@ -1322,7 +1322,7 @@
     }
   },
   "resource-hero": {
-    "looks": "The resource page opening: breadcrumb, title, intro, body text, 'Watch Video' and 'Download Resource' buttons, and a hero image.",
+    "looks": "The resource page opening: breadcrumb, title, intro, body text, 'Watch Video' and 'Download Resource' buttons, a hero image, and an optional navy side panel to the right with a heading, text and buttons.",
     "use": "Only on resource pages, which the backend generates.",
     "on_request": true,
     "fields": {
@@ -1331,7 +1331,9 @@
       "content_breadcrumbs": "e.g. 'Resources > NetSmartz'; Label::/path makes a crumb a link.",
       "watchLabel": "The video button's words; the button shows only when a video is set.",
       "downloadLabel": "The download button's words; the button shows only when a file or URL is set.",
-      "media_image": "The hero image."
+      "media_image": "The hero image.",
+      "panelTitle": "Short side panel heading, e.g. 'Need help now?'. Any side panel field makes the panel show.",
+      "panelText": "One or two short paragraphs; the first shows larger and bold."
     }
   },
   "resource-item": {
