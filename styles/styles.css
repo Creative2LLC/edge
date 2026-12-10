@@ -3384,3 +3384,152 @@ button.is-loading {
     transform: translateX(300%);
   }
 }
+
+/* ---- Site Banner --------------------------------------------------------------------
+   The site-wide announcement bar authored on the Site Messages page and placed above the
+   header by scripts/site-messages.js. Here, not in the block's CSS, so a banner from the
+   cache paints with the page's first frame. The fixed header rides below it (header.css,
+   --site-banner-offset) until it scrolls away. */
+.site-banner-bar {
+  position: relative;
+  background: var(--ncmec-blue-tint);
+  color: var(--ncmec-navy-dark);
+  font-family: var(--body-font-family);
+}
+
+.site-banner-bar.bg-navy {
+  background: var(--ncmec-navy-dark);
+  color: var(--ncmec-white);
+}
+
+.site-banner-bar.bg-blue-dark {
+  background: var(--ncmec-blue-dark);
+  color: var(--ncmec-white);
+}
+
+.site-banner-bar.bg-yellow {
+  background: var(--ncmec-yellow);
+  color: var(--ncmec-navy-dark);
+}
+
+.site-banner-bar.bg-white {
+  background: var(--ncmec-white);
+  color: var(--ncmec-navy-dark);
+  box-shadow: inset 0 -1px 0 var(--ncmec-gray-light);
+}
+
+.site-banner-bar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 24px;
+  max-width: 1248px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  text-align: center;
+}
+
+/* Room for the close button on both sides, so the text stays centred. */
+.site-banner-bar.is-closable .site-banner-bar-inner {
+  padding-inline: 56px;
+}
+
+.site-banner-bar-img {
+  display: block;
+  width: auto;
+  max-width: 160px;
+  height: auto;
+  max-height: 48px;
+  object-fit: contain;
+}
+
+.site-banner-bar-copy {
+  min-width: 0;
+}
+
+/* Paragraphs carry no margin by default (see the type contract), so the gap is the only
+   space between them. */
+.site-banner-bar-heading,
+.site-banner-bar-text {
+  margin: 0;
+}
+
+.site-banner-bar-heading {
+  font-size: var(--body-size);
+  font-weight: var(--body-weight-bold);
+  line-height: var(--caption-line-height);
+}
+
+.site-banner-bar-text {
+  display: grid;
+  gap: 0.25em;
+  font-size: var(--body-sm-size);
+  line-height: var(--caption-line-height);
+}
+
+/* Classed (site-messages.js adds the class to links in the text), so neither the global
+   link rules nor main's running-text link rules reach them. */
+.site-banner-bar .site-banner-bar-link,
+.site-banner-bar .site-banner-bar-text-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Whole-bar link: the heading's link covers the bar. Links inside the text and the close
+   button sit above it, so they still work. */
+.site-banner-bar.is-linked .site-banner-bar-link::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.site-banner-bar.is-linked:hover .site-banner-bar-link {
+  text-decoration-thickness: 2px;
+}
+
+.site-banner-bar .site-banner-bar-text-link,
+.site-banner-bar-actions,
+.site-banner-bar-close {
+  position: relative;
+  z-index: 1;
+}
+
+.site-banner-bar-close {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: var(--heading-5-size);
+  line-height: 1;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.site-banner-bar-close:hover {
+  background: color-mix(in srgb, currentcolor 12%, transparent);
+}
+
+.site-banner-bar-close:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+@media (width <= 600px) {
+  .site-banner-bar-inner {
+    padding-block: 10px;
+  }
+
+  .site-banner-bar-image {
+    display: none;
+  }
+}

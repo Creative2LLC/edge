@@ -1,0 +1,92 @@
+/* The status strip and preview frame on the Site Messages page (scripts/site-message-preview.js).
+   Authors are the only people who see these. */
+.site-message-info {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 16px 20px;
+  border: 1px dashed var(--ncmec-gray-medium);
+  border-radius: 8px;
+  background: var(--ncmec-white);
+  color: var(--ncmec-gray-dark);
+  font-family: var(--body-font-family);
+}
+
+.site-message-info-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  font-size: var(--body-size);
+}
+
+.site-message-info-kind {
+  color: var(--ncmec-navy-medium);
+  font-size: var(--caption-size);
+  font-weight: var(--body-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.site-message-info-name {
+  color: var(--ncmec-navy-dark);
+  font-weight: var(--body-weight-bold);
+}
+
+.site-message-info-status {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--ncmec-gray-lightest);
+  color: var(--ncmec-gray-dark);
+  font-size: var(--caption-size);
+  font-weight: var(--body-weight-strong);
+}
+
+.site-message-info-status.is-live {
+  background: var(--ncmec-green-light);
+  color: var(--ncmec-navy-dark);
+}
+
+.site-message-info-status.is-scheduled {
+  background: var(--ncmec-beige-medium);
+  color: var(--ncmec-navy-dark);
+}
+
+.site-message-info-status.is-ended {
+  background: var(--ncmec-gray-light);
+}
+
+.site-message-info-details {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: var(--caption-size);
+  line-height: var(--caption-line-height);
+}
+
+.site-message-info-open {
+  justify-self: start;
+}
+
+.site-message-preview {
+  margin-bottom: 8px;
+}
+
+.site-message-preview-empty {
+  margin: 0;
+  padding: 24px;
+  border: 1px dashed var(--ncmec-gray-medium);
+  border-radius: 8px;
+  color: var(--ncmec-gray-dark);
+  font-size: var(--body-sm-size);
+  text-align: center;
+}
+
+/* The Site Messages page has no hero, and on desktop the header only reserves the
+   utility bar's height (the nav floats over the hero), so the first block would sit
+   under the nav. */
+@media (width >= 900px) {
+  main > .section:first-of-type:has(.site-banner, .site-modal) {
+    padding-top: calc(var(--nav-height) + 40px);
+  }
+}

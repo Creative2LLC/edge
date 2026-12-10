@@ -1,0 +1,270 @@
+{
+  "definitions": [
+    {
+      "title": "Site Modal",
+      "id": "site-modal",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Site Modal",
+              "model": "site-modal",
+              "status": "status-off",
+              "showOn": "show-all",
+              "frequency": "frequency-session",
+              "delay": "delay-3",
+              "background": "bg-blue-dark"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "site-modal",
+      "fields": [
+        {
+          "component": "tab",
+          "name": "tabSettings",
+          "label": "Settings"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "messageName",
+          "label": "Name",
+          "description": "Only authors see this, e.g. 'Giving Tuesday 2026'. Add this block on the Site Messages page (Fragments > Site Messages); it does nothing on other pages.",
+          "value": ""
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "status",
+          "label": "Status",
+          "description": "Live shows it on the site once this page is published. If more than one pop-up is live on a page, only the top one shows.",
+          "options": [
+            {
+              "name": "Off",
+              "value": "status-off"
+            },
+            {
+              "name": "Live",
+              "value": "status-live"
+            }
+          ],
+          "value": "status-off"
+        },
+        {
+          "component": "date-time",
+          "valueType": "date-time",
+          "name": "startDate",
+          "label": "Start (optional)",
+          "description": "A live pop-up shows from this time. Blank: as soon as it is published."
+        },
+        {
+          "component": "date-time",
+          "valueType": "date-time",
+          "name": "endDate",
+          "label": "End (optional)",
+          "description": "A live pop-up stops showing after this time. Blank: until it is turned off."
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "showOn",
+          "label": "Show On",
+          "options": [
+            {
+              "name": "Every page",
+              "value": "show-all"
+            },
+            {
+              "name": "The home page only",
+              "value": "show-home"
+            },
+            {
+              "name": "Only the pages listed below",
+              "value": "show-only"
+            },
+            {
+              "name": "Every page except those listed below",
+              "value": "show-except"
+            }
+          ],
+          "value": "show-all"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "pagePaths",
+          "label": "Pages",
+          "description": "For the last two options. Separate with commas, e.g. /donate, /get-help/* (a * at the end also covers every page under it).",
+          "value": ""
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "frequency",
+          "label": "How Often",
+          "description": "How often one visitor sees it. Editing the heading, text or button link counts as a new pop-up, so everyone sees it again.",
+          "options": [
+            {
+              "name": "Once per visit",
+              "value": "frequency-session"
+            },
+            {
+              "name": "On every page view",
+              "value": "frequency-always"
+            },
+            {
+              "name": "At most once a day",
+              "value": "frequency-day"
+            },
+            {
+              "name": "At most once a week",
+              "value": "frequency-week"
+            },
+            {
+              "name": "Only once",
+              "value": "frequency-once"
+            }
+          ],
+          "value": "frequency-session"
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "delay",
+          "label": "When It Opens",
+          "description": "After the page has loaded. On a first visit it also waits until the cookie banner has been answered.",
+          "options": [
+            {
+              "name": "After 3 seconds",
+              "value": "delay-3"
+            },
+            {
+              "name": "Right away",
+              "value": "delay-0"
+            },
+            {
+              "name": "After 5 seconds",
+              "value": "delay-5"
+            },
+            {
+              "name": "After 10 seconds",
+              "value": "delay-10"
+            }
+          ],
+          "value": "delay-3"
+        },
+        {
+          "component": "tab",
+          "name": "tabContent",
+          "label": "Content"
+        },
+        {
+          "component": "reference",
+          "valueType": "string",
+          "name": "image",
+          "label": "Image (optional)",
+          "description": "Shown at the top of the pop-up.",
+          "multi": false
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "imageAlt",
+          "label": "Image Alt Text",
+          "description": "Describe the image. Leave blank if it is decorative.",
+          "value": ""
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "heading",
+          "label": "Heading",
+          "description": "e.g. 'This Giving Tuesday, your impact will be doubled.'",
+          "value": ""
+        },
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "text",
+          "label": "Text",
+          "description": "A short paragraph or two.",
+          "value": ""
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "buttonText",
+          "label": "Button Text",
+          "description": "e.g. 'Give 2X Hope Today!'",
+          "value": ""
+        },
+        {
+          "component": "aem-content",
+          "valueType": "string",
+          "name": "buttonLink",
+          "label": "Button Link",
+          "description": "A page on this site or a full URL. A Classy donation link opens the donation checkout. Leave empty and the button just closes the pop-up.",
+          "value": ""
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "secondaryText",
+          "label": "Second Link Text (optional)",
+          "description": "e.g. 'Learn more'. Shown as a text link beside the button.",
+          "value": ""
+        },
+        {
+          "component": "aem-content",
+          "valueType": "string",
+          "name": "secondaryLink",
+          "label": "Second Link",
+          "value": "",
+          "description": "Leave empty and the link just closes the pop-up, e.g. for 'No thanks'."
+        },
+        {
+          "component": "tab",
+          "name": "tabStyle",
+          "label": "Style"
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "background",
+          "label": "Background",
+          "description": "The text colour follows the background.",
+          "options": [
+            {
+              "name": "Blue",
+              "value": "bg-blue-dark"
+            },
+            {
+              "name": "Navy",
+              "value": "bg-navy"
+            },
+            {
+              "name": "Light Blue",
+              "value": "bg-blue-tint"
+            },
+            {
+              "name": "Yellow",
+              "value": "bg-yellow"
+            },
+            {
+              "name": "White",
+              "value": "bg-white"
+            }
+          ],
+          "value": "bg-blue-dark"
+        }
+      ]
+    }
+  ],
+  "filters": []
+}

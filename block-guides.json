@@ -1442,6 +1442,29 @@
       "textAlign": "left (default), center or right. Match the block below: centre over centred cards."
     }
   },
+  "site-banner": {
+    "looks": "A slim full-width announcement bar above the site header, with a short heading, an optional line of text, an optional small image and an optional button.",
+    "use": "Only on the Site Messages page (/fragments/site-messages). It runs a site-wide announcement; it does nothing on any other page.",
+    "avoid": "Any normal page: use CTA Card or Hero Footer for a call to action inside a page.",
+    "on_request": true,
+    "fields": {
+      "messageName": "An internal name, e.g. 'Giving Tuesday 2026'.",
+      "heading": "One short line, e.g. 'Give 2X Hope Today!'",
+      "text": "Optional: one sentence."
+    }
+  },
+  "site-modal": {
+    "looks": "A pop-up over the page: an optional image, a heading, a short paragraph and a button, on a coloured card with a close button.",
+    "use": "Only on the Site Messages page (/fragments/site-messages). It runs a site-wide pop-up; it does nothing on any other page.",
+    "avoid": "Any normal page: use CTA Card or Hero Footer for a call to action inside a page.",
+    "on_request": true,
+    "fields": {
+      "messageName": "An internal name, e.g. 'Giving Tuesday 2026 pop-up'.",
+      "heading": "One sentence, e.g. 'This Giving Tuesday, your impact will be doubled.'",
+      "text": "A short paragraph or two.",
+      "buttonText": "The button's words, e.g. 'Give 2X Hope Today!'"
+    }
+  },
   "site-search": {
     "looks": "The site search box and results.",
     "use": "Only on the search page.",

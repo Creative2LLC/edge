@@ -1,0 +1,185 @@
+/* Site Modal: the pop-up card (live in a <dialog>, and as the preview on the Site Messages
+   page). Loaded by scripts/site-messages.js only when a pop-up is due. */
+.site-modal-dialog {
+  width: min(calc(100vw - 32px), 480px);
+  max-width: none;
+  max-height: min(calc(100dvh - 48px), 760px);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: visible;
+  background: transparent;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 35%);
+}
+
+.site-modal-dialog::backdrop {
+  background: color-mix(in srgb, var(--ncmec-navy-dark) 62%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-modal-dialog[open] {
+    animation: site-modal-in 0.22s ease-out;
+  }
+}
+
+@keyframes site-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Over the card's top-right corner, as on the old site's pop-up. */
+.site-modal-close {
+  position: absolute;
+  top: -16px;
+  right: -16px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 2px solid var(--ncmec-white);
+  border-radius: 50%;
+  background: var(--ncmec-navy-dark);
+  color: var(--ncmec-white);
+  font-size: var(--heading-5-size);
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 30%);
+}
+
+.site-modal-close:hover {
+  background: var(--ncmec-navy-medium);
+}
+
+.site-modal-close:focus-visible {
+  outline: 3px solid var(--ncmec-blue-light);
+  outline-offset: 2px;
+}
+
+@media (width <= 600px) {
+  .site-modal-close {
+    top: 8px;
+    right: 8px;
+  }
+}
+
+/* ---- The card ---- */
+.site-modal-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: var(--ncmec-blue-dark);
+  color: var(--ncmec-white);
+  font-family: var(--body-font-family);
+  text-align: center;
+}
+
+/* In the pop-up (not the preview), a tall card scrolls inside the viewport. */
+.site-modal-dialog .site-modal-card {
+  max-height: min(calc(100dvh - 48px), 760px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.site-modal-card.bg-navy {
+  background: var(--ncmec-navy-dark);
+  color: var(--ncmec-white);
+}
+
+.site-modal-card.bg-blue-tint {
+  background: var(--ncmec-blue-tint);
+  color: var(--ncmec-navy-dark);
+}
+
+.site-modal-card.bg-yellow {
+  background: var(--ncmec-yellow);
+  color: var(--ncmec-navy-dark);
+}
+
+.site-modal-card.bg-white {
+  background: var(--ncmec-white);
+  color: var(--ncmec-navy-dark);
+}
+
+.site-modal-image {
+  padding: 24px 24px 0;
+}
+
+.site-modal-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 280px;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.site-modal-body {
+  padding: 24px 28px 0;
+}
+
+.site-modal-heading {
+  margin: 0;
+  color: inherit;
+}
+
+.site-modal-text {
+  margin-top: 12px;
+  font-size: var(--body-size);
+  line-height: var(--body-line-height);
+}
+
+.site-modal-text > * {
+  margin: 0;
+  color: inherit;
+}
+
+.site-modal-text > * + * {
+  margin-top: 0.75em;
+}
+
+.site-modal-text a:any-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.site-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 24px;
+  padding: 24px 28px 28px;
+}
+
+/* Nothing above the buttons: they still get the card's top padding. */
+.site-modal-card > .site-modal-actions:first-child {
+  padding-top: 28px;
+}
+
+.site-modal-card > .site-modal-body:last-child {
+  padding-bottom: 28px;
+}
+
+/* ---- The preview on the Site Messages page: the card over a dimmed backdrop ---- */
+.site-modal-preview {
+  display: flex;
+  justify-content: center;
+  padding: 40px 16px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ncmec-navy-dark) 62%, transparent);
+}
+
+.site-modal-preview .site-modal-card {
+  width: min(100%, 480px);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 35%);
+}

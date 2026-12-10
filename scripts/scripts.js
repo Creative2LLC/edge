@@ -19,6 +19,7 @@ import {
   minRatioFor, refreshReadableColors, remapLegacyColors, resolveBrandColor, setReadableColor,
 } from './color-tokens.js';
 import { applyBlockAliases } from './block-aliases.js';
+import { startSiteMessages } from './site-messages.js';
 
 /**
  * Moves all the attributes from a given elmenet to another given element.
@@ -1030,6 +1031,9 @@ async function loadEager(doc) {
   document.documentElement.lang = getPageLanguage();
   decorateTemplateAndTheme();
   showHeaderShell(doc);
+  // The site-wide banner and pop-up (Fragments > Site Messages). Before the first paint,
+  // so a banner this visitor has already seen is in place from the first frame.
+  startSiteMessages();
   const main = doc.querySelector('main');
   if (main) {
     // The delivered markup marks every image loading="lazy", and waitForFirstImage() only

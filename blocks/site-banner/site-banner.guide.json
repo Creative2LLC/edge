@@ -1,0 +1,13 @@
+{
+  "site-banner": {
+    "looks": "A slim full-width announcement bar above the site header, with a short heading, an optional line of text, an optional small image and an optional button.",
+    "use": "Only on the Site Messages page (/fragments/site-messages). It runs a site-wide announcement; it does nothing on any other page.",
+    "avoid": "Any normal page: use CTA Card or Hero Footer for a call to action inside a page.",
+    "on_request": true,
+    "fields": {
+      "messageName": "An internal name, e.g. 'Giving Tuesday 2026'.",
+      "heading": "One short line, e.g. 'Give 2X Hope Today!'",
+      "text": "Optional: one sentence."
+    }
+  }
+}

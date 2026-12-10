@@ -1,0 +1,215 @@
+{
+  "definitions": [
+    {
+      "title": "Site Banner",
+      "id": "site-banner",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Site Banner",
+              "model": "site-banner",
+              "status": "status-off",
+              "showOn": "show-all",
+              "closable": "closable-no",
+              "background": "bg-blue-tint"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "site-banner",
+      "fields": [
+        {
+          "component": "tab",
+          "name": "tabSettings",
+          "label": "Settings"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "messageName",
+          "label": "Name",
+          "description": "Only authors see this, e.g. 'Giving Tuesday 2026'. Add this block on the Site Messages page (Fragments > Site Messages); it does nothing on other pages.",
+          "value": ""
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "status",
+          "label": "Status",
+          "description": "Live shows it on the site once this page is published. If more than one banner is live on a page, only the top one shows.",
+          "options": [
+            {
+              "name": "Off",
+              "value": "status-off"
+            },
+            {
+              "name": "Live",
+              "value": "status-live"
+            }
+          ],
+          "value": "status-off"
+        },
+        {
+          "component": "date-time",
+          "valueType": "date-time",
+          "name": "startDate",
+          "label": "Start (optional)",
+          "description": "A live banner shows from this time. Blank: as soon as it is published."
+        },
+        {
+          "component": "date-time",
+          "valueType": "date-time",
+          "name": "endDate",
+          "label": "End (optional)",
+          "description": "A live banner stops showing after this time. Blank: until it is turned off."
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "showOn",
+          "label": "Show On",
+          "options": [
+            {
+              "name": "Every page",
+              "value": "show-all"
+            },
+            {
+              "name": "The home page only",
+              "value": "show-home"
+            },
+            {
+              "name": "Only the pages listed below",
+              "value": "show-only"
+            },
+            {
+              "name": "Every page except those listed below",
+              "value": "show-except"
+            }
+          ],
+          "value": "show-all"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "pagePaths",
+          "label": "Pages",
+          "description": "For the last two options. Separate with commas, e.g. /donate, /get-help/* (a * at the end also covers every page under it).",
+          "value": ""
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "closable",
+          "label": "Close Button",
+          "description": "With a close button, a visitor who closes the banner does not see it again during that visit.",
+          "options": [
+            {
+              "name": "No close button",
+              "value": "closable-no"
+            },
+            {
+              "name": "Visitors can close it",
+              "value": "closable-yes"
+            }
+          ],
+          "value": "closable-no"
+        },
+        {
+          "component": "tab",
+          "name": "tabContent",
+          "label": "Content"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "heading",
+          "label": "Heading",
+          "description": "One short line, e.g. 'Give 2X Hope Today!'",
+          "value": ""
+        },
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "text",
+          "label": "Text",
+          "description": "Optional. A sentence or two under the heading.",
+          "value": ""
+        },
+        {
+          "component": "aem-content",
+          "valueType": "string",
+          "name": "link",
+          "label": "Link",
+          "description": "Optional. A page on this site or a full URL. A Classy donation link opens the donation checkout.",
+          "value": ""
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "linkText",
+          "label": "Button Text",
+          "description": "Optional. Shows the link as a button with these words. Leave blank to make the whole banner the link.",
+          "value": ""
+        },
+        {
+          "component": "reference",
+          "valueType": "string",
+          "name": "image",
+          "label": "Image (optional)",
+          "description": "A small logo or picture to the left of the text.",
+          "multi": false
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "imageAlt",
+          "label": "Image Alt Text",
+          "description": "Leave blank if the image is decorative.",
+          "value": ""
+        },
+        {
+          "component": "tab",
+          "name": "tabStyle",
+          "label": "Style"
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "background",
+          "label": "Background",
+          "description": "The text colour follows the background.",
+          "options": [
+            {
+              "name": "Light Blue",
+              "value": "bg-blue-tint"
+            },
+            {
+              "name": "Navy",
+              "value": "bg-navy"
+            },
+            {
+              "name": "Blue",
+              "value": "bg-blue-dark"
+            },
+            {
+              "name": "Yellow",
+              "value": "bg-yellow"
+            },
+            {
+              "name": "White",
+              "value": "bg-white"
+            }
+          ],
+          "value": "bg-blue-tint"
+        }
+      ]
+    }
+  ],
+  "filters": []
+}

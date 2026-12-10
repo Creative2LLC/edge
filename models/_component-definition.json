@@ -457,6 +457,18 @@
       ]
     },
     {
+      "title": "Site Messages",
+      "id": "site-messages",
+      "components": [
+        {
+          "...": "../blocks/site-banner/_site-banner.json#/definitions"
+        },
+        {
+          "...": "../blocks/site-modal/_site-modal.json#/definitions"
+        }
+      ]
+    },
+    {
       "title": "Marked for Removal",
       "id": "marked-for-removal",
       "components": [

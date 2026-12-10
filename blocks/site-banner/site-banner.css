@@ -1,0 +1,7 @@
+/* The bar itself is styled in styles/styles.css (.site-banner-bar), so the live banner can
+   paint before any block CSS loads. This file only frames the preview on the Site
+   Messages page. */
+.site-banner-preview .site-banner-bar {
+  border-radius: 8px;
+  overflow: hidden;
+}
