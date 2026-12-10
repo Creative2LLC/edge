@@ -3388,8 +3388,9 @@ button.is-loading {
 /* ---- Site Banner --------------------------------------------------------------------
    The site-wide announcement bar authored on the Site Messages page and placed above the
    header by scripts/site-messages.js. Here, not in the block's CSS, so a banner from the
-   cache paints with the page's first frame. The fixed header rides below it (header.css,
-   --site-banner-offset) until it scrolls away. */
+   cache paints with the page's first frame. The fixed header stays below it (header.css,
+   --site-banner-offset): pinned together from 900px up; on phones the bar scrolls away
+   and the header moves up to the top. */
 .site-banner-bar {
   position: relative;
   background: var(--ncmec-blue-tint);
@@ -3416,6 +3417,18 @@ button.is-loading {
   background: var(--ncmec-white);
   color: var(--ncmec-navy-dark);
   box-shadow: inset 0 -1px 0 var(--ncmec-gray-light);
+}
+
+/* From 900px up the live bar (straight in <body>) is sticky, like the header. Not on
+   phones, where the bar and header together would hold too much of the screen. Above the
+   header's layers (20 and 21), below the open mobile menu (1000) and the page's overlays.
+   The previews on the Site Messages page sit inside main and scroll with it. */
+@media (width >= 900px) {
+  body > .site-banner-bar {
+    position: sticky;
+    top: 0;
+    z-index: 22;
+  }
 }
 
 .site-banner-bar-inner {

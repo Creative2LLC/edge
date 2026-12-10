@@ -469,8 +469,9 @@ let activeBar = null;
 let stopOffsetSync = null;
 
 /**
- * The header is fixed to the top of the window, so it rides below the banner until the
- * banner scrolls away, then pins to the top as before. header.css reads the offset.
+ * The header is fixed to the top of the window and stays below the banner. From 900px up
+ * the banner is sticky (styles.css), so they stay pinned together; on phones the banner
+ * scrolls away and the header moves up to the top. header.css reads the offset.
  */
 function syncHeaderOffset(bar) {
   const root = document.documentElement;

@@ -18,8 +18,9 @@ header .nav-wrapper {
   z-index: 20;
   position: fixed;
 
-  /* A Site Banner (scripts/site-messages.js) sits above the header; the header rides
-     below it until it scrolls away. 0 without one. */
+  /* A Site Banner (scripts/site-messages.js) sits above the header; the header stays
+     below it (pinned together from 900px up; on phones until the bar scrolls away).
+     0 without one. */
   top: var(--site-banner-offset, 0);
 }
 
