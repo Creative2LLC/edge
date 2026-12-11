@@ -1080,6 +1080,28 @@ function setFilterOptions(select, label, options = []) {
   select.disabled = options.length === 0;
 }
 
+// "Lock to Program(s)" scopes the library; it is not a visitor selection.
+// The visitor's picks narrow inside the lock and get chips like any other
+// facet; with no picks, the lock itself is the program filter.
+function scopedPrograms(selected, locked = []) {
+  if (!locked.length) return [...selected];
+  const picks = [...selected].filter((value) => locked.includes(value));
+  return picks.length ? picks : [...locked];
+}
+
+function lockedProgramOptions(options, locked = []) {
+  if (!locked.length) return options;
+  return options.filter((option) => locked.includes(normalizeToken(option.value)));
+}
+
+function resolveProgramSelection(config, locationState, presetPrograms) {
+  const values = (locationState.programs.present ? locationState.programs.values : presetPrograms)
+    .map(normalizeToken)
+    .filter(Boolean);
+  const locked = config.lockedPrograms || [];
+  return locked.length ? values.filter((value) => locked.includes(value)) : values;
+}
+
 function createChip(label, onRemove, facet = '') {
   const chip = document.createElement('button');
   chip.type = 'button';
@@ -1247,6 +1269,8 @@ function buildShell(config) {
     ['language', languageSelect],
     ['tags', tagSelect],
   ].forEach(([facet, select]) => {
+    // Locked to one program, the program dropdown has nothing to choose.
+    if (facet === 'programs' && config.lockedPrograms?.length === 1) return;
     if (isFilterVisible(config, facet)) filterRow.append(select);
   });
   filterRow.hidden = filterRow.children.length === 0;
@@ -1401,10 +1425,9 @@ function renderInlineBrowser(block, config, resources, debugLines = []) {
       ? locationState.languages.values
       : defaultState.selectedLanguage,
   );
-  let resolvedPrograms = defaultState.selectedProgram;
-  if (config.lockedPrograms?.length) resolvedPrograms = config.lockedPrograms;
-  else if (locationState.programs.present) resolvedPrograms = locationState.programs.values;
-  state.selectedProgram = new Set(resolvedPrograms);
+  state.selectedProgram = new Set(
+    resolveProgramSelection(config, locationState, defaultState.selectedProgram),
+  );
   state.selectedGradeAge = new Set(
     locationState.gradeAges.present
       ? locationState.gradeAges.values
@@ -1459,6 +1482,7 @@ function renderInlineBrowser(block, config, resources, debugLines = []) {
 
   function applyFilters() {
     const query = state.query.trim().toLowerCase();
+    const programScope = new Set(scopedPrograms(state.selectedProgram, config.lockedPrograms));
     const filtered = cards.filter(({ data }) => {
       const searchBlob = [
         data.title,
@@ -1478,8 +1502,8 @@ function renderInlineBrowser(block, config, resources, debugLines = []) {
         || data.tags.some((value) => state.selectedTags.has(normalizeToken(value)));
       const languageMatch = !state.selectedLanguage.size
         || data.language.some((value) => state.selectedLanguage.has(normalizeToken(value)));
-      const programMatch = !state.selectedProgram.size
-        || data.programs.some((value) => state.selectedProgram.has(normalizeToken(value)));
+      const programMatch = !programScope.size
+        || data.programs.some((value) => programScope.has(normalizeToken(value)));
       const gradeAgeMatch = !state.selectedGradeAge.size
         || data.gradeAges.some((value) => state.selectedGradeAge.has(normalizeToken(value)));
       const lengthMatch = matchesDurationThreshold(data, state.selectedLength);
@@ -1582,7 +1606,7 @@ function renderInlineBrowser(block, config, resources, debugLines = []) {
   const types = collectOptions('type');
   const tags = collectOptions('tags');
   const languages = collectOptions('language');
-  const programs = collectOptions('programs');
+  const programs = lockedProgramOptions(collectOptions('programs'), config.lockedPrograms);
   const gradeAges = collectOptions('grade_ages', 'gradeAges');
   const lengths = collectOptions('lengths');
   setFilterOptions(audienceSelect, 'Audience', audiences);
@@ -1610,11 +1634,8 @@ function renderInlineBrowser(block, config, resources, debugLines = []) {
 
   renderActiveFilters = () => {
     activeFilters.replaceChildren();
-    const visiblePrograms = config.lockedPrograms?.length
-      ? []
-      : [...state.selectedProgram].map((value) => ({ facet: 'programs', value }));
     const facets = [
-      ...visiblePrograms,
+      ...[...state.selectedProgram].map((value) => ({ facet: 'programs', value })),
       ...[...state.selectedGradeAge].map((value) => ({ facet: 'grade_ages', value })),
       ...[...state.selectedAudience].map((value) => ({ facet: 'audience', value })),
       ...[...state.selectedIssue].map((value) => ({ facet: 'issue', value })),
@@ -1815,10 +1836,9 @@ function renderApiBrowser(block, config) {
       ? locationState.languages.values
       : defaultState.selectedLanguage,
   );
-  let resolvedPrograms = defaultState.selectedProgram;
-  if (config.lockedPrograms?.length) resolvedPrograms = config.lockedPrograms;
-  else if (locationState.programs.present) resolvedPrograms = locationState.programs.values;
-  state.selectedProgram = new Set(resolvedPrograms);
+  state.selectedProgram = new Set(
+    resolveProgramSelection(config, locationState, defaultState.selectedProgram),
+  );
   state.selectedGradeAge = new Set(
     locationState.gradeAges.present
       ? locationState.gradeAges.values
@@ -1893,11 +1913,8 @@ function renderApiBrowser(block, config) {
 
   renderActiveFilters = () => {
     activeFilters.replaceChildren();
-    const visiblePrograms = config.lockedPrograms?.length
-      ? []
-      : [...state.selectedProgram].map((value) => ({ facet: 'programs', value }));
     const facets = [
-      ...visiblePrograms,
+      ...[...state.selectedProgram].map((value) => ({ facet: 'programs', value })),
       ...[...state.selectedGradeAge].map((value) => ({ facet: 'grade_ages', value })),
       ...[...state.selectedAudience].map((value) => ({ facet: 'audience', value })),
       ...[...state.selectedIssue].map((value) => ({ facet: 'issue', value })),
@@ -1931,7 +1948,7 @@ function renderApiBrowser(block, config) {
     const issues = filters.issues || [];
     const types = filters.types || [];
     const languages = filters.languages || [];
-    const programs = filters.programs || [];
+    const programs = lockedProgramOptions(filters.programs || [], config.lockedPrograms);
     const gradeAges = filters.grade_ages || [];
     const lengths = filters.lengths || [];
     const tags = (filters.tags || []).map((option) => ({
@@ -2054,7 +2071,8 @@ function renderApiBrowser(block, config) {
     state.selectedType.forEach((value) => url.searchParams.append('types[]', value));
     state.selectedTags.forEach((value) => url.searchParams.append('tags[]', value));
     state.selectedLanguage.forEach((value) => url.searchParams.append('languages[]', value));
-    state.selectedProgram.forEach((value) => url.searchParams.append('programs[]', value));
+    scopedPrograms(state.selectedProgram, config.lockedPrograms)
+      .forEach((value) => url.searchParams.append('programs[]', value));
     state.selectedGradeAge.forEach((value) => url.searchParams.append('grade_ages[]', value));
     state.selectedLength.forEach((value) => url.searchParams.append('lengths[]', value));
     if (config.library) {
