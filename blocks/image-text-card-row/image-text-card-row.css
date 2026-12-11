@@ -44,7 +44,7 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  background-color: var(--ncmec-warm-gray);
+  background-color: var(--itcr-card-bg, var(--ncmec-warm-gray));
 }
 
 /* Icon (optional) */
@@ -137,7 +137,7 @@
    padding around it. The card itself takes on the background color and
    padding so the inner content area no longer wraps the bg. */
 .image-text-card-row .image-text-card-row-grid-small .image-text-card-row-card {
-  background-color: var(--ncmec-warm-gray);
+  background-color: var(--itcr-card-bg, var(--ncmec-warm-gray));
   padding: 40px;
   display: flex;
   flex-direction: column;

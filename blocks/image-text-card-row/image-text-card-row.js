@@ -170,7 +170,9 @@ function buildCard(data, row) {
 
   const content = document.createElement('div');
   content.className = 'image-text-card-row-card-content';
-  content.style.backgroundColor = data.cardContentBg || '#ECE8E3';
+  // The authored colour goes on the card as a variable: the default style paints it on
+  // the content area, the Small style on the whole card (its padding included).
+  if (data.cardContentBg) card.style.setProperty('--itcr-card-bg', data.cardContentBg);
 
   // Icon (optional)
   if (data.iconPicture || data.iconSrc) {

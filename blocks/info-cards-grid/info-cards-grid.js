@@ -889,16 +889,25 @@ function setupMatchedHeights(block, grid) {
 
       if (window.matchMedia('(max-width: 768px)').matches) return;
 
-      const tallestHeight = Math.ceil(
-        Math.max(0, ...cards.map((card) => card.getBoundingClientRect().height)),
-      );
-
+      // Match heights per visual row, not across the whole block: one long
+      // card must not stretch the short cards in the rows above or below it.
+      const rows = [];
       cards.forEach((card) => {
-        if (tallestHeight > 0) {
-          card.style.setProperty('--info-card-matched-height', `${tallestHeight}px`);
-        } else {
-          card.style.removeProperty('--info-card-matched-height');
-        }
+        const rect = card.getBoundingClientRect();
+        const row = rows.find((r) => Math.abs(r.top - rect.top) < 2);
+        if (row) row.items.push({ card, height: rect.height });
+        else rows.push({ top: rect.top, items: [{ card, height: rect.height }] });
+      });
+
+      rows.forEach(({ items }) => {
+        const tallestHeight = Math.ceil(Math.max(0, ...items.map((item) => item.height)));
+        items.forEach(({ card }) => {
+          if (items.length > 1 && tallestHeight > 0) {
+            card.style.setProperty('--info-card-matched-height', `${tallestHeight}px`);
+          } else {
+            card.style.removeProperty('--info-card-matched-height');
+          }
+        });
       });
     });
   };
@@ -1101,6 +1110,8 @@ export default function decorate(block) {
     intro.append(introButton);
   }
   if (intro.childElementCount) shell.append(intro);
+  // A grid with no heading or button continues the grid above it (see the CSS).
+  block.classList.toggle('info-cards-grid-no-intro', !intro.childElementCount);
 
   const grid = document.createElement('div');
   grid.className = 'info-cards-grid-inner';

@@ -218,6 +218,33 @@
   margin: 0;
 }
 
+/* Two grids in a row with no heading on the second: the second continues the
+   first's set of cards, so space them like cards (the grid gap), not like
+   sections. */
+.info-cards-grid-wrapper:has(+ .info-cards-grid-wrapper > .info-cards-grid-no-intro) > .info-cards-grid.block {
+  padding-bottom: 0;
+}
+
+.info-cards-grid-wrapper + .info-cards-grid-wrapper:has(> .info-cards-grid-no-intro) {
+  margin-top: 0;
+}
+
+.info-cards-grid-wrapper + .info-cards-grid-wrapper > .info-cards-grid-no-intro.block {
+  padding-top: 24px;
+}
+
+@media (width <= 1024px) {
+  .info-cards-grid-wrapper + .info-cards-grid-wrapper > .info-cards-grid-no-intro.block {
+    padding-top: 20px;
+  }
+}
+
+@media (width <= 600px) {
+  .info-cards-grid-wrapper + .info-cards-grid-wrapper > .info-cards-grid-no-intro.block {
+    padding-top: 16px;
+  }
+}
+
 /* Subtitle */
 .info-cards-grid-card-subtitle {
   font-size: var(--info-card-subtitle-size);
