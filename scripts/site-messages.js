@@ -714,7 +714,6 @@ function readCache() {
  * previews.
  */
 export function startSiteMessages() {
-  if (window.isErrorPage) return;
   if (currentSitePath().toLowerCase().replace(/^\/es(?=\/)/, '') === SITE_MESSAGES_PATH) return;
 
   const inEditor = isUniversalEditor();

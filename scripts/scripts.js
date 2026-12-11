@@ -984,8 +984,6 @@ export function decorateMain(main) {
 }
 
 function startHeaderLoad(doc) {
-  if (window.isErrorPage) return;
-
   const header = doc.querySelector('header');
   if (!header || header.dataset.headerLoading === 'true' || header.querySelector('.header')) return;
 
@@ -1007,7 +1005,6 @@ function startHeaderLoad(doc) {
  * (~0.5s later LCP on mobile).
  */
 function showHeaderShell(doc) {
-  if (window.isErrorPage) return;
   const header = doc.querySelector('header');
   if (header && !header.querySelector('.header')) header.classList.add('is-shell-loading');
 }
@@ -1074,23 +1071,23 @@ async function loadLazy(doc) {
   const main = doc.querySelector('main');
   startHeaderLoad(doc);
 
-  if (!window.isErrorPage) {
-    let getHelpHost = doc.querySelector('.get-help-host');
-    if (!getHelpHost) {
-      getHelpHost = doc.createElement('div');
-      getHelpHost.className = 'get-help-host';
-      doc.body.append(getHelpHost);
-    }
-    loadGetHelp(getHelpHost);
-
-    let cookieConsentHost = doc.querySelector('.cookie-consent-host');
-    if (!cookieConsentHost) {
-      cookieConsentHost = doc.createElement('div');
-      cookieConsentHost.className = 'cookie-consent-host';
-      doc.body.append(cookieConsentHost);
-    }
-    loadCookieConsent(cookieConsentHost);
+  // The 403/404/500 pages get the full site chrome too (header, footer, Get Help, cookie
+  // consent, site messages), so a visitor who lands on one can navigate back into the site.
+  let getHelpHost = doc.querySelector('.get-help-host');
+  if (!getHelpHost) {
+    getHelpHost = doc.createElement('div');
+    getHelpHost.className = 'get-help-host';
+    doc.body.append(getHelpHost);
   }
+  loadGetHelp(getHelpHost);
+
+  let cookieConsentHost = doc.querySelector('.cookie-consent-host');
+  if (!cookieConsentHost) {
+    cookieConsentHost = doc.createElement('div');
+    cookieConsentHost.className = 'cookie-consent-host';
+    doc.body.append(cookieConsentHost);
+  }
+  loadCookieConsent(cookieConsentHost);
 
   if (main) observeInlineColors(main);
   await loadSections(main);
@@ -1098,7 +1095,7 @@ async function loadLazy(doc) {
   // The footer loads after the sections, as in the Adobe boilerplate. Loaded before them it
   // rendered straight under the first section and was pushed down as each later section
   // appeared: up to 0.9 CLS on mobile. Cookie consent waits for ncmec:footer-ready.
-  if (!window.isErrorPage) loadFooter(doc.querySelector('footer'));
+  loadFooter(doc.querySelector('footer'));
   if (main) decorateInlineColors(main);
   if (main) decoratePdfLinks(main);
   if (main) removeAemBlockFieldArtifacts(main);
