@@ -798,16 +798,10 @@
   height: 18px;
 }
 
-/* The value carries the weight, the label stays regular (client feedback 2026-10-22). */
-.poster-results-fact-label {
-  font-weight: var(--body-weight);
-}
-
+/* Labels and values are both regular weight (client feedback 2026-12-11,
+   replacing the bold values of 2026-10-22). */
+.poster-results-fact-label,
 .poster-results-fact-value {
-  font-weight: var(--body-weight-bold);
-}
-
-.poster-results-fact-value.is-plain {
   font-weight: var(--body-weight);
 }
 

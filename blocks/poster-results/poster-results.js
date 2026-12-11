@@ -1401,11 +1401,10 @@ function participantFacts(person, unidentified) {
   return facts;
 }
 
-// The value carries the weight, not the label ("Missing Since: **October 20, 2026**").
-// `plain` facts are running prose (an AMBER description) and stay regular weight.
+// "Label: value" rows; both halves are regular weight (see poster-results.css).
 function appendFactRows(container, facts) {
   facts.forEach(({
-    icon, label, value, plain = false,
+    icon, label, value,
   }) => {
     if (!normalizeText(value)) return;
     const row = document.createElement('p');
@@ -1421,7 +1420,7 @@ function appendFactRows(container, facts) {
       text.append(labelEl);
     }
     const valueEl = document.createElement('span');
-    valueEl.className = `poster-results-fact-value${plain ? ' is-plain' : ''}`;
+    valueEl.className = 'poster-results-fact-value';
     valueEl.textContent = value;
     text.append(valueEl);
     row.append(text);
@@ -2024,9 +2023,7 @@ function amberSubjectFacts(person, alert = null) {
     ['Description', firstValue(person, ['description', 'physicalDescription', 'pictureDescription'])],
   ].forEach(([label, value]) => {
     if (normalizeText(value)) {
-      facts.push({
-        icon: 'info', label, value: normalizeText(value), plain: label === 'Description',
-      });
+      facts.push({ icon: 'info', label, value: normalizeText(value) });
     }
   });
 
