@@ -635,10 +635,10 @@ function restyleIcon(content, data) {
   if (scratch.firstElementChild) content.prepend(scratch.firstElementChild);
 }
 
-function restyleCardButtons(card, data, cardBg, variant) {
+function restyleCardButtons(card, data, variant) {
   const buttons = [...card.querySelectorAll(':scope > .info-cards-grid-card-buttons > .info-cards-grid-card-button')];
-  if (buttons[0]) styleCardButton(buttons[0], data.buttonBg, data.buttonStyle, cardBg, variant);
-  if (buttons[1]) styleCardButton(buttons[1], data.button2Bg, data.button2Style, cardBg, variant);
+  if (buttons[0]) styleCardButton(buttons[0], data.buttonBg, data.buttonStyle, variant);
+  if (buttons[1]) styleCardButton(buttons[1], data.button2Bg, data.button2Style, variant);
 }
 
 // Corrects style fields using the resource's own JSON (keyed by field name, so it's
@@ -674,6 +674,11 @@ function syncCardStyles(resourcePath, card, content, data, variant) {
       const cardBg = fields.cardBackgroundColor
         || card.style.getPropertyValue('--info-card-bg')
         || data.cardBg;
+      // The buttons took their light or dark form from the row-position guess; a card
+      // the author painted white must give Primary its blue form, not the white one.
+      if (fields.cardBackgroundColor) {
+        markButtonSurface(card.querySelector(':scope > .info-cards-grid-card-buttons'), isDarkSurface(cardBg));
+      }
 
       if (fields.iconColor && fields.iconColor !== data.iconColor) {
         restyleIcon(content, { ...data, iconColor: fields.iconColor });
@@ -712,7 +717,7 @@ function syncCardStyles(resourcePath, card, content, data, variant) {
           ...data,
           buttonBg: fields.buttonBackgroundColor || data.buttonBg,
           button2Bg: fields.button2BackgroundColor || data.button2Bg,
-        }, cardBg, variant);
+        }, variant);
       }
     });
 }
