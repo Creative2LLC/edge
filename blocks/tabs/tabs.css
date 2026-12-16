@@ -62,6 +62,11 @@
   scrollbar-color: rgb(0 38 77 / 28%) transparent;
 }
 
+/* A #link to a tab stops with the tab row just below the fixed header. */
+.tabs .tabs-tab {
+  scroll-margin-top: calc(var(--nav-height) + 32px);
+}
+
 .tabs .tabs-tablist.is-scroll .tabs-tab {
   flex: 0 0 auto;
   scroll-snap-align: start;

@@ -26,6 +26,8 @@ const CARD_FIELD_NAMES = ['tabIndex', 'tabLabels', 'title', 'bodyContent', 'link
 const COMPONENT_NAMES = ['tabs-tab', 'tabs-tab-label', 'tabs-info-card'];
 const CARD_RESOURCE_FIELDS = ['tabIndex', 'title', 'bodyContent', 'linkText', 'link'];
 const cardResourceCache = new Map();
+// Each decorated block's tabs, so a #link to a tab can open it.
+const blockStates = new Set();
 
 function hasAuthoringContext(scope) {
   return Boolean(
@@ -764,10 +766,64 @@ function fieldText(row) {
   return fieldCell(row)?.textContent?.trim() || '';
 }
 
-function createTabPanel(tab, index, instanceId, isAuthoring) {
+/**
+ * A tab's id is its label (or Tab ID) as a page anchor, so /page#our-programs opens the
+ * "Our Programs" tab. An id already on the page (another tab, a section anchor) gets -2.
+ */
+function uniqueTabId(key, index, taken) {
+  const base = key || `tab-${index + 1}`;
+  let id = base;
+  for (let n = 2; taken.has(id) || document.getElementById(id); n += 1) id = `${base}-${n}`;
+  taken.add(id);
+  return id;
+}
+
+function indexForHash(state, hash) {
+  let id = (hash || '').replace(/^#/, '');
+  try {
+    id = decodeURIComponent(id);
+  } catch {
+    return -1;
+  }
+  if (!id) return -1;
+  // Tab ids are lowercase; a link typed #Our-Programs still finds the tab.
+  id = id.toLowerCase();
+  return state.buttons.findIndex((button) => button.id === id);
+}
+
+function openTabForHash(hash) {
+  blockStates.forEach((state) => {
+    if (!state.block.isConnected) {
+      blockStates.delete(state);
+      return;
+    }
+    const index = indexForHash(state, hash);
+    if (index >= 0) setActiveTab(state, index);
+  });
+}
+
+let listening = false;
+function listenForTabLinks() {
+  if (listening) return;
+  listening = true;
+
+  // A link to #our-programs on this page opens that tab. Caught before the click is
+  // handled, so it also works when the hash is already #our-programs and does not change.
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href*="#"]');
+    if (!link) return;
+    const url = new URL(link.href, window.location.href);
+    if (url.hash && url.pathname === window.location.pathname) openTabForHash(url.hash);
+  }, true);
+
+  // Back and forward between #links.
+  window.addEventListener('hashchange', () => openTabForHash(window.location.hash));
+}
+
+function createTabPanel(tab, tabId, isAuthoring) {
   const panel = tab.row || document.createElement('div');
   panel.classList.add('tabs-panel');
-  panel.id = `${instanceId}-panel-${tab.key || index}`;
+  panel.id = `${tabId}-panel`;
   panel.setAttribute('role', 'tabpanel');
   panel.tabIndex = 0;
 
@@ -897,7 +953,7 @@ export default async function decorate(block) {
     return;
   }
 
-  const instanceId = `tabs-${Math.random().toString(36).slice(2, 9)}`;
+  const takenIds = new Set();
   const tablist = document.createElement('div');
   tablist.className = 'tabs-tablist tab-list';
   tablist.setAttribute('role', 'tablist');
@@ -910,6 +966,7 @@ export default async function decorate(block) {
   panels.className = 'tabs-panels';
 
   const state = {
+    block,
     activeIndex: 0,
     allCards,
     buttons: [],
@@ -919,14 +976,15 @@ export default async function decorate(block) {
   };
 
   tabs.forEach((tab, index) => {
-    const panelState = createTabPanel(tab, index, instanceId, isAuthoring);
+    const tabId = uniqueTabId(tab.key, index, takenIds);
+    const panelState = createTabPanel(tab, tabId, isAuthoring);
     state.panels.push(panelState);
     panels.append(panelState.panel);
 
     const button = document.createElement('button');
     button.className = 'tabs-tab tab';
     button.type = 'button';
-    button.id = `${instanceId}-tab-${tab.key || index}`;
+    button.id = tabId;
     button.setAttribute('role', 'tab');
     button.setAttribute('aria-controls', panelState.panel.id);
     button.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
@@ -980,5 +1038,9 @@ export default async function decorate(block) {
   bindKeyboard(state, tablist);
   shell.append(tablist, panels);
   block.replaceChildren(shell);
-  setActiveTab(state, 0);
+  // Opened at /page#our-programs: start on that tab. The page scrolls to it once every
+  // section has loaded (loadLazy in scripts.js).
+  setActiveTab(state, Math.max(indexForHash(state, window.location.hash), 0));
+  blockStates.add(state);
+  listenForTabLinks();
 }
