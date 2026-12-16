@@ -1,6 +1,7 @@
 /* Image Tabs: a heading and description, tabs, and under the selected tab a section
    heading and description over an even grid of logo tiles.
-   The tab buttons are the site's standard tabs (.tab-list > .tab in styles.css).
+   The tab buttons are the site's standard tabs (.tab-list > .tab in styles.css), in
+   the outlined variant (.tab-list.is-outlined) so every tab reads as a pill.
    Phones show 2 logos per row, tablets 3, desktops the authored 3 to 6. */
 
 .image-tabs {

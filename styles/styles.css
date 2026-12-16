@@ -2161,6 +2161,28 @@ a.button.secondary:where(.nav-tool-accent, .nav-search-trigger) {
   filter: none;
 }
 
+/* Outlined variant (.tab-list.is-outlined): every tab is a pill, so an idle tab reads as
+   a button too; the selected one is still the filled pill. Used by image-tabs. */
+.tab-list.is-outlined {
+  gap: 8px;
+}
+
+.tab-list.is-outlined > .tab {
+  border: 1px solid var(--button-primary);
+}
+
+.tab-list.is-outlined > .tab:is([aria-selected="true"], [aria-pressed="true"]) {
+  border-color: var(--control-selected);
+}
+
+.is-on-dark .tab-list.is-outlined > .tab {
+  border-color: rgb(255 255 255 / 70%);
+}
+
+.is-on-dark .tab-list.is-outlined > .tab:is([aria-selected="true"], [aria-pressed="true"]) {
+  border-color: #fff;
+}
+
 /* ---- view toggle: .view-toggle > .view-toggle-button[aria-pressed] ---- */
 .view-toggle {
   display: inline-flex;

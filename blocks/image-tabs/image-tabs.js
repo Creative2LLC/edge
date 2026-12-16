@@ -499,7 +499,7 @@ export default function decorate(block) {
   const taken = new Set();
   const blockId = uniqueId('', 'image-tabs', taken);
   const tablist = document.createElement('div');
-  tablist.className = 'image-tabs-tablist tab-list';
+  tablist.className = 'image-tabs-tablist tab-list is-outlined';
   tablist.setAttribute('role', 'tablist');
   tablist.setAttribute('aria-label', heading.value || 'Categories');
   if (tabs.length > TAB_SCROLL_THRESHOLD) tablist.classList.add('is-scroll');
