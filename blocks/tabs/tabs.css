@@ -112,8 +112,12 @@
   color: var(--tabs-text);
 }
 
+/* minmax(0, 1fr) holds the column to the card's width. An auto column grew to fit the
+   longest link (links keep overflow-wrap: break-word, which doesn't shrink them), so a
+   long URL pushed the card's text out past its right edge. */
 .tabs .tabs-card-content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
