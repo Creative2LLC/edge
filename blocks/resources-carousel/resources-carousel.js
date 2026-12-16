@@ -7,6 +7,7 @@ import {
 import attachDragScroll, {
   createCarouselArrow,
   getCarouselItemIndex,
+  getPreviousCarouselItemIndex,
   scrollToCarouselItem,
 } from '../../scripts/carousel-utils.js';
 import {
@@ -294,7 +295,7 @@ function wireCarousel(track, prevBtn, nextBtn, progressBar) {
 
   prevBtn?.addEventListener('click', () => {
     const slides = [...track.children];
-    goToSlide(getCarouselItemIndex(track, slides) - 1);
+    goToSlide(getPreviousCarouselItemIndex(track, slides));
   });
 
   nextBtn?.addEventListener('click', () => {

@@ -102,6 +102,20 @@ export function getCarouselItemIndex(track, items) {
   }, 0);
 }
 /**
+ * Index of the item a Previous arrow should scroll to: one before the first item whose
+ * leading edge is in view. Not getCarouselItemIndex() - 1: at the end stop that index is
+ * the last item, but the items just before it are on screen too, and scrolling to one of
+ * those is clamped to where the track already is, so Previous did nothing there.
+ * Returns -1 at the start; callers that wrap send that to the last item.
+ */
+export function getPreviousCarouselItemIndex(track, items) {
+  if (!track || !items?.length) return -1;
+  const edge = track.getBoundingClientRect().left;
+  const firstInView = items.findIndex((item) => item.getBoundingClientRect().left >= edge - 1);
+  return Math.max(firstInView, 0) - 1;
+}
+
+/**
  * Attaches pointer-drag scrolling to a carousel track element.
  *
  * Uses the Pointer Events API so a single handler covers both mouse and touch.

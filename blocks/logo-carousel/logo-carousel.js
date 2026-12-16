@@ -5,6 +5,7 @@ import {
 import attachDragScroll, {
   createCarouselArrow,
   getCarouselItemIndex,
+  getPreviousCarouselItemIndex,
   scrollToCarouselItem,
 } from '../../scripts/carousel-utils.js';
 
@@ -181,7 +182,7 @@ export default function decorate(block) {
 
   prevBtn.addEventListener('click', () => {
     const logoSlides = [...track.children];
-    goToSlide(getCarouselItemIndex(track, logoSlides) - 1);
+    goToSlide(getPreviousCarouselItemIndex(track, logoSlides));
   });
 
   nextBtn.addEventListener('click', () => {

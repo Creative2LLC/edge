@@ -13,6 +13,7 @@ import {
 import attachDragScroll, {
   createCarouselArrow,
   getCarouselItemIndex,
+  getPreviousCarouselItemIndex,
   scrollToCarouselItem,
 } from '../../scripts/carousel-utils.js';
 import focusScrollableRegion from '../../scripts/a11y-utils.js';
@@ -1024,7 +1025,7 @@ async function decorateBlock(block, pins = []) {
 
   prevBtn.addEventListener('click', () => {
     const cards = [...cardsContainer.children];
-    goToResourceCard(getCarouselItemIndex(cardsContainer, cards) - 1);
+    goToResourceCard(getPreviousCarouselItemIndex(cardsContainer, cards));
   });
   nextBtn.addEventListener('click', () => {
     const cards = [...cardsContainer.children];
