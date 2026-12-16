@@ -4,6 +4,8 @@
  * https://www.hlx.live/developer/block-collection/embed
  */
 
+import { vimeoPlayerUrl } from '../../scripts/vimeo-utils.js';
+
 const loadScript = (url, callback, type) => {
   const head = document.querySelector('head');
   const script = document.createElement('script');
@@ -38,10 +40,10 @@ const embedYoutube = (url, autoplay) => {
 };
 
 const embedVimeo = (url, autoplay) => {
-  const [, video] = url.pathname.split('/');
-  const suffix = autoplay ? '?muted=1&autoplay=1' : '';
+  // Keeps an unlisted video's privacy hash, without which Vimeo refuses to play it.
+  const src = vimeoPlayerUrl(url, autoplay ? { muted: '1', autoplay: '1' } : {}) || url.href;
   const embedHTML = `<div style="left: 0; width: 100%; height: 0; position: relative; padding-bottom: 56.25%;">
-      <iframe src="https://player.vimeo.com/video/${video}${suffix}" 
+      <iframe src="${src}" 
       style="border: 0; top: 0; left: 0; width: 100%; height: 100%; position: absolute;" 
       frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen  
       title="Content from Vimeo" loading="lazy"></iframe>

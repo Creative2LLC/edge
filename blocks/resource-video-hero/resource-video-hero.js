@@ -14,6 +14,7 @@ import {
   openRegistrationModal,
 } from '../../scripts/resource-gate.js';
 import { applyButtonStyle } from '../../scripts/button-utils.js';
+import { vimeoPlayerUrl } from '../../scripts/vimeo-utils.js';
 
 // The program / grade / tag pills under the description are hidden on resource
 // pages, as the Resource Hero's details panel is. The data still comes from the
@@ -148,10 +149,6 @@ function getYoutubeId(url) {
   return idx >= 0 ? parts[idx + 1] || '' : '';
 }
 
-function getVimeoId(url) {
-  return url.pathname.split('/').filter(Boolean).reverse().find((p) => /^\d+$/.test(p)) || '';
-}
-
 function buildEmbed(link, title) {
   const url = new URL(resolveVideoUrl(link), window.location.href);
   const source = getVideoSource(url.href);
@@ -169,11 +166,9 @@ function buildEmbed(link, title) {
   }
 
   if (source === 'vimeo') {
-    const videoId = getVimeoId(url);
     const iframe = document.createElement('iframe');
-    iframe.src = videoId
-      ? `https://player.vimeo.com/video/${encodeURIComponent(videoId)}?autoplay=1`
-      : url.href;
+    // Keeps an unlisted video's privacy hash, without which Vimeo refuses to play it.
+    iframe.src = vimeoPlayerUrl(url, { autoplay: '1' }) || url.href;
     iframe.title = title || 'Vimeo video';
     iframe.allow = 'autoplay; fullscreen; picture-in-picture';
     iframe.allowFullscreen = true;

@@ -38,6 +38,7 @@ import {
 import { trackEvent } from '../../scripts/analytics.js';
 import buildResourceAuthoringToolbar from '../../scripts/resource-authoring-toolbar.js';
 import { applyButtonStyle } from '../../scripts/button-utils.js';
+import { parseVimeoUrl, vimeoPageUrl, vimeoPlayerUrl } from '../../scripts/vimeo-utils.js';
 
 const LOCKED_LABEL = 'Locked';
 
@@ -652,8 +653,9 @@ function parseVideoProvider(url) {
   const value = String(url || '');
   const youtube = value.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/i);
   if (youtube) return { provider: 'youtube', id: youtube[1] };
-  const vimeo = value.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
-  if (vimeo) return { provider: 'vimeo', id: vimeo[1] };
+  // Vimeo also carries an unlisted video's privacy hash, needed by its player and oEmbed.
+  const vimeo = parseVimeoUrl(value);
+  if (vimeo) return { provider: 'vimeo', id: vimeo.id, hash: vimeo.hash };
   return { provider: '', id: '' };
 }
 
@@ -670,7 +672,7 @@ function buildVideoEmbed(url, title) {
 
   if (provider === 'vimeo') {
     const iframe = document.createElement('iframe');
-    iframe.src = `https://player.vimeo.com/video/${id}?autoplay=1`;
+    iframe.src = vimeoPlayerUrl(url, { autoplay: '1' });
     iframe.title = title || 'Video';
     iframe.allow = 'autoplay; fullscreen; picture-in-picture';
     iframe.allowFullscreen = true;
@@ -1066,7 +1068,7 @@ function defaultButtonLabel(entry) {
  * the card exactly as it is today rather than showing a broken frame.
  */
 function applyProviderPoster(poster, entry) {
-  const { provider, id } = parseVideoProvider(entry.videoUrl);
+  const { provider, id, hash } = parseVideoProvider(entry.videoUrl);
   if (!provider) return;
 
   const image = poster.querySelector('img');
@@ -1092,7 +1094,7 @@ function applyProviderPoster(poster, entry) {
     return;
   }
 
-  fetch(`https://vimeo.com/api/oembed.json?url=${encodeURIComponent(`https://vimeo.com/${id}`)}`)
+  fetch(`https://vimeo.com/api/oembed.json?url=${encodeURIComponent(vimeoPageUrl({ id, hash }))}`)
     .then((response) => (response.ok ? response.json() : null))
     .then((data) => {
       if (data && data.thumbnail_url) show(data.thumbnail_url);

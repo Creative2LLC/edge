@@ -15,6 +15,7 @@ import { bindGatedLink } from '../../scripts/resource-gate.js';
 import { applyButtonStyle } from '../../scripts/button-utils.js';
 import { isTopLevelPage } from '../../scripts/link-utils.js';
 import buildHeroSidePanel from '../../scripts/hero-side-panel.js';
+import { vimeoPlayerUrl } from '../../scripts/vimeo-utils.js';
 
 const AEM_PUBLISH_ASSET_ORIGIN = 'https://publish-p171653-e1855116.adobeaemcloud.com';
 
@@ -589,10 +590,6 @@ function getYoutubeId(url) {
   return index >= 0 ? parts[index + 1] || '' : '';
 }
 
-function getVimeoId(url) {
-  return url.pathname.split('/').filter(Boolean).reverse().find((part) => /^\d+$/.test(part)) || '';
-}
-
 function buildEmbed(link, title) {
   const resolvedLink = resolveAssetUrl(link);
   const url = new URL(resolvedLink, window.location.href);
@@ -611,11 +608,9 @@ function buildEmbed(link, title) {
   }
 
   if (source === 'vimeo') {
-    const videoId = getVimeoId(url);
     const iframe = document.createElement('iframe');
-    iframe.src = videoId
-      ? `https://player.vimeo.com/video/${encodeURIComponent(videoId)}?autoplay=1`
-      : url.href;
+    // Keeps an unlisted video's privacy hash, without which Vimeo refuses to play it.
+    iframe.src = vimeoPlayerUrl(url, { autoplay: '1' }) || url.href;
     iframe.title = title || 'Vimeo video';
     iframe.allow = 'autoplay; fullscreen; picture-in-picture';
     iframe.allowFullscreen = true;

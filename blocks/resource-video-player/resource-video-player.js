@@ -1,5 +1,6 @@
 import { createOptimizedPicture } from '../../scripts/aem.js';
 import { currentSiteLocale } from '../../scripts/link-utils.js';
+import { vimeoPlayerUrl } from '../../scripts/vimeo-utils.js';
 import { fetchSignedUrl, isRegistered, openRegistrationModal } from '../../scripts/resource-gate.js';
 import {
   getBlockRows,
@@ -138,14 +139,6 @@ function getYoutubeId(url) {
   return markerIndex >= 0 ? parts[markerIndex + 1] || '' : '';
 }
 
-function getVimeoId(url) {
-  return url.pathname
-    .split('/')
-    .filter(Boolean)
-    .reverse()
-    .find((part) => /^\d+$/.test(part)) || '';
-}
-
 function resolveVideoUrl(link) {
   const value = normalizeText(link);
   if (!value) return '';
@@ -192,11 +185,9 @@ function embedYoutube(url, title) {
 }
 
 function embedVimeo(url, title) {
-  const videoId = getVimeoId(url);
   const iframe = document.createElement('iframe');
-  iframe.src = videoId
-    ? `https://player.vimeo.com/video/${encodeURIComponent(videoId)}?autoplay=1`
-    : url.href;
+  // Keeps an unlisted video's privacy hash, without which Vimeo refuses to play it.
+  iframe.src = vimeoPlayerUrl(url, { autoplay: '1' }) || url.href;
   iframe.title = title || 'Vimeo video';
   iframe.allow = 'autoplay; fullscreen; picture-in-picture';
   iframe.allowFullscreen = true;
