@@ -611,14 +611,6 @@ header .top-banner-language-toggle[aria-expanded='true'] .icon-chevron-down {
   transform: rotate(180deg);
 }
 
-header nav .nav-search-trigger .icon {
-  transition: transform 0.32s ease;
-}
-
-header nav .nav-search.is-expanded .nav-search-trigger .icon {
-  transform: rotate(-18deg) scale(1.08);
-}
-
 header .top-banner-language-panel {
   display: none;
   position: absolute;
@@ -788,7 +780,8 @@ header .nav-top-banner .top-banner-language-panel li a:focus {
    background. Donate's lighter teal is Blue Medium with 10% white: its white 19px bold
    label is 3.31:1 there, above the 3:1 minimum for large text. Search is already
    82% white, so it goes fully white with a soft shadow, which still shows on the
-   near-white sticky header. */
+   near-white sticky header. Once the search bar is open, Search does neither: the
+   button is then the submit inside the white bar, and its icon stays upright. */
 @keyframes nav-tool-hop {
   0%,
   60%,
@@ -826,7 +819,8 @@ header .nav-top-banner .top-banner-language-panel li a:focus {
 }
 
 @media (width >= 1392px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
-  header nav .nav-tools a.button:is(.nav-tool-accent, .nav-search-trigger):hover .icon img {
+  header nav .nav-tools a.button.nav-tool-accent:hover .icon img,
+  header nav .nav-tools .nav-search:not(.is-expanded) a.button.nav-search-trigger:hover .icon img {
     animation: nav-tool-hop 0.5s ease-out;
   }
 }
