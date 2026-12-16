@@ -82,6 +82,13 @@
   min-width: 0;
 }
 
+/* In the editor a tab's own row is both the panel and the card grid, and the grid's
+   display: grid outranks the global [hidden] rule, so every tab showed at once. The
+   block grew so tall it never reached the scroll-reveal threshold and stayed invisible. */
+.tabs .tabs-panel[hidden] {
+  display: none;
+}
+
 .tabs .tabs-card-grid {
   display: grid;
   grid-template-columns: repeat(var(--tabs-columns), minmax(0, 1fr));
