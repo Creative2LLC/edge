@@ -944,7 +944,11 @@ function observeBlockReveal(block) {
   }
 
   const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+  // In the Universal Editor every block shows at once: an author has to see what they edit,
+  // and the editor reloads a block through here after each change.
+  const inEditor = Boolean(block.closest('[data-aue-resource]')
+    || block.querySelector('[data-aue-resource]'));
+  if (prefersReducedMotion || inEditor || !('IntersectionObserver' in window)) {
     revealBlock(block);
     return;
   }
@@ -966,8 +970,12 @@ function observeBlockReveal(block) {
       blockRevealObserver.unobserve(entry.target);
     });
   }, {
-    rootMargin: '0px 0px -8% 0px',
-    threshold: 0.16,
+    // A block reveals once its top is 15% of the screen above the bottom edge, whatever its
+    // height. It used to wait for 16% of the block itself to be on screen: a block over about
+    // six screens tall (Tabs on its All tab, a long card grid) never got there and stayed
+    // invisible until clicked, and a tall one left most of a screen blank before it appeared.
+    rootMargin: '0px 0px -15% 0px',
+    threshold: 0,
   });
 
   blockRevealObserver.observe(block);
