@@ -782,6 +782,55 @@ header .nav-top-banner .top-banner-language-panel li a:focus {
   }
 }
 
+/* Hover for the two header tools, Search and Donate Now (asked for 2026-12-16): the
+   background lightens a little and the icon gives one small hop. Desktop with a mouse
+   only, so a tap never leaves a hover stuck on. Keyboard focus gets the same lighter
+   background. Donate's lighter teal is Blue Medium with 10% white: its white 19px bold
+   label is 3.31:1 there, above the 3:1 minimum for large text. Search is already
+   82% white, so it goes fully white with a soft shadow, which still shows on the
+   near-white sticky header. */
+@keyframes nav-tool-hop {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+
+  35% {
+    transform: translateY(-4px);
+  }
+
+  78% {
+    transform: translateY(-1.5px);
+  }
+}
+
+@media (width >= 1392px) and (hover: hover) {
+  header nav .nav-tools a.button.nav-tool-accent {
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  header nav .nav-tools .nav-search a.button.nav-search-trigger {
+    transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  header nav .nav-tools a.button.nav-tool-accent:is(:hover, :focus-visible) {
+    background-color: color-mix(in srgb, var(--ncmec-blue-medium) 90%, var(--ncmec-white));
+    box-shadow: 0 4px 12px rgb(13 41 63 / 14%);
+  }
+
+  header nav .nav-tools .nav-search:not(.is-expanded) a.button.nav-search-trigger:is(:hover, :focus-visible) {
+    background-color: var(--ncmec-white);
+    box-shadow: 0 4px 12px rgb(13 41 63 / 14%);
+  }
+}
+
+@media (width >= 1392px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  header nav .nav-tools a.button:is(.nav-tool-accent, .nav-search-trigger):hover .icon img {
+    animation: nav-tool-hop 0.5s ease-out;
+  }
+}
+
 /* mobile + touch tablet navigation pattern */
 @media (width < 1392px) {
   /* stylelint-disable no-descending-specificity */
