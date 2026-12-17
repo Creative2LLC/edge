@@ -126,7 +126,31 @@ function loadVideoEmbed(block, link, autoplay, background) {
   }
 }
 
+const SIZES = ['small', 'medium', 'large', 'full'];
+const ALIGNMENTS = ['left', 'center', 'right'];
+
+/**
+ * Reads the Size and Alignment selects. Each is a row holding one word, matched by
+ * value rather than row position: videos authored before these fields have no such
+ * rows, and an empty select may publish no row at all.
+ */
+function readLayout(block) {
+  const layout = { size: 'full', alignment: 'left' };
+  [...block.children].forEach((row) => {
+    if (row.querySelector('a, picture')) return;
+    const word = row.textContent.trim().toLowerCase();
+    if (SIZES.includes(word)) layout.size = word;
+    else if (ALIGNMENTS.includes(word)) layout.alignment = word;
+  });
+  return layout;
+}
+
 export default async function decorate(block) {
+  const { size, alignment } = readLayout(block);
+  SIZES.forEach((s) => block.classList.remove(`video-size-${s}`));
+  ALIGNMENTS.forEach((a) => block.classList.remove(`video-align-${a}`));
+  block.classList.add(`video-size-${size}`, `video-align-${alignment}`);
+
   const placeholder = block.querySelector('picture');
   // The URL field publishes as a link, or as plain text when it was not auto-linked; left
   // unread, that text was printed under the placeholder.

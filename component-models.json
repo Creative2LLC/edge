@@ -31788,6 +31788,54 @@
         "valueType": "string",
         "name": "url",
         "label": "Video URL"
+      },
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "size",
+        "label": "Size",
+        "description": "How wide the video plays. Full fills the content area; the others cap it and never grow past it on small screens.",
+        "value": "full",
+        "options": [
+          {
+            "name": "Small (480px)",
+            "value": "small"
+          },
+          {
+            "name": "Medium (720px)",
+            "value": "medium"
+          },
+          {
+            "name": "Large (1040px)",
+            "value": "large"
+          },
+          {
+            "name": "Full width",
+            "value": "full"
+          }
+        ]
+      },
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "alignment",
+        "label": "Alignment",
+        "description": "Where a video narrower than the content area sits. Has no effect at Full width.",
+        "value": "left",
+        "options": [
+          {
+            "name": "Left",
+            "value": "left"
+          },
+          {
+            "name": "Center",
+            "value": "center"
+          },
+          {
+            "name": "Right",
+            "value": "right"
+          }
+        ]
       }
     ]
   }

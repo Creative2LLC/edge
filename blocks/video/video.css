@@ -8,6 +8,16 @@
   aspect-ratio: 16 / 9;
 }
 
+/* Size caps the block's width; it still shrinks with the page. Alignment places a
+   capped video in the content area. */
+.video.video-size-small { max-width: 480px; }
+.video.video-size-medium { max-width: 720px; }
+.video.video-size-large { max-width: var(--container-narrow); }
+
+.video.video-align-left { margin-inline: 0 auto; }
+.video.video-align-center { margin-inline: auto; }
+.video.video-align-right { margin-inline: auto 0; }
+
 .video > div {
   display: flex;
   justify-content: center;
