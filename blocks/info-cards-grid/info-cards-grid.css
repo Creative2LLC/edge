@@ -292,6 +292,14 @@
   white-space: pre-line;
 }
 
+/* A sub-list inherits the li's pre-line, which turned the newlines AEM's rich
+   text puts between nested <li>s into blank lines: a gap under every
+   secondary bullet. Collapse them; each nested li sets pre-line again. */
+.info-cards-grid-card-body li > :is(ul, ol) {
+  margin-top: 4px;
+  white-space: normal;
+}
+
 /* Icon color mask wrapper */
 .info-cards-grid-card-icon-wrap {
   width: var(--info-card-icon-size);
