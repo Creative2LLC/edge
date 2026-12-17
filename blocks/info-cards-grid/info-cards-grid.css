@@ -300,6 +300,12 @@
   white-space: normal;
 }
 
+/* Secondary bullets are hollow, as the rich text editor shows them: the list rule
+   above forces disc on every ul, nested ones included. */
+.info-cards-grid-card-body li > ul {
+  list-style: circle !important;
+}
+
 /* Icon color mask wrapper */
 .info-cards-grid-card-icon-wrap {
   width: var(--info-card-icon-size);
