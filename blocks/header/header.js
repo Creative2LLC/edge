@@ -9,6 +9,7 @@ import resolveSiteHref, {
   localizedCurrentPageHref,
 } from '../../scripts/link-utils.js';
 import applyNavLinkOverrides from '../../scripts/nav-link-overrides.js';
+import showActiveAmberAlerts from '../../scripts/amber-alert-indicator.js';
 import { markDonateTrigger } from '../../scripts/classy-donate.js';
 import { loadFragment } from '../fragment/fragment.js';
 
@@ -2784,6 +2785,9 @@ export default async function decorate(block) {
   navWrapper.className = 'nav-wrapper';
   navWrapper.append(nav);
   block.append(navWrapper);
+  // After the nav joins the block, so the mobile menu's copy of the link is marked too.
+  // Not awaited: the header never waits on the AMBER feed.
+  showActiveAmberAlerts(block);
 
   // Mark body when a hero block is present so the nav can overlay it
   const hasHero = !!document.querySelector('main .hero');
