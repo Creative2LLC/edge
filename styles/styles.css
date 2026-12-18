@@ -1671,6 +1671,14 @@ a.button.secondary:where(.nav-tool-accent, .nav-search-trigger) {
   --btn-fg-hover: rgb(255 255 255 / 75%);
 }
 
+/* A disabled text link stays a text link: greyed label, no fill. The disabled fill on
+   a style with no side padding drew a pill hugging the label (a block's button with no
+   link yet, in the editor). */
+:where(.button.text-link):is(:disabled, [aria-disabled="true"]):not(.is-locked) {
+  --btn-bg: transparent;
+  --btn-bg-hover: transparent;
+}
+
 /* ---- the one painting rule ---- */
 
 /* Where the label sits is layout, so it is a zero-specificity default a block can
