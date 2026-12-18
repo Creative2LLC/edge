@@ -786,9 +786,13 @@ function indexForHash(state, hash) {
     return -1;
   }
   if (!id) return -1;
-  // Tab ids are lowercase; a link typed #Our-Programs still finds the tab.
-  id = id.toLowerCase();
-  return state.buttons.findIndex((button) => button.id === id);
+  // Exact id first; then ignore case, spaces and hyphens, so #FoundationPartners and
+  // #Foundation-Partners open the "Foundation Partners" tab as #foundation-partners does.
+  const exact = state.buttons.findIndex((button) => button.id === id);
+  if (exact >= 0) return exact;
+  const loose = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const wanted = loose(id);
+  return wanted ? state.buttons.findIndex((button) => loose(button.id) === wanted) : -1;
 }
 
 function openTabForHash(hash) {
