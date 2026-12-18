@@ -5,6 +5,7 @@ import {
 } from '../../scripts/block-field-utils.js';
 import { isOnDarkSection } from '../../scripts/button-utils.js';
 import createRemoteSafePicture from '../../scripts/remote-picture.js';
+import { stickyHeaderBottom, whenHeaderLoaded, revealTabOnLoad } from '../../scripts/tab-link-scroll.js';
 
 /*
  * Image Tabs: an optional heading and description, a row of tabs, and under the
@@ -369,30 +370,6 @@ function openTabForHash(hash) {
   });
 }
 
-/** How far down the page the sticky header reaches right now. */
-function stickyHeaderBottom() {
-  const header = document.querySelector('header');
-  if (!header) return 0;
-  return [header, ...header.querySelectorAll('*')].reduce((bottom, el) => {
-    const { position } = getComputedStyle(el);
-    if (position !== 'fixed' && position !== 'sticky') return bottom;
-    const rect = el.getBoundingClientRect();
-    // Bars stacked at the top of the screen (a utility strip over the nav), not an open menu.
-    const onTopBand = rect.height > 0 && rect.bottom > 0
-      && rect.top < window.innerHeight / 3 && rect.bottom < window.innerHeight / 2;
-    return onTopBand ? Math.max(bottom, rect.bottom) : bottom;
-  }, 0);
-}
-
-/** The header loads after the page's blocks; wait for it (5 seconds at most). */
-function whenHeaderLoaded(callback, waited = 0) {
-  const header = document.querySelector('header');
-  const loaded = !header || header.dataset.headerLoading === 'false'
-    || header.querySelector('.header[data-block-status="loaded"]');
-  if (loaded || waited >= 5000) callback();
-  else setTimeout(() => whenHeaderLoaded(callback, waited + 100), 100);
-}
-
 /**
  * Where a #link to a tab stops: the whole tab row just below the sticky header, whatever
  * the header's height at this width, and whichever wrapped row of tabs the tab is on.
@@ -407,23 +384,6 @@ function syncScrollOffset() {
       button.style.setProperty('--image-tabs-scroll-offset', `${base + below}px`);
     });
   });
-}
-
-/**
- * A page opened at #foundations: the browser jumps to the tab before the header exists.
- * Once it has loaded, set the tab row just below it, unless the reader has moved on.
- */
-function revealOnLoad(tablist) {
-  let interacted = false;
-  const stop = () => { interacted = true; };
-  const events = ['wheel', 'touchstart', 'keydown', 'mousedown'];
-  events.forEach((type) => window.addEventListener(type, stop, { once: true, passive: true }));
-  whenHeaderLoaded(() => requestAnimationFrame(() => {
-    events.forEach((type) => window.removeEventListener(type, stop));
-    if (interacted) return;
-    const top = tablist.getBoundingClientRect().top + window.scrollY - stickyHeaderBottom() - 24;
-    window.scrollTo({ top: Math.max(0, top) });
-  }));
 }
 
 let listening = false;
@@ -564,7 +524,9 @@ export default function decorate(block) {
 
   blockStates.add(state);
   listenOnce();
+  // Opened at /page#foundation-partners: bring the tab row under the header. In the
+  // editor too, where testing a link to a tab otherwise left the row off screen.
+  if (fromHash >= 0) revealTabOnLoad(state.buttons[fromHash].id);
   if (editor) return;
   whenHeaderLoaded(syncScrollOffset);
-  if (fromHash >= 0) revealOnLoad(tablist);
 }

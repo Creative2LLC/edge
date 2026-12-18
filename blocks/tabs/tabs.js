@@ -9,6 +9,7 @@ import {
   resourcePathFromAueResource,
   setItemLabel,
 } from '../../scripts/block-field-utils.js';
+import { revealTabOnLoad } from '../../scripts/tab-link-scroll.js';
 import {
   applyButtonStyle,
   readAppendedStyles,
@@ -1042,9 +1043,11 @@ export default async function decorate(block) {
   bindKeyboard(state, tablist);
   shell.append(tablist, panels);
   block.replaceChildren(shell);
-  // Opened at /page#our-programs: start on that tab. The page scrolls to it once every
-  // section has loaded (loadLazy in scripts.js).
-  setActiveTab(state, Math.max(indexForHash(state, window.location.hash), 0));
+  // Opened at /page#our-programs: start on that tab, and bring the tab row under the
+  // header once it has loaded (in the editor too).
+  const fromHash = indexForHash(state, window.location.hash);
+  setActiveTab(state, Math.max(fromHash, 0));
   blockStates.add(state);
   listenForTabLinks();
+  if (fromHash >= 0) revealTabOnLoad(state.buttons[fromHash].id);
 }
