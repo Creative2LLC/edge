@@ -1839,7 +1839,9 @@
     "fields": {
       "url": "A YouTube or Vimeo address, or an MP4 path in the DAM.",
       "image": "Optional still with a play button; without one the YouTube, Vimeo or MP4 player itself loads in place.",
-      "imageAlt": "What the still shows."
+      "imageAlt": "What the still shows.",
+      "size": "small (480px), medium (720px), large (1040px) or full (the default): the widest the video gets.",
+      "alignment": "left (the default), center or right: where a narrower video sits. Ignored at full."
     }
   }
 }
