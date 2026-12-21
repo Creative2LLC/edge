@@ -12,7 +12,7 @@
 
 /* eslint-env browser */
 import { decorateButtonText, isDarkSurface } from './button-utils.js';
-import { resolveBlockAlias } from './block-aliases.js';
+import { BLOCK_RENAMES, blockClassName, resolveBlockAlias } from './block-aliases.js';
 
 function sampleRUM(checkpoint, data) {
   // eslint-disable-next-line max-len
@@ -531,17 +531,28 @@ function decorateTemplateAndTheme() {
   if (theme) addClasses(document.body, theme);
 }
 
+const COLUMN_NESTED_BLOCK_FOLDERS = [
+  'colored-button',
+  'colored-grid',
+  'colored-heading',
+  'colored-icon-text',
+  'colored-list',
+  'colored-text',
+  'statistics',
+];
+
+// Published pages carry no data-aue attributes, so a nested block is found by its class.
+// Blocks placed after the rename publish with the new name's class ("Custom Text" →
+// custom-text), so those classes count too; without them the block stays undecorated and
+// its settings show as text.
 const COLUMN_NESTED_BLOCK_SELECTOR = [
   '[data-aue-model]',
   '[data-aue-resource][data-aue-type="component"]',
   '[data-aue-resource][data-aue-behavior="component"]',
-  '.colored-button',
-  '.colored-grid',
-  '.colored-heading',
-  '.colored-icon-text',
-  '.colored-list',
-  '.colored-text',
-  '.statistics',
+  ...COLUMN_NESTED_BLOCK_FOLDERS.map((folder) => `.${folder}`),
+  ...BLOCK_RENAMES
+    .filter(([, folder]) => COLUMN_NESTED_BLOCK_FOLDERS.includes(folder))
+    .map(([name]) => `.${blockClassName(name)}`),
 ].join(', ');
 
 /**
@@ -920,15 +931,7 @@ const CUSTOM_REVEAL_BLOCKS = new Set([
   'text-image',
 ]);
 
-const COLUMN_NESTED_BLOCK_NAMES = new Set([
-  'colored-button',
-  'colored-grid',
-  'colored-heading',
-  'colored-icon-text',
-  'colored-list',
-  'colored-text',
-  'statistics',
-]);
+const COLUMN_NESTED_BLOCK_NAMES = new Set(COLUMN_NESTED_BLOCK_FOLDERS);
 
 let blockRevealObserver;
 

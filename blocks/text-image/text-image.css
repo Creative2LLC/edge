@@ -317,8 +317,10 @@
   max-height: none;
 }
 
+/* Text and photo centred on each other (client, 2026-12-21: short copy beside
+   the 400px photo left a gap under the text). */
 .text-image.block.text-image-variant-2 .text-image-inner {
-  align-items: flex-start;
+  align-items: center;
   height: auto;
   min-height: 0;
   max-height: none;
