@@ -57,7 +57,12 @@ main > .section > .resources-wrapper {
   line-height: var(--caption-line-height);
 }
 
-/* Header button: styled by the button standard in styles/styles.css. */
+/* Header button: styled by the button standard in styles/styles.css. A long
+   subheading beside it must not squeeze the label onto two lines. */
+.resources .resources-header > .resources-button {
+  flex-shrink: 0;
+  margin-left: 24px;
+}
 
 /* Cards horizontal scroll */
 .resources .resources-cards {
@@ -393,6 +398,10 @@ main > .section > .resources-wrapper {
     flex-direction: column;
     align-items: flex-start;
     gap: 16px;
+  }
+
+  .resources .resources-header > .resources-button {
+    margin-left: 0;
   }
 
   .resources .resources-card {

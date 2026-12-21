@@ -389,6 +389,21 @@
   border-radius: 14px;
 }
 
+/* Side by side, the text column (capped at 700px) and the photo sit together as
+   a centred pair instead of the text hugging the left edge and the photo the
+   right (client, 2026-12-21). Desktop only: stacked, a flex basis would become
+   a height. */
+@media (width > 1100px) {
+  .text-image.block.text-image-variant-2 .text-image-inner {
+    justify-content: center;
+    gap: 64px;
+  }
+
+  .text-image.block.text-image-variant-2 .text-image-content {
+    flex: 0 1 700px;
+  }
+}
+
 /* The editorial copy in Variant 2 can be substantially longer than a
    standard card. Stack it before the two columns become visually crowded on
    small desktops. */
