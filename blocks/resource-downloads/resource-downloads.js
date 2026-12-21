@@ -486,6 +486,10 @@ function parsePublishedItem(row) {
         text,
         html: cell.innerHTML,
         slugCandidate: isSlugLike(text),
+        // Title, description, button label have always been the first three
+        // fields: text third in the row, after an empty description, is the label.
+        isLabel: cellIndex === 2 && !normalizeText(row.children[1].textContent)
+          && !row.children[1].querySelector('picture, img') && !isSlugLike(text),
       });
     }
   });
@@ -509,12 +513,13 @@ function finalizePublishedText(item) {
   item.title = cells[0].text;
   const rest = cells.slice(1);
   if (rest.length) {
-    // A lone remaining cell is a description; the button label is only
-    // split off when there are at least two (description + short label).
+    // A lone remaining cell is a description, unless its place in the row says
+    // it is the label; otherwise the button label is only split off when there
+    // are at least two (description + short label).
     const last = rest[rest.length - 1];
-    const looksLikeLabel = rest.length >= 2
+    const looksLikeLabel = last.isLabel || (rest.length >= 2
       && last.text.length <= 32 && last.text.split(' ').length <= 4
-      && !/<(ul|ol|h[1-3])/i.test(last.html);
+      && !/<(ul|ol|h[1-3])/i.test(last.html));
     if (looksLikeLabel) {
       item.buttonLabel = last.text;
       rest.pop();
@@ -831,7 +836,13 @@ function resolveResourceFile(resource, fileHref, fileId = null) {
   const files = Array.isArray(resource?.files) ? resource.files : [];
   if (!files.length) return null;
   if (fileId) return files.find((file) => file?.id === fileId) || null;
-  if (fileHref) return files.find((file) => resourceFileMatches(file, fileHref)) || null;
+  if (fileHref) {
+    // The exact name first: the loose match below also takes a name that merely
+    // ends the same way ("lesson-1.pdf" for "kidsmartz-lesson-1.pdf").
+    const wanted = normalizeText(fileHref).split(/[?#]/)[0].split('/').pop();
+    const matches = files.filter((file) => resourceFileMatches(file, fileHref));
+    return matches.find((file) => normalizeText(file.file_name) === wanted) || matches[0] || null;
+  }
   return primaryResourceFile(resource);
 }
 

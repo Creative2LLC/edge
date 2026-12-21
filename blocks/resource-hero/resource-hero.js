@@ -1194,7 +1194,9 @@ function readFields(block, aemFields) {
     breadcrumbs: readText(block, aemFields, 'content_breadcrumbs', flattened.content_breadcrumbs),
     title: promotedTitle,
     titleField,
-    intro: promoteIntroToTitle ? '' : resolvedIntro,
+    // Imported pages hold the intro as body text; saving the resource in the backend
+    // writes it as the description too, which only the editor sees. Show it once.
+    intro: promoteIntroToTitle || normalizeText(resolvedIntro) === bodyText ? '' : resolvedIntro,
     introField,
     bodyHtml: promoteBodyToTitle ? '' : resolvedBodyHtml,
     bodyField,
