@@ -457,9 +457,11 @@
   padding: 0;
 }
 
+/* One step down the scale from Variant 3's original page-title size (client,
+   2026-12-21): the section-heading size the other Overview sections use. */
 .text-image.block.text-image-variant-3 .text-image-heading {
   max-width: 658px;
-  font-size: var(--heading-1-size);
+  font-size: var(--heading-2-size);
 }
 
 .text-image.block.text-image-variant-3 .text-image-body {

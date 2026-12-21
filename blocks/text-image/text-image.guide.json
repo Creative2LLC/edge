@@ -16,7 +16,7 @@
       "imageOverlayHeader": "Optional short quote or caption shown in a box over the photo.",
       "imageOverlayText": "Optional text inside the overlay box.",
       "imageOverlaySubtext": "Optional attribution inside the overlay box.",
-      "styleVariant": "default: text and photo in a rounded coloured box, photo right. image-left: the same with the photo left. variant-2: no box; a section-size heading and room for several paragraphs. variant-3: no box; a very large heading centred beside the photo. variant-4: no box; a wide fixed photo with the text top-aligned.",
+      "styleVariant": "default: text and photo in a rounded coloured box, photo right. image-left: the same with the photo left. variant-2: no box; a section-size heading and room for several paragraphs. variant-3: no box; a section-size heading, vertically centred beside a large photo. variant-4: no box; a wide fixed photo with the text top-aligned.",
       "backgroundColor": "The box colour in the default and image-left styles."
     }
   }
