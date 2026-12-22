@@ -90,12 +90,52 @@ function isPdfHref(href) {
   }
 }
 
-export function decoratePdfLinks(scope) {
+// Hosts that serve this site: its EDS preview/live hosts and the AEM author (the editor).
+// The production domain is not set yet; it is the page's own host, so it needs no entry.
+const SITE_HOSTS = [
+  /--edge--creative2llc\.aem\.(?:page|live)$/,
+  /^author-p\d+-e\d+\.adobeaemcloud\.com$/,
+  /^localhost$/,
+];
+
+/** An http(s) link to another site. mailto:, tel:, #anchors and our own pages are not. */
+export function isExternalHref(href) {
+  if (!href) return false;
+  try {
+    const url = new URL(href, window.location.href);
+    if (!/^https?:$/.test(url.protocol)) return false;
+    if (url.hostname === window.location.hostname) return false;
+    return !SITE_HOSTS.some((host) => host.test(url.hostname));
+  } catch (error) {
+    return false;
+  }
+}
+
+/**
+ * Open a link to another site in a new tab (client, 2026-12-21). A target the author or
+ * the block set wins. noopener only: the partner still sees the visit came from NCMEC.
+ */
+function openExternalInNewTab(link) {
+  if (link.hasAttribute('target') || !isExternalHref(link.getAttribute('href'))) return;
+  link.target = '_blank';
+  const rel = new Set((link.getAttribute('rel') || '').split(/\s+/).filter(Boolean));
+  rel.add('noopener');
+  link.rel = [...rel].join(' ');
+}
+
+/**
+ * Link targets: PDFs and links to other sites open in a new tab. (Named for the PDFs it
+ * started with; every caller already runs it wherever links need their target.)
+ */
+export function decoratePdfLinks(scope, { external = true } = {}) {
   // Never auto-download anything — strip the attribute globally
   scope.querySelectorAll('a[download]').forEach((link) => link.removeAttribute('download'));
 
   scope.querySelectorAll('a[href]').forEach((link) => {
-    if (!isPdfHref(link.getAttribute('href'))) return;
+    if (!isPdfHref(link.getAttribute('href'))) {
+      if (external) openExternalInNewTab(link);
+      return;
+    }
 
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
@@ -103,6 +143,47 @@ export function decoratePdfLinks(scope) {
       link.classList.add('pdf');
     }
   });
+}
+
+/**
+ * The Universal Editor's Preview mode catches every link click (aue:navigate) and loads
+ * the link inside its own frame. Most partner sites refuse to be framed, so to an author
+ * the button "does nothing". In Preview mode, links to other sites and PDFs open in a new
+ * tab, as they do for visitors; our own pages still navigate inside the editor. Edit mode
+ * is left alone: there a click selects the component.
+ */
+function letEditorPreviewOpenNewTabs() {
+  const inPreview = () => document.documentElement.classList.contains('adobe-ue-preview');
+  const opensNewTab = (href) => isExternalHref(href) || isPdfHref(href);
+
+  // window capture runs before the editor's own capture listener on document
+  window.addEventListener('click', (event) => {
+    if (!inPreview()) return;
+    const link = event.target.closest?.('a[href]');
+    if (!link || !opensNewTab(link.getAttribute('href'))) return;
+    link.target = '_blank';
+    if (!/\bnoopener\b/.test(link.rel)) link.rel = `${link.rel} noopener`.trim();
+  }, true);
+
+  // cancelling it makes the editor leave the click to the browser
+  document.addEventListener('aue:navigate', (event) => {
+    if (inPreview() && opensNewTab(event.detail?.href)) event.preventDefault();
+  });
+}
+
+/**
+ * Links added after the page has loaded (header, footer, cards from the API, modals) miss
+ * the pass above, so a click on one gets its target just before the browser follows it.
+ */
+function watchExternalLinkClicks() {
+  if (document.documentElement.dataset.externalLinks) return;
+  document.documentElement.dataset.externalLinks = 'new-tab';
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented) return;
+    const link = event.target.closest?.('a[href]');
+    if (link) openExternalInNewTab(link);
+  }, true);
+  letEditorPreviewOpenNewTabs();
 }
 
 const AEM_HEX_HREF = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
@@ -979,7 +1060,9 @@ export function decorateMain(main) {
   decorateBlocks(main);
   applyDefaultContentAuthorStyles(main);
   applyImageLinks(main);
-  decoratePdfLinks(main);
+  // Not external links yet: blocks have not run, and the flattened-columns parser in aem.js
+  // reads an anchor's target as the author's choice. The passes after loading do them.
+  decoratePdfLinks(main, { external: false });
   decorateInlineColors(main);
 }
 
@@ -1069,6 +1152,7 @@ async function loadEager(doc) {
  */
 async function loadLazy(doc) {
   const main = doc.querySelector('main');
+  watchExternalLinkClicks();
   startHeaderLoad(doc);
 
   // The 403/404/500 pages get the full site chrome too (header, footer, Get Help, cookie
