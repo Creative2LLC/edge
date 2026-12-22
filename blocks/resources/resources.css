@@ -422,3 +422,53 @@ main > .section > .resources-wrapper {
   color: var(--ncmec-gray-dark);
   font-size: var(--caption-size);
 }
+
+/* A card with a video: a play button over its picture opens the pop-up player. The
+   button covers the whole picture, so a click anywhere on it plays. */
+.resources .resources-card-image.has-video {
+  position: relative;
+}
+
+.resources .resources-card-play {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.resources .resources-card-play::before {
+  content: '';
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgb(0 38 77 / 85%);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 25%);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.resources .resources-card-play::after {
+  content: '';
+  position: absolute;
+  margin-left: 6px;
+  border-style: solid;
+  border-width: 14px 0 14px 22px;
+  border-color: transparent transparent transparent #fff;
+}
+
+.resources .resources-card-play:hover::before,
+.resources .resources-card-play:focus-visible::before {
+  transform: scale(1.08);
+  background: rgb(0 38 77 / 100%);
+}
+
+.resources .resources-card-play:focus-visible {
+  outline: 3px solid var(--ncmec-yellow, #fdb913);
+  outline-offset: -3px;
+}

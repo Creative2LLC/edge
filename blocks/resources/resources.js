@@ -22,6 +22,7 @@ import { showSkeleton } from '../../scripts/skeleton.js';
 import getSiteSearchConfig from '../../scripts/site-search-config.js';
 import { observeCardTextBudget } from '../../scripts/card-text-budget.js';
 import { createVideoStill, parseVideoLink } from '../../scripts/video-still.js';
+import openVideoModal from '../../scripts/video-modal.js';
 import {
   applyButtonStyle,
   isDarkSurface,
@@ -389,12 +390,27 @@ function takeCardExtras(block) {
   });
 }
 
+/**
+ * In the editor, a field AEM writes as a link (a URL in a text field, a picked page)
+ * has no field name: it is a bare cell holding <a>. Author keeps every field's cell in
+ * model order, the same position a published row has, so the cell is found there,
+ * provided it names no other field.
+ */
+function editorExtraCell(row, name) {
+  const named = row.querySelector(`[data-aue-prop="${name}"]`);
+  if (named) return named;
+  if (row.children.length < CARD_FIXED_CELLS + CARD_EXTRA_FIELDS.length) return null;
+  const cell = row.children[CARD_FIXED_CELLS + CARD_EXTRA_FIELDS.indexOf(name)];
+  return cell && !cell.matches('[data-aue-prop]') && !cell.querySelector('[data-aue-prop]')
+    ? cell : null;
+}
+
 function readCardExtras(row) {
   if (row.dataset.cardVideo !== undefined) {
     return { videoUrl: row.dataset.cardVideo, resourceSlug: row.dataset.cardResource || '' };
   }
-  const videoField = row.querySelector('[data-aue-prop="videoUrl"]');
-  const pageField = row.querySelector('[data-aue-prop="resourcePage"]');
+  const videoField = editorExtraCell(row, 'videoUrl');
+  const pageField = editorExtraCell(row, 'resourcePage');
   return {
     videoUrl: cellValue(videoField),
     resourceSlug: pageField ? pinnedSlug(pageField) : '',
@@ -415,8 +431,13 @@ function looksLikeAddress(value) {
 }
 
 function parseResourceRow(row) {
-  const cols = [...row.children].filter((cell) => !cell.matches(CARD_EXTRA_SELECTOR)
+  // The fixed cells only: the editor leaves Video Link and Resource Page in the row
+  // (named, or as bare link cells at positions 9 and 10; see editorExtraCell). Rows of
+  // older shapes, with fewer cells, are read as they always were.
+  const cells = [...row.children].filter((cell) => !cell.matches(CARD_EXTRA_SELECTOR)
     && !cell.querySelector(CARD_EXTRA_SELECTOR));
+  const cols = cells.length >= CARD_FIXED_CELLS + CARD_EXTRA_FIELDS.length
+    ? cells.slice(0, CARD_FIXED_CELLS) : cells;
 
   function getLinkData(col, nextCol) {
     if (!col) return { url: '', text: '' };
@@ -543,6 +564,8 @@ function mapApiResource(resource) {
     // hero intro is blank on purpose), else the intro. The API already falls back.
     subtitle: resource.card_excerpt || resource.excerpt || '',
     fromLibrary: true,
+    // A video resource's free YouTube/Vimeo link: the card's picture plays it.
+    videoUrl: resource.video_url || '',
     linkUrl: resource.primary_url || resource.detail_path || resource.download_url || resource.resource_url || '',
     detailUrl: resource.detail_path || '',
     downloadUrl: resource.download_url || resource.resource_url || '',
@@ -620,6 +643,17 @@ function buildEmptyMediaSlot(className, prop, label) {
   return wrap;
 }
 
+/**
+ * Opens the card's video in the pop-up player. In the editor's edit mode a click
+ * selects the card instead, so nothing opens there (Preview mode plays it).
+ */
+function bindVideoPlay(element, videoUrl, title) {
+  element.addEventListener('click', (event) => {
+    if (document.documentElement.classList.contains('adobe-ue-edit')) return;
+    if (openVideoModal(videoUrl, title, element)) event.preventDefault();
+  });
+}
+
 function buildResourceCard(resource, row) {
   const labels = resourceActionLabels();
   const card = document.createElement('div');
@@ -685,6 +719,20 @@ function buildResourceCard(resource, row) {
     // so the icon was the card's only drop target and any picture dropped on a card
     // went to Icon. An empty, bound slot lets the Image field be filled on the canvas.
     card.append(buildEmptyMediaSlot('resources-card-image', 'image', 'Image'));
+  }
+
+  // A card with a YouTube or Vimeo link plays it from its picture: a hand-made card's
+  // Video Link, or a video resource's own link.
+  const playable = parseVideoLink(resource.videoUrl) ? resource.videoUrl : '';
+  const pictureWrap = card.querySelector('.resources-card-image:not(.is-empty-slot)');
+  if (playable && pictureWrap) {
+    const play = document.createElement('button');
+    play.type = 'button';
+    play.className = 'resources-card-play';
+    play.setAttribute('aria-label', `Play video${resource.title ? `: ${resource.title}` : ''}`);
+    bindVideoPlay(play, playable, resource.title);
+    pictureWrap.classList.add('has-video');
+    pictureWrap.append(play);
   }
 
   const content = document.createElement('div');
@@ -777,6 +825,8 @@ function buildResourceCard(resource, row) {
       link.rel = 'noopener noreferrer';
     }
     link.textContent = action.label;
+    // The button that leads to the card's own video plays it here instead.
+    if (playable && action.href === playable) bindVideoPlay(link, playable, resource.title);
     if (action.isDownload) {
       bindGatedLink(link, {
         gated: resource.gated,
@@ -921,6 +971,7 @@ function withAuthoredOverrides(library, authored) {
     });
   }
   if (authored.tags?.length) card.tags = authored.tags;
+  if (authored.videoUrl) card.videoUrl = authored.videoUrl;
   if (authored.linkText) card.linkText = authored.linkText;
   if (authored.linkUrl) {
     Object.assign(card, {
