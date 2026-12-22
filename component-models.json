@@ -25767,10 +25767,11 @@
         "label": "Subheading"
       },
       {
-        "component": "text",
+        "component": "aem-content",
         "valueType": "string",
         "name": "link",
-        "label": "Learn More URL"
+        "label": "Learn More URL",
+        "description": "Pick a page on this site, or paste a web address."
       },
       {
         "component": "text",

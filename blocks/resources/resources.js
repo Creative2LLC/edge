@@ -445,6 +445,12 @@ function looksLikeAddress(value) {
   return /^(https?:|mailto:|tel:|www\.|\/|#)/i.test(value);
 }
 
+// An address pasted without its scheme ("www.ncmec.org") is a web address, not a path
+// on this site: a browser would resolve it against the current page.
+function withWebScheme(value) {
+  return /^www\./i.test(value || '') ? `https://${value}` : value;
+}
+
 function parseResourceRow(row) {
   // The fixed cells only: the editor leaves Video Link and Resource Page in the row
   // (named, or as bare link cells at positions 9 and 10; see editorExtraCell). Rows of
@@ -459,11 +465,13 @@ function parseResourceRow(row) {
     const anchor = col.querySelector('a');
     if (anchor && anchor.href) {
       const anchorText = anchor.textContent.trim();
+      const rawHref = anchor.getAttribute('href') || '';
       const isUrlText = anchorText === anchor.href
-        || anchorText === anchor.getAttribute('href')
+        || anchorText === rawHref
         || anchorText.replace(/\/$/, '') === anchor.href.replace(/\/$/, '');
       return {
-        url: anchor.href,
+        // anchor.href has already resolved "www.x.org" against this page.
+        url: /^www\./i.test(rawHref) ? rawHref : anchor.href,
         text: isUrlText ? (nextCol?.textContent.trim() || '') : anchorText,
       };
     }
@@ -524,6 +532,7 @@ function parseResourceRow(row) {
       linkUrl = linkData.url;
       if (!linkText) linkText = linkData.text;
     }
+    linkUrl = withWebScheme(linkUrl);
 
     return {
       imagePicture: imageData.picture,
