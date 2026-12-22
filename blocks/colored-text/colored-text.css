@@ -174,8 +174,11 @@
   padding-left: 0.2em;
 }
 
+/* Bullets take the text colour (client, 2026-12-22: they were orange). On a dark
+   surface the text turns light and the bullets follow it. Numbered lists keep
+   their orange circles. */
 .colored-text .colored-text-content ul > li::marker {
-  color: var(--colored-text-list-marker-color);
+  color: currentcolor;
 }
 
 .colored-text .colored-text-content ul > li > :first-child {

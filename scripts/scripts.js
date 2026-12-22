@@ -165,9 +165,14 @@ function letEditorPreviewOpenNewTabs() {
     if (!/\bnoopener\b/.test(link.rel)) link.rel = `${link.rel} noopener`.trim();
   }, true);
 
+  // Phone, email and text links belong to the device (a phone offers to dial
+  // 911); loaded in the editor's frame they did nothing.
+  const deviceLink = (href) => /^(?:tel|mailto|sms):/i.test(href || '');
+
   // cancelling it makes the editor leave the click to the browser
   document.addEventListener('aue:navigate', (event) => {
-    if (inPreview() && opensNewTab(event.detail?.href)) event.preventDefault();
+    const href = event.detail?.href;
+    if (inPreview() && (opensNewTab(href) || deviceLink(href))) event.preventDefault();
   });
 }
 
