@@ -28,7 +28,7 @@
 
 .video-modal-frame {
   aspect-ratio: 16 / 9;
-  background: #000;
+  background: var(--ncmec-black);
   border-radius: 10px;
   overflow: hidden;
 }
