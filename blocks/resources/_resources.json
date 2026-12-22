@@ -162,7 +162,7 @@
           "component": "aem-content",
           "name": "pinned1",
           "label": "Selected Resource Page 1 (Optional)",
-          "description": "Optional. On a resource page this block shows the most similar resources (shared audience, topic, type and tags) on its own; picked pages show first, in this order, and similar ones fill the rest. Elsewhere, picked resources show instead of the newest. Resources typed into Selected Resource Slugs come after them. Resource Limit caps how many cards show. A page that is not a published resource in the library is skipped. The picker opens in Resources; a picked resource brings its own picture, title, description, icon and link.",
+          "description": "Optional. To mix resources with hand-made cards in any order, add a card and pick its Resource Page instead. Pages picked here come after the cards. On a resource page with no cards this block shows the most similar resources (shared audience, topic, type and tags) on its own; picked pages show first, in this order, and similar ones fill the rest. Elsewhere, with no cards, picked resources show instead of the newest. Resources typed into Selected Resource Slugs come after them. Resource Limit caps how many cards show. A page that is not a published resource in the library is skipped. The picker opens in Resources; a picked resource brings its own picture, title, description, icon and link.",
           "validation": {
             "rootPath": "/content/edge/resources"
           }
@@ -417,6 +417,23 @@
               "value": "button-giving-outline"
             }
           ]
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "videoUrl",
+          "label": "Video Link (YouTube / Vimeo)",
+          "description": "With no Image chosen, the card shows a still from this video. With no Learn More URL, the card's link opens the video."
+        },
+        {
+          "component": "aem-content",
+          "valueType": "string",
+          "name": "resourcePage",
+          "label": "Resource Page",
+          "description": "Pick a resource page to fill this card from the resource library: its picture, title, description, icon and link. Anything you fill in on this card replaces the library's value. Drag the card to change its place among the others. A resource shows once its page is published.",
+          "validation": {
+            "rootPath": "/content/edge/resources"
+          }
         }
       ]
     }

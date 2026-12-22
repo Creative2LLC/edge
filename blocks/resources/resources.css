@@ -412,3 +412,13 @@ main > .section > .resources-wrapper {
     height: 200px;
   }
 }
+
+/* Editor only: a card whose picked resource is not published in the library yet. */
+.resources .resources-card-pending {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--ncmec-gray-dark);
+  background: var(--ncmec-gray-lightest, #f1f2f2);
+  color: var(--ncmec-gray-dark);
+  font-size: var(--caption-size);
+}

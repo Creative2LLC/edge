@@ -33,7 +33,8 @@ module.exports = {
       'news-article': 7,
       // 11 settings + 8 "Selected Resource Page" pickers (2026-11-20).
       resources: 19,
-      'resource-item': 8,
+      // 8 + Video Link and Resource Page, appended after Link Style (2026-12-22).
+      'resource-item': 10,
       // 36 + the Side Panel tab's rows (2026-12-10).
       'resource-hero': 38,
       'resources-browser': 13,

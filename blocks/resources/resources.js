@@ -21,6 +21,7 @@ import { bindGatedLink } from '../../scripts/resource-gate.js';
 import { showSkeleton } from '../../scripts/skeleton.js';
 import getSiteSearchConfig from '../../scripts/site-search-config.js';
 import { observeCardTextBudget } from '../../scripts/card-text-budget.js';
+import { createVideoStill, parseVideoLink } from '../../scripts/video-still.js';
 import {
   applyButtonStyle,
   isDarkSurface,
@@ -361,6 +362,45 @@ function takePins(block) {
   return [...new Set(slugs)];
 }
 
+// A card's Video Link and Resource Page, appended to the card model after Link Style
+// (2026-12-22). Published, a card row's first 8 cells are fixed (Image Alt and Link
+// Text fold into Image and Link), so these are cells 9 and 10. They are taken out
+// before anything else reads the row: Link Style is found as the row's LAST cell, and
+// the old positional reader for Image Alt looks at cell 9. In the editor they bind by
+// name and stay in place; parseResourceRow leaves them out of its positional list.
+const CARD_EXTRA_FIELDS = ['videoUrl', 'resourcePage'];
+const CARD_FIXED_CELLS = 8;
+const CARD_EXTRA_SELECTOR = CARD_EXTRA_FIELDS.map((name) => `[data-aue-prop="${name}"]`).join(',');
+
+function cellValue(cell) {
+  const anchor = cell?.querySelector('a');
+  return (anchor?.getAttribute('href') || cell?.textContent || '').trim();
+}
+
+function takeCardExtras(block) {
+  if (block.matches('[data-aue-resource]') || block.querySelector('[data-aue-prop]')) return;
+  [...block.children].forEach((row) => {
+    if (row.children.length < CARD_FIXED_CELLS + CARD_EXTRA_FIELDS.length) return;
+    const [videoCell, pageCell] = [...row.children].slice(CARD_FIXED_CELLS);
+    row.dataset.cardVideo = cellValue(videoCell);
+    row.dataset.cardResource = pinnedSlug(pageCell);
+    videoCell.remove();
+    pageCell.remove();
+  });
+}
+
+function readCardExtras(row) {
+  if (row.dataset.cardVideo !== undefined) {
+    return { videoUrl: row.dataset.cardVideo, resourceSlug: row.dataset.cardResource || '' };
+  }
+  const videoField = row.querySelector('[data-aue-prop="videoUrl"]');
+  const pageField = row.querySelector('[data-aue-prop="resourcePage"]');
+  return {
+    videoUrl: cellValue(videoField),
+    resourceSlug: pageField ? pinnedSlug(pageField) : '',
+  };
+}
+
 function splitSelectedResources(values) {
   return values.reduce((accumulator, value) => {
     if (/^\d+$/.test(value)) accumulator.ids.push(value);
@@ -375,7 +415,8 @@ function looksLikeAddress(value) {
 }
 
 function parseResourceRow(row) {
-  const cols = [...row.children];
+  const cols = [...row.children].filter((cell) => !cell.matches(CARD_EXTRA_SELECTOR)
+    && !cell.querySelector(CARD_EXTRA_SELECTOR));
 
   function getLinkData(col, nextCol) {
     if (!col) return { url: '', text: '' };
@@ -464,6 +505,7 @@ function parseResourceRow(row) {
       linkUrl,
       linkText,
       tags: parseList(getFieldText(6, 'tags')),
+      ...readCardExtras(row),
     };
   }
 
@@ -590,7 +632,10 @@ function buildResourceCard(resource, row) {
   }
 
   const hasIcon = resource.iconPicture || resource.iconSrc;
-  const hasImage = resource.imagePicture || resource.imgSrc;
+  // A video link pictures a card that has no image of its own (never over a chosen one).
+  const videoStillLink = !resource.imagePicture && !resource.imgSrc
+    && parseVideoLink(resource.videoUrl) ? resource.videoUrl : '';
+  const hasImage = resource.imagePicture || resource.imgSrc || videoStillLink;
   if (hasImage && !hasIcon) card.classList.add('resources-card-no-icon');
   if (!hasImage && !hasIcon) card.classList.add('resources-card-no-media');
   const inEditor = card.hasAttribute('data-aue-resource');
@@ -622,6 +667,19 @@ function buildResourceCard(resource, row) {
       applyPngBackdrop(imageWrap, picture.querySelector('img'));
       card.append(imageWrap);
     }
+  } else if (videoStillLink) {
+    const imageWrap = document.createElement('div');
+    imageWrap.className = 'resources-card-image resources-card-video-still';
+    const still = createVideoStill(videoStillLink, {
+      alt: resource.imageAlt || '',
+      // No still (a private or mistyped video): the card reads as one with no picture.
+      onMissing: () => {
+        imageWrap.remove();
+        if (!hasIcon) card.classList.add('resources-card-no-media');
+      },
+    });
+    imageWrap.append(still);
+    card.append(imageWrap);
   } else if (inEditor) {
     // The editor renders an empty Image field as a bare cell with no field binding,
     // so the icon was the card's only drop target and any picture dropped on a card
@@ -698,9 +756,11 @@ function buildResourceCard(resource, row) {
     actions.push({ href: resource.downloadUrl, label: labels.downloadPdf, isDownload: true });
   }
 
-  if (!actions.length && resource.linkUrl) {
+  // A card with a video and no link of its own opens the video.
+  const fallbackHref = resource.linkUrl || (parseVideoLink(resource.videoUrl) ? resource.videoUrl : '');
+  if (!actions.length && fallbackHref) {
     actions.push({
-      href: resource.linkUrl,
+      href: fallbackHref,
       label: resource.linkText || labels.learnMore,
       isDownload: resource.linkAction === 'download',
     });
@@ -727,6 +787,15 @@ function buildResourceCard(resource, row) {
     }
     content.append(link);
   });
+
+  // Editor only: a picked resource the library does not serve (its page is not
+  // published yet, or it is not in the library) shows nowhere on the site.
+  if (resource.pendingResource) {
+    const note = document.createElement('p');
+    note.className = 'resources-card-pending';
+    note.textContent = `Resource "${resource.pendingResource}" is not published in the library yet, so this card does not show on the site.`;
+    content.append(note);
+  }
 
   card.append(content);
   return card;
@@ -797,6 +866,68 @@ async function loadApiResources(config) {
   return (payload.data || [])
     .slice(0, limit)
     .map((item) => ({ data: mapApiResource(item), row: null }));
+}
+
+/**
+ * The library records of the resources picked on cards (Resource Page), by slug. Only
+ * published, in-library resources come back; the rest are simply missing from the map.
+ * @returns {Promise<Map<string, object>>}
+ */
+async function loadResourcesBySlug(config, slugs) {
+  const apiRoot = normalizeApiBaseUrl(config.apiBaseUrl);
+  const unique = [...new Set(slugs)];
+  if (!apiRoot || !unique.length) return new Map();
+  const url = new URL('/api/resources', `${apiRoot}/`);
+  url.searchParams.set('per_page', String(unique.length));
+  url.searchParams.set('locale', currentSiteLocale());
+  unique.forEach((slug) => url.searchParams.append('slugs[]', slug));
+  const response = await fetch(url.toString(), { headers: { Accept: 'application/json' } });
+  if (!response.ok) throw new Error(`API request failed with HTTP ${response.status}.`);
+  const payload = await response.json();
+  return new Map((payload.data || []).map((item) => [item.slug, mapApiResource(item)]));
+}
+
+/**
+ * A card that picked a resource: the library's card, with whatever the author filled in
+ * on the card itself taking its place. A link typed on the card replaces the library's
+ * button too.
+ */
+function withAuthoredOverrides(library, authored) {
+  const card = { ...library };
+  if (authored.imagePicture || authored.imgSrc) {
+    Object.assign(card, {
+      imagePicture: authored.imagePicture,
+      imgSrc: authored.imgSrc,
+      imgMedia: '',
+      imageAlt: authored.imageAlt || library.imageAlt,
+    });
+  }
+  if (authored.iconPicture || authored.iconSrc) {
+    Object.assign(card, { iconPicture: authored.iconPicture, iconSrc: authored.iconSrc });
+  }
+  if (authored.iconColor) card.iconColor = authored.iconColor;
+  if (authored.title) {
+    Object.assign(card, {
+      title: authored.title,
+      titleHtml: authored.titleHtml,
+      titleSource: authored.titleSource,
+    });
+  }
+  if (authored.subtitle) {
+    Object.assign(card, {
+      subtitle: authored.subtitle,
+      subtitleHtml: authored.subtitleHtml,
+      subtitleSource: authored.subtitleSource,
+    });
+  }
+  if (authored.tags?.length) card.tags = authored.tags;
+  if (authored.linkText) card.linkText = authored.linkText;
+  if (authored.linkUrl) {
+    Object.assign(card, {
+      linkUrl: authored.linkUrl, linkAction: '', hasDetailPage: false, hasDownload: false,
+    });
+  }
+  return card;
 }
 
 // A resource's own landing page: /resources/<library>-resources/<slug>, under /es too,
@@ -888,13 +1019,26 @@ async function decorateBlock(block, pins = []) {
     })
     .filter(Boolean);
 
+  // Cards are shown in their authored order, whether hand-made or filled from a picked
+  // Resource Page, so the two mix and drag into any order. Pages picked in the block's
+  // own Selected Resource Page fields (and typed slugs) come after the cards. The newest,
+  // preset and related lists are for blocks with NO cards: they are what such a block
+  // shows instead (2026-12-22; before, any API setting hid every hand-made card).
+  const hasCards = resources.length > 0;
+  const cardSlugs = resources.map(({ data }) => data.resourceSlug).filter(Boolean);
+  const blockPicks = Boolean(pins.length || parseList(config.selected).length);
+  if ((cardSlugs.length || blockPicks) && !config.apiBaseUrl) {
+    config.apiBaseUrl = getSiteSearchConfig().apiBaseUrl;
+  }
+
   // On a resource's own page, with no cards authored and no tag presets, the block shows
   // the resources most like this one (the landing template's default). Picked pages
   // still lead. Authored cards or presets keep the block exactly as configured.
   const presets = [config.audiencePreset, config.issuePreset, config.typePreset, config.tagPreset,
     config.languagePreset, config.programPreset, config.gradeAgePreset];
-  const relatedSlug = resources.length === 0 && !presets.some(Boolean) ? resourcePageSlug() : '';
+  const relatedSlug = !hasCards && !presets.some(Boolean) ? resourcePageSlug() : '';
   if (relatedSlug && !config.apiBaseUrl) config.apiBaseUrl = getSiteSearchConfig().apiBaseUrl;
+  const inEditor = block.matches('[data-aue-resource]') || Boolean(block.querySelector('[data-aue-prop]'));
 
   if (config.apiBaseUrl) {
     // This block builds its whole DOM only after the API answers, so without a
@@ -918,15 +1062,39 @@ async function decorateBlock(block, pins = []) {
     });
 
     try {
-      // No published record for this page yet (or nothing related): the newest, as before,
-      // without the page itself.
-      const related = relatedSlug ? await loadRelatedResources(config, relatedSlug) : null;
-      resources = related ?? (await loadApiResources(config))
-        .filter((item) => !relatedSlug || item.data.slug !== relatedSlug);
+      if (hasCards) {
+        const [library, picked] = await Promise.all([
+          loadResourcesBySlug(config, cardSlugs),
+          blockPicks ? loadApiResources(config) : [],
+        ]);
+        resources = resources.map(({ data, row }) => {
+          if (!data.resourceSlug) return { data, row };
+          const record = library.get(data.resourceSlug);
+          return record
+            ? { data: withAuthoredOverrides(record, data), row }
+            : { data: { ...data, pendingResource: data.resourceSlug }, row };
+        });
+        const onCards = new Set(cardSlugs);
+        resources.push(...picked.filter(({ data }) => !onCards.has(data.slug)));
+      } else {
+        // No published record for this page yet (or nothing related): the newest, as
+        // before, without the page itself.
+        const related = relatedSlug ? await loadRelatedResources(config, relatedSlug) : null;
+        resources = related ?? (await loadApiResources(config))
+          .filter((item) => !relatedSlug || item.data.slug !== relatedSlug);
+      }
     } catch (error) {
-      // Fall back to inline-authored cards when the API is unavailable.
+      // The API is unavailable: the hand-made cards still show. A card that picked a
+      // resource is marked as such below, and shows only in the editor.
+      resources = resources.map(({ data, row }) => (data.resourceSlug && !data.fromLibrary
+        ? { data: { ...data, pendingResource: data.resourceSlug }, row }
+        : { data, row }));
     }
   }
+
+  // A picked resource the library did not return is left out on the site. In the editor
+  // its card stays, with a note, so it can still be selected, moved or deleted.
+  if (!inEditor) resources = resources.filter(({ data }) => !data.pendingResource);
 
   const inner = document.createElement('div');
   inner.className = 'resources-inner';
@@ -1075,6 +1243,8 @@ export default async function decorate(block) {
   // Picked pages come out first, while every other row is where its reader expects it.
   const pins = takePins(block);
   const layout = takeLayout(block);
+  // Before the style cells: each card's Link Style must be its row's last cell again.
+  takeCardExtras(block);
   // Appended style dropdowns come out of the published markup first; see button-utils.
   takeAppendedStyleCells(block);
   const [buttonStyle] = readAppendedStyles(
