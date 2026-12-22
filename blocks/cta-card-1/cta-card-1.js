@@ -1,5 +1,6 @@
 import { moveInstrumentation } from '../../scripts/scripts.js';
 import {
+  editorLinkCell,
   getAueResourcePath,
   getBlockRows,
   readAueResourceFields,
@@ -318,7 +319,11 @@ function getRichField(block, name, fallbackCell, isEditor) {
 }
 
 function getLinkField(block, name, fallbackCell, isEditor) {
-  return readLinkField(block, name, { fallbackCell: isEditor ? null : fallbackCell });
+  // Author writes link fields with no field name, so the positional cell is the only way to
+  // read them in the editor; editorLinkCell accepts it only when it is an unnamed link cell.
+  return readLinkField(block, name, {
+    fallbackCell: isEditor ? editorLinkCell(fallbackCell) : fallbackCell,
+  });
 }
 
 function directRowOf(block, element) {

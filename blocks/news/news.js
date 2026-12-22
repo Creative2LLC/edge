@@ -146,7 +146,9 @@ function getBlockLinkField(block, fallbacks, name) {
     field.source.remove();
     return field.value;
   }
-  return fallbacks[name] || '';
+  // In the editor, readLinkField finds an unnamed link cell beside its label field (link
+  // fields carry no name there). On published pages field.value is always empty here.
+  return fallbacks[name] || field.value || '';
 }
 
 function getColImage(col) {

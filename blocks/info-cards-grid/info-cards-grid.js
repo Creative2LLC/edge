@@ -1,6 +1,7 @@
 import { moveInstrumentation } from '../../scripts/scripts.js';
 import { readableInk, textSafeSurface } from '../../scripts/color-tokens.js';
 import {
+  editorLinkCell,
   getAueResourcePath,
   getFieldSelector,
   readAueResourceFields,
@@ -429,8 +430,12 @@ function getItemFieldIndex(row) {
   return ITEM_FIELD_INDEX;
 }
 
+// Link fields are the exception to the rule above: author writes them with no field name,
+// so a name lookup always misses. Author writes the same cell layout a published page gets,
+// so the position getItemFieldIndex picks for live pages holds there too; editorLinkCell
+// accepts the cell only when it is an unnamed link cell, never a named or colour field.
 function getLinkField(row, name, index, isEditor) {
-  const fallbackCell = isEditor ? null : row.children[index];
+  const fallbackCell = isEditor ? editorLinkCell(row.children[index]) : row.children[index];
   const field = readLinkField(row, name, { fallbackCell });
   return { source: field.source, value: field.value };
 }
@@ -456,7 +461,8 @@ function getBlockField(block, rows, name, index, isEditor) {
 
 function getBlockLinkField(block, rows, name, index, isEditor) {
   const row = rows[index];
-  const fallbackCell = isEditor ? null : (row?.children[0] || row);
+  const cell = row?.children[0] || row;
+  const fallbackCell = isEditor ? editorLinkCell(cell) : cell;
   const field = readLinkField(block, name, { fallbackCell });
   return { source: field.source, value: field.value };
 }

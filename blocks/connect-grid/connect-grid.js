@@ -1,5 +1,6 @@
 import { moveInstrumentation } from '../../scripts/scripts.js';
 import {
+  editorLinkCell,
   getAueResourcePath,
   readAueResourceFields,
   readImageField,
@@ -246,7 +247,11 @@ const ALWAYS_POSITIONAL_FIELDS = new Set(CARD_COLOR_FIELD_NAMES);
 
 function getFallbackCell(scope, rowIndexMap, rowIndex, columnIndex, isEditor, name) {
   if (!isItemIndexMap(rowIndexMap)) return getParentFallbackCell(scope, rowIndex);
-  if (isEditor && !ALWAYS_POSITIONAL_FIELDS.has(name)) return null;
+  if (isEditor && !ALWAYS_POSITIONAL_FIELDS.has(name)) {
+    // Link fields carry no field name in the editor, so position is the only way to read
+    // them there; editorLinkCell accepts the cell only when it is an unnamed link cell.
+    return /Link$/.test(name || '') ? editorLinkCell(scope.children[columnIndex]) : null;
+  }
   return scope.children[columnIndex];
 }
 

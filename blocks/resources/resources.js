@@ -3,6 +3,7 @@ import createRemoteSafePicture, { createMediaPicture, resolveDamAssetUrl } from 
 import applyPngBackdrop from '../../scripts/png-backdrop.js';
 import resolveSiteHref, { currentSiteLocale } from '../../scripts/link-utils.js';
 import {
+  editorLinkCell,
   getFieldSelector,
   readImageField,
   readLinkField,
@@ -267,6 +268,20 @@ function readConfigLinkField(configRows, name, columnIndexes = []) {
     .find(Boolean);
 
   return value || '';
+}
+
+/**
+ * A block-level link field in the editor. Author writes link fields with no field name, so
+ * the named config rows above never include them. Author keeps the field's row at the
+ * position CONFIG_ROW_INDEX gives live pages; editorLinkCell accepts the cell only when it
+ * is an unnamed link cell, so a named or colour field is never read as the link.
+ */
+function readEditorConfigLink(block, configRows, name) {
+  if (!hasAuthoringProps(configRows)) return '';
+  const rows = [...block.querySelectorAll(':scope > div')]
+    .filter((row) => !row.hasAttribute('data-aue-resource'));
+  const cell = editorLinkCell(configRowCell(rows[CONFIG_ROW_INDEX[name]]));
+  return cell ? hrefFromCell(cell) : '';
 }
 
 function parseList(value) {
@@ -1030,6 +1045,7 @@ async function decorateBlock(block, pins = []) {
       || getSettingValue(settings, ['backgroundcolor', 'background-color']),
     buttonText: readConfigField(configRows, 'button', [3, 2]),
     buttonLink: readConfigLinkField(configRows, 'buttonLink', [4, 3])
+      || readEditorConfigLink(block, configRows, 'buttonLink')
       || getSettingValue(settings, ['buttonlink', 'button-link']),
     apiBaseUrl: readConfigField(configRows, 'apiBaseUrl', [6, 5])
       || getSettingValue(settings, ['apibaseurl', 'api-base-url']),

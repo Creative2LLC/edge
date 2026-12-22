@@ -1,6 +1,7 @@
 import { moveInstrumentation } from '../../scripts/scripts.js';
 import { setReadableColor } from '../../scripts/color-tokens.js';
 import {
+  editorLinkCell,
   getAueResourcePath,
   readAueResourceFields,
   readImageField,
@@ -206,7 +207,9 @@ function readImage(block, name, labels = [], fallbackCell = null, isEditor = fal
 function readLink(block, name, labels = [], fallbackCell = null, isEditor = false) {
   const field = readLinkField(block, name, {
     labels,
-    fallbackCell: isEditor ? null : fallbackCell,
+    // Author writes link fields with no field name; take the positional cell when it is an
+    // unnamed link cell (see editorLinkCell).
+    fallbackCell: isEditor ? editorLinkCell(fallbackCell) : fallbackCell,
   });
   const row = field.cell ? directRowOf(block, field.cell) : null;
   if (row) {

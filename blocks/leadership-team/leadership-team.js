@@ -2,6 +2,7 @@ import { moveInstrumentation } from '../../scripts/scripts.js';
 import { createOptimizedPicture } from '../../scripts/aem.js';
 import resolveSiteHref from '../../scripts/link-utils.js';
 import {
+  editorLinkCell,
   readImageField,
   readLinkField,
   readTextField,
@@ -55,6 +56,18 @@ const PUBLISHED_FIELD_INDEX = {
   imageSize: 6,
 };
 
+/**
+ * Editor only. Author writes the link field with no field name, and (like a published
+ * page) folds Image Alt into the image, so the link can sit at either position.
+ * editorLinkCell accepts only an unnamed link cell, so a named field is never read.
+ */
+function getEditorLink(row) {
+  if (!hasInstrumentation(row)) return '';
+  const cell = editorLinkCell(getCell(row, PUBLISHED_FIELD_INDEX.link))
+    || editorLinkCell(getCell(row, FIELD_INDEX.link));
+  return cell ? readLinkField(row, 'link', { fallbackCell: cell }).value : '';
+}
+
 function getPublishedFieldMap(row) {
   return hasInstrumentation(row) ? FIELD_INDEX : PUBLISHED_FIELD_INDEX;
 }
@@ -80,7 +93,7 @@ function parseLeaderRow(row) {
   const name = getPropText(row, 'leaderName', fieldMap.leaderName);
   const leaderTitle = getPropText(row, 'leaderTitle', fieldMap.leaderTitle);
   const bio = getPropText(row, 'bio', fieldMap.bio);
-  const link = getPropLink(row, 'link', fieldMap.link);
+  const link = getPropLink(row, 'link', fieldMap.link) || getEditorLink(row);
 
   if (!imgSrc && !name && !leaderTitle && !bio && !link) return null;
 

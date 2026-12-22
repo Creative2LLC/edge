@@ -1,7 +1,7 @@
 import { createOptimizedPicture } from '../../scripts/aem.js';
 import { textSafeSurface } from '../../scripts/color-tokens.js';
 import {
-  readImageField, readLinkField, readRichTextField, readTextField, takeHeadingLevel,
+  editorLinkCell, readImageField, readLinkField, readRichTextField, readTextField, takeHeadingLevel,
 } from '../../scripts/block-field-utils.js';
 import {
   BUTTON_STYLES,
@@ -317,7 +317,10 @@ function getFieldWithFallback(block, name, fallbackIndex, isEditor) {
 
 function getLinkFieldWithFallback(block, name, fallbackIndex, isEditor) {
   const value = getLinkField(block, name);
-  if (value || isEditor) return value;
+  if (value) return value;
+  // Author writes link fields with no field name, so the editor needs the positional cell
+  // too, but only when it is an unnamed link cell (see editorLinkCell).
+  if (isEditor && !editorLinkCell(getRowCells(block)[fallbackIndex])) return value;
   return getFallbackLink(block, fallbackIndex);
 }
 
