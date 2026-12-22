@@ -1218,6 +1218,19 @@ main .default-content-wrapper ol { list-style: decimal; }
   overflow-wrap: anywhere;
 }
 
+/* The rich text editor stores nested lists with a newline and indentation between the
+   tags (`<li>Text\n  <ol>\n   <li>`). break-spaces, inherited into a nested list, drew each
+   of those runs as a blank line: tall gaps between list items in the editor. List
+   containers and items that hold a sub-list collapse that whitespace; the items' own
+   text keeps break-spaces. */
+:where(
+  [data-aue-type="richtext"],
+  [data-richtext-prop],
+  .richtext-preserve-spaces
+) :where(ol, ul, li:has(> :is(ol, ul))) {
+  white-space: normal;
+}
+
 code,
 pre {
   font-size: var(--body-font-size-s);

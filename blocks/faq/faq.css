@@ -81,6 +81,38 @@ main > .section > .faq-wrapper {
   margin-bottom: 0;
 }
 
+/* Preflight strips list markers; authored bulleted and numbered lists had none.
+   Nested numbered lists step 1 → a → i so a sub-step reads as part of its parent.
+   Lists the block builds itself (AMBER preset) carry a class and keep their own look. */
+.faq .faq-item-answer :is(ul, ol):not([class]) {
+  margin: 0.5em 0 0.8em;
+  padding-left: 1.5em;
+}
+
+.faq .faq-item-answer li > :is(ul, ol):not([class]) {
+  margin: 0.35em 0 0;
+}
+
+.faq .faq-item-answer ul:not([class]) {
+  list-style: disc;
+}
+
+.faq .faq-item-answer ol:not([class]) {
+  list-style: decimal;
+}
+
+.faq .faq-item-answer ol ol:not([class]) {
+  list-style: lower-alpha;
+}
+
+.faq .faq-item-answer ol ol ol:not([class]) {
+  list-style: lower-roman;
+}
+
+.faq .faq-item-answer :is(ul, ol):not([class]) > li + li {
+  margin-top: 0.35em;
+}
+
 .faq .faq-item-answer a {
   color: var(--ncmec-blue-dark);
   text-decoration: underline;
