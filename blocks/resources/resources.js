@@ -1,5 +1,5 @@
 import { moveInstrumentation } from '../../scripts/scripts.js';
-import createRemoteSafePicture, { createMediaPicture } from '../../scripts/remote-picture.js';
+import createRemoteSafePicture, { createMediaPicture, resolveDamAssetUrl } from '../../scripts/remote-picture.js';
 import applyPngBackdrop from '../../scripts/png-backdrop.js';
 import resolveSiteHref, { currentSiteLocale } from '../../scripts/link-utils.js';
 import {
@@ -470,6 +470,20 @@ function parseResourceRow(row) {
   return null;
 }
 
+// The icons hand-made cards carry (87 use the document, 26 the video, 2026-12-22), so
+// a card filled from the library looks like one an author built.
+const LIBRARY_ICONS = {
+  video: '/content/dam/edge/icon-svgs/video.svg',
+  document: '/content/dam/edge/icon-svgs/folded-document-icon.svg',
+};
+
+function libraryIcon(resource) {
+  const types = resource.resource_type_values
+    || String(resource.resource_type || '').split(',').map((type) => type.trim());
+  const isVideo = types.includes('video');
+  return resolveDamAssetUrl(isVideo ? LIBRARY_ICONS.video : LIBRARY_ICONS.document);
+}
+
 function mapApiResource(resource) {
   const labels = resourceActionLabels();
 
@@ -480,7 +494,7 @@ function mapApiResource(resource) {
     imgMedia: resource.thumbnail_media || '',
     imageAlt: resource.title || '',
     iconPicture: null,
-    iconSrc: '',
+    iconSrc: libraryIcon(resource),
     iconColor: '',
     title: resource.title || '',
     // The card description: the top download's copy for an imported resource (its

@@ -22557,17 +22557,26 @@
         "component": "aem-content",
         "name": "pinned1",
         "label": "Pinned Item 1 (Optional)",
-        "description": "Pick a blog page (on a blog) or a resource page (on a resource). Pinned items show first, in this order; empty slots are filled automatically from tags."
+        "description": "Pick a blog page (on a blog) or a resource page (on a resource). Pinned items show first, in this order; empty slots are filled automatically from tags.",
+        "validation": {
+          "rootPath": "/content/edge"
+        }
       },
       {
         "component": "aem-content",
         "name": "pinned2",
-        "label": "Pinned Item 2 (Optional)"
+        "label": "Pinned Item 2 (Optional)",
+        "validation": {
+          "rootPath": "/content/edge"
+        }
       },
       {
         "component": "aem-content",
         "name": "pinned3",
-        "label": "Pinned Item 3 (Optional)"
+        "label": "Pinned Item 3 (Optional)",
+        "validation": {
+          "rootPath": "/content/edge"
+        }
       }
     ]
   },
@@ -25400,32 +25409,50 @@
         "component": "aem-content",
         "name": "pinned1",
         "label": "Pinned Item 1 (Optional)",
-        "description": "Pick a resource page when Source Type is Resources, or a blog page when it is Articles. Pinned items show first, in this order; the rest of the carousel fills automatically. A pin that is unpublished or the wrong type is skipped."
+        "description": "Pick a resource page when Source Type is Resources, or a blog page when it is Articles. Pinned items show first, in this order; the rest of the carousel fills automatically. A pin that is unpublished or the wrong type is skipped.",
+        "validation": {
+          "rootPath": "/content/edge"
+        }
       },
       {
         "component": "aem-content",
         "name": "pinned2",
-        "label": "Pinned Item 2 (Optional)"
+        "label": "Pinned Item 2 (Optional)",
+        "validation": {
+          "rootPath": "/content/edge"
+        }
       },
       {
         "component": "aem-content",
         "name": "pinned3",
-        "label": "Pinned Item 3 (Optional)"
+        "label": "Pinned Item 3 (Optional)",
+        "validation": {
+          "rootPath": "/content/edge"
+        }
       },
       {
         "component": "aem-content",
         "name": "pinned4",
-        "label": "Pinned Item 4 (Optional)"
+        "label": "Pinned Item 4 (Optional)",
+        "validation": {
+          "rootPath": "/content/edge"
+        }
       },
       {
         "component": "aem-content",
         "name": "pinned5",
-        "label": "Pinned Item 5 (Optional)"
+        "label": "Pinned Item 5 (Optional)",
+        "validation": {
+          "rootPath": "/content/edge"
+        }
       },
       {
         "component": "aem-content",
         "name": "pinned6",
-        "label": "Pinned Item 6 (Optional)"
+        "label": "Pinned Item 6 (Optional)",
+        "validation": {
+          "rootPath": "/content/edge"
+        }
       }
     ]
   },
@@ -25558,42 +25585,66 @@
         "component": "aem-content",
         "name": "pinned1",
         "label": "Selected Resource Page 1 (Optional)",
-        "description": "Optional. On a resource page this block shows the most similar resources (shared audience, topic, type and tags) on its own; picked pages show first, in this order, and similar ones fill the rest. Elsewhere, picked resources show instead of the newest. Resources typed into Selected Resource Slugs come after them. Resource Limit caps how many cards show. A page that is not a published resource in the library is skipped."
+        "description": "Optional. On a resource page this block shows the most similar resources (shared audience, topic, type and tags) on its own; picked pages show first, in this order, and similar ones fill the rest. Elsewhere, picked resources show instead of the newest. Resources typed into Selected Resource Slugs come after them. Resource Limit caps how many cards show. A page that is not a published resource in the library is skipped. The picker opens in Resources; a picked resource brings its own picture, title, description, icon and link.",
+        "validation": {
+          "rootPath": "/content/edge/resources"
+        }
       },
       {
         "component": "aem-content",
         "name": "pinned2",
-        "label": "Selected Resource Page 2 (Optional)"
+        "label": "Selected Resource Page 2 (Optional)",
+        "validation": {
+          "rootPath": "/content/edge/resources"
+        }
       },
       {
         "component": "aem-content",
         "name": "pinned3",
-        "label": "Selected Resource Page 3 (Optional)"
+        "label": "Selected Resource Page 3 (Optional)",
+        "validation": {
+          "rootPath": "/content/edge/resources"
+        }
       },
       {
         "component": "aem-content",
         "name": "pinned4",
-        "label": "Selected Resource Page 4 (Optional)"
+        "label": "Selected Resource Page 4 (Optional)",
+        "validation": {
+          "rootPath": "/content/edge/resources"
+        }
       },
       {
         "component": "aem-content",
         "name": "pinned5",
-        "label": "Selected Resource Page 5 (Optional)"
+        "label": "Selected Resource Page 5 (Optional)",
+        "validation": {
+          "rootPath": "/content/edge/resources"
+        }
       },
       {
         "component": "aem-content",
         "name": "pinned6",
-        "label": "Selected Resource Page 6 (Optional)"
+        "label": "Selected Resource Page 6 (Optional)",
+        "validation": {
+          "rootPath": "/content/edge/resources"
+        }
       },
       {
         "component": "aem-content",
         "name": "pinned7",
-        "label": "Selected Resource Page 7 (Optional)"
+        "label": "Selected Resource Page 7 (Optional)",
+        "validation": {
+          "rootPath": "/content/edge/resources"
+        }
       },
       {
         "component": "aem-content",
         "name": "pinned8",
-        "label": "Selected Resource Page 8 (Optional)"
+        "label": "Selected Resource Page 8 (Optional)",
+        "validation": {
+          "rootPath": "/content/edge/resources"
+        }
       }
     ]
   },
