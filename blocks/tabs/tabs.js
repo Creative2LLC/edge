@@ -1,4 +1,4 @@
-import { moveInstrumentation } from '../../scripts/scripts.js';
+import { moveInstrumentation, unwrapHeadingContent } from '../../scripts/scripts.js';
 import {
   getFieldSelector,
   readAueResourceFields,
@@ -531,6 +531,7 @@ function buildCard(card, options = {}) {
     const title = document.createElement('h3');
     title.className = 'tabs-card-title';
     appendRichField(card.titleField, title);
+    unwrapHeadingContent(title);
     content.append(title);
   }
 
@@ -935,6 +936,7 @@ export default async function decorate(block) {
       const heading = document.createElement('h2');
       heading.className = 'tabs-heading';
       appendRichField(headingField, heading);
+      unwrapHeadingContent(heading);
       header.append(heading);
     }
 

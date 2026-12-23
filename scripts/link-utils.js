@@ -116,10 +116,21 @@ export function localizedCurrentPageHref(locale = 'en') {
   return hrefForSitePath(localizedPath, suffix);
 }
 
+/**
+ * Authors often type a web address as "www.example.org". Without https:// a browser reads
+ * that as a page on this site (/current/path/www.example.org) and the link is broken, so
+ * add the scheme. Anything else is returned unchanged.
+ */
+export function withWebScheme(value) {
+  const raw = `${value || ''}`.trim();
+  return /^www\./i.test(raw) ? `https://${raw}` : value;
+}
+
 export default function resolveSiteHref(value) {
   const raw = `${value || ''}`.trim();
   if (!raw || raw === '#') return raw || '#';
   if (/^(mailto|tel|sms):/i.test(raw)) return raw;
+  if (/^www\./i.test(raw)) return withWebScheme(raw);
 
   if (/^https?:\/\//i.test(raw)) {
     const url = new URL(raw);

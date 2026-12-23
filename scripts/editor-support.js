@@ -17,6 +17,7 @@ import {
   applySectionSpacing,
   decorateMain,
   decoratePdfLinks,
+  unwrapNestedHeadings,
 } from './scripts.js';
 
 const SECTION_BACKGROUND_FALLBACKS = {
@@ -333,10 +334,15 @@ function attachEventListners(main) {
   ].forEach((eventType) => main?.addEventListener(eventType, async (event) => {
     event.stopPropagation();
     const applied = await applyChanges(event);
-    if (!applied) window.location.reload();
+    if (!applied) {
+      window.location.reload();
+      return;
+    }
+    // A title edited here comes back with its own <p>/<h3> inside the block's heading.
+    unwrapNestedHeadings(document.querySelector('main'));
     // Re-run the contrast passes on what changed, so a colour the site will darken shows
     // darkened here too, with its editor note, instead of only after a reload.
-    else refreshReadableColors(document.querySelector('main'));
+    refreshReadableColors(document.querySelector('main'));
   }));
 }
 

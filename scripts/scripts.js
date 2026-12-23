@@ -20,6 +20,7 @@ import {
 } from './color-tokens.js';
 import { applyBlockAliases } from './block-aliases.js';
 import { startSiteMessages } from './site-messages.js';
+import { withWebScheme } from './link-utils.js';
 
 /**
  * Moves all the attributes from a given elmenet to another given element.
@@ -123,6 +124,48 @@ function openExternalInNewTab(link) {
   link.rel = [...rel].join(' ');
 }
 
+// The rich-text box's own wrappers carry no class and no editor binding; a block's
+// deliberate markup (a classed <p>, a bound field) is left alone.
+const RICH_TEXT_WRAPPER = ':is(p, h1, h2, h3, h4, h5, h6):not([class], [data-aue-prop], [data-richtext-prop])';
+
+/**
+ * A title field is a rich-text box, so it stores the box's block format with the words:
+ * "<p>Report</p>" when left as Paragraph, "<h3>Report</h3>" when set to Heading 3. A block
+ * that builds its own heading and moves the field into it then nests one inside the other
+ * (<h3><h3>Report</h3></h3>): two headings to a screen reader, and invalid HTML. This takes
+ * the field's own paragraphs and headings out of the block's heading and keeps what is in
+ * them (bold, links, line breaks). Two or more of them are joined with a line break.
+ * The editor binding stays on the block's heading, so the title is still editable.
+ * @param {Element|null|undefined} heading the heading the block built
+ * @returns {Element|null|undefined} the same heading
+ */
+export function unwrapHeadingContent(heading) {
+  if (!heading?.children) return heading;
+  const blocks = [...heading.children].filter((child) => child.matches(RICH_TEXT_WRAPPER));
+  if (!blocks.length) return heading;
+  blocks.forEach((child, index) => {
+    if (index > 0) child.before(document.createElement('br'));
+    child.replaceWith(...child.childNodes);
+  });
+  // A trailing <br> the rich-text editor leaves at the end of a line adds a blank line.
+  let last = heading.lastChild;
+  while (last?.nodeType === Node.TEXT_NODE && !last.textContent.trim()) last = last.previousSibling;
+  if (last?.nodeName === 'BR') last.remove();
+  return heading;
+}
+
+/**
+ * Page-wide safety net for unwrapHeadingContent: any block that builds a heading around a
+ * rich-text field. Runs after blocks load, and in the editor after every change.
+ * @param {Element|null|undefined} scope
+ */
+export function unwrapNestedHeadings(scope) {
+  const parents = new Set();
+  scope?.querySelectorAll(`:is(h1, h2, h3, h4, h5, h6) > ${RICH_TEXT_WRAPPER}`)
+    .forEach((child) => parents.add(child.parentElement));
+  parents.forEach(unwrapHeadingContent);
+}
+
 /**
  * Link targets: PDFs and links to other sites open in a new tab. (Named for the PDFs it
  * started with; every caller already runs it wherever links need their target.)
@@ -132,6 +175,10 @@ export function decoratePdfLinks(scope, { external = true } = {}) {
   scope.querySelectorAll('a[download]').forEach((link) => link.removeAttribute('download'));
 
   scope.querySelectorAll('a[href]').forEach((link) => {
+    // "www.example.org" with no https:// reads as a page on this site; add the scheme.
+    const href = link.getAttribute('href');
+    if (/^\s*www\./i.test(href)) link.setAttribute('href', withWebScheme(href));
+
     if (!isPdfHref(link.getAttribute('href'))) {
       if (external) openExternalInNewTab(link);
       return;
@@ -1139,6 +1186,7 @@ async function loadEager(doc) {
     await loadSection(main.querySelector('.section'), waitForFirstImage);
     decoratePdfLinks(main);
     removeAemBlockFieldArtifacts(main);
+    unwrapNestedHeadings(main);
   }
 
   try {
@@ -1188,6 +1236,7 @@ async function loadLazy(doc) {
   if (main) decorateInlineColors(main);
   if (main) decoratePdfLinks(main);
   if (main) removeAemBlockFieldArtifacts(main);
+  if (main) unwrapNestedHeadings(main);
   // Contrast-check the authored colours now, after every block and the inline colours have
   // painted: a block cannot see the surface a later block paints behind it, so checking
   // during its own decorate darkened text that was already readable (see setReadableColor).

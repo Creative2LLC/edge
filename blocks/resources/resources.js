@@ -1,7 +1,7 @@
 import { moveInstrumentation } from '../../scripts/scripts.js';
 import createRemoteSafePicture, { createMediaPicture, resolveDamAssetUrl } from '../../scripts/remote-picture.js';
 import applyPngBackdrop from '../../scripts/png-backdrop.js';
-import resolveSiteHref, { currentSiteLocale } from '../../scripts/link-utils.js';
+import resolveSiteHref, { currentSiteLocale, withWebScheme } from '../../scripts/link-utils.js';
 import {
   editorLinkCell,
   getFieldSelector,
@@ -443,12 +443,6 @@ function splitSelectedResources(values) {
 // Words are a label, not an address.
 function looksLikeAddress(value) {
   return /^(https?:|mailto:|tel:|www\.|\/|#)/i.test(value);
-}
-
-// An address pasted without its scheme ("www.ncmec.org") is a web address, not a path
-// on this site: a browser would resolve it against the current page.
-function withWebScheme(value) {
-  return /^www\./i.test(value || '') ? `https://${value}` : value;
 }
 
 function parseResourceRow(row) {

@@ -1,4 +1,4 @@
-import { moveInstrumentation } from '../../scripts/scripts.js';
+import { moveInstrumentation, unwrapHeadingContent } from '../../scripts/scripts.js';
 import { readableInk, textSafeSurface } from '../../scripts/color-tokens.js';
 import {
   editorLinkCell,
@@ -483,6 +483,7 @@ function buildTitle(content, data) {
   const h3 = document.createElement('h3');
   h3.className = 'info-cards-grid-card-title';
   moveFieldContent(data.titleField, h3);
+  unwrapHeadingContent(h3);
   if (!h3.textContent.trim()) return;
   content.append(h3);
 }
