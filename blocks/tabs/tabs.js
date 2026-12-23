@@ -155,7 +155,10 @@ function isLegacyFlatLabelRow(row) {
   if (childCount < 1 || childCount > 2) return false;
 
   const label = directCellText(row);
-  if (!label || isColumnsValue(label) || parseExplicitTabIndices(label).length) return false;
+  // Only a cell of numbers alone ("1", "1, 3", ["1","2"]) is a card's tab list. A label
+  // can hold digits too: "K-2nd Grade" and "3rd-5th Grade" were dropped as tab numbers.
+  const isIndexList = /^[\d\s,[\]"']+$/u.test(label) && parseExplicitTabIndices(label).length > 0;
+  if (!label || isColumnsValue(label) || isIndexList) return false;
 
   if (childCount === 2) {
     const iconCell = row.children[1];
