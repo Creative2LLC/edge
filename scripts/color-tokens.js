@@ -713,6 +713,19 @@ function clearReadableAdjustments(scope) {
 let lateColorTimer;
 
 /**
+ * Waits for background-colour transitions running under scope. A late colour can start one:
+ * an info card fades from its default navy to the white just fetched. Judged mid-fade, the
+ * surface still reads dark, and its Navy Dark text was turned white on the white card.
+ * @param {Element} scope
+ * @returns {Promise<void>}
+ */
+async function settleSurfaceTransitions(scope) {
+  const running = scope.getAnimations?.({ subtree: true })
+    .filter((animation) => /background/.test(animation.transitionProperty || '')) || [];
+  await Promise.allSettled(running.map((animation) => animation.finished));
+}
+
+/**
  * Judges the page's colours again once late colours have been applied. A short wait lets the
  * blocks apply what they fetched, and a burst of fetches (one per card) runs it once. Before
  * the first pass there is nothing to redo: that pass will see these colours itself.
@@ -720,9 +733,10 @@ let lateColorTimer;
 export function recheckAfterLateColors() {
   if (!isEditorPage()) return;
   clearTimeout(lateColorTimer);
-  lateColorTimer = setTimeout(() => {
+  lateColorTimer = setTimeout(async () => {
     const main = document.querySelector('main');
     if (!firstPassDone || !main) return;
+    await settleSurfaceTransitions(main);
     clearReadableAdjustments(main);
     refreshReadableColors(main);
   }, 100);
