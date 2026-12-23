@@ -460,9 +460,12 @@ export function applyAuthoredTextSafety(scope) {
   let changed = 0;
   scope.querySelectorAll('[style*="color" i]').forEach((owner) => {
     const authored = new Set();
+    // An inline colour applySurfaceInk() set is not the author's: counting it here darkened
+    // that ink (white from a card judged mid-fade) and flagged it as an author's pick.
+    const inkedBySurface = owner.hasAttribute('data-surface-ink');
     for (let i = 0; i < owner.style.length; i += 1) {
       const prop = owner.style[i];
-      const isText = prop === 'color'
+      const isText = (prop === 'color' && !inkedBySurface)
         || (prop.startsWith('--') && TEXT_COLOR_PROP.test(prop) && !NON_TEXT_PROP.test(prop.slice(2)));
       if (isText) {
         const hex = normalizeHex(owner.style.getPropertyValue(prop).trim())
