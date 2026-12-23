@@ -383,16 +383,17 @@
   padding: 60px 52px 36px;
 }
 
-.info-cards-grid-card-default.info-cards-grid-card-has-hover-bg:where(:is(a[href], button, [role="button"], [tabindex]:not([tabindex="-1"])), :has(:is(a[href], button, [role="button"], [tabindex]:not([tabindex="-1"])))):hover,
-.info-cards-grid-card-default.info-cards-grid-card-has-hover-bg:focus-within {
+.info-cards-grid-card-default.info-cards-grid-card-has-hover-bg.info-cards-grid-card-is-interactive:hover,
+.info-cards-grid-card-default.info-cards-grid-card-has-hover-bg.info-cards-grid-card-is-interactive:focus-within {
   background: var(--info-card-hover-bg);
 }
 
 /* Light card with no authored hover colour: the site's card tier (lift +
-   shadow). Dark cards get no default: colour hovers are the author's pick.
+   shadow), only on a card with something to click (hasCardAction in the JS).
+   Dark cards get no default: colour hovers are the author's pick.
    `translate`, not `transform`, because transform carries the reveal. */
-.info-cards-grid-card-default.info-cards-grid-card-has-lift-hover:where(:is(a[href], button, [role="button"], [tabindex]:not([tabindex="-1"])), :has(:is(a[href], button, [role="button"], [tabindex]:not([tabindex="-1"])))):hover,
-.info-cards-grid-card-default.info-cards-grid-card-has-lift-hover:focus-within {
+.info-cards-grid-card-default.info-cards-grid-card-has-lift-hover.info-cards-grid-card-is-interactive:hover,
+.info-cards-grid-card-default.info-cards-grid-card-has-lift-hover.info-cards-grid-card-is-interactive:focus-within {
   translate: 0 var(--hover-lift-card);
   box-shadow: var(--shadow-3);
 }

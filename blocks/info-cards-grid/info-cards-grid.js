@@ -764,6 +764,23 @@ function applyTextStyles(card, textStyles) {
   }
 }
 
+/* A colour field reaches the page as a link to its hex value (href="#F7941D"). */
+const HEX_ARTIFACT_HREF = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+
+/**
+ * Whether a card holds something a visitor can use, so its hover says "clickable" only
+ * when it is. Colour values left as hex links (kept in the editor) do not count, and
+ * neither does a card button with no link: it renders as a button that does nothing.
+ * Checked before the editor's hidden field row is re-attached to the card.
+ */
+function hasCardAction(card) {
+  const controls = card.querySelectorAll('a[href], button, [role="button"], [tabindex]:not([tabindex="-1"])');
+  return [...controls].some((control) => {
+    if (control.matches('a[href]')) return !HEX_ARTIFACT_HREF.test(control.getAttribute('href').trim());
+    return !(control.matches('button.info-cards-grid-card-button') && !control.closest('a[href]'));
+  });
+}
+
 function buildCard(data, index, variant, isEditor) {
   const card = document.createElement('div');
   card.className = 'info-cards-grid-card';
@@ -855,6 +872,7 @@ function buildCard(data, index, variant, isEditor) {
 
   card.append(content);
   buildButtons(card, data, cardBg, variant);
+  card.classList.toggle('info-cards-grid-card-is-interactive', hasCardAction(card));
 
   // `data.row` is discarded after this point (only `card` gets attached to the DOM), but
   // several of its style-only select fields (buttonStyle, cardBackgroundColor,

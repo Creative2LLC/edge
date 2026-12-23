@@ -1644,12 +1644,15 @@ a.button.secondary:where(.nav-tool-accent, .nav-search-trigger) {
 /* Giving keeps its green fill and white label on dark too: the client's green gives the
    label 6.10:1 (7.34:1 on hover). The label is restated here, or the generic dark form
    above would put a navy label on the green. Giving outline fills on dark for the same
-   reason Emergency outline does: a green label on navy does not read. */
+   reason Emergency outline does: a green label on navy does not read. The ring follows
+   the fill: the outline form's ring is the label colour, which drew a white ring here. */
 :where(.is-on-dark .button, .button.is-on-dark):is(.giving, .giving-outline) {
   --btn-bg: var(--button-giving);
   --btn-bg-hover: var(--button-giving-hover);
   --btn-fg: #fff;
   --btn-fg-hover: #fff;
+  --btn-ring: var(--button-giving);
+  --btn-ring-hover: var(--button-giving-hover);
 }
 
 /* ---- header mega nav: Donate Now's colours at the standard size ----
