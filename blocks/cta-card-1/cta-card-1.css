@@ -44,6 +44,21 @@
   margin-bottom: 0;
 }
 
+/* Authored lists: the reset in styles.css strips list markers and only page text gets
+   them back, so a bulleted list here read as plain lines. */
+.cta-card-1 .cta-card-1-subtitle :is(ul, ol) {
+  margin: 8px 0;
+  padding-left: 1.5em;
+}
+
+.cta-card-1 .cta-card-1-subtitle ul {
+  list-style: disc;
+}
+
+.cta-card-1 .cta-card-1-subtitle ol {
+  list-style: decimal;
+}
+
 /* Right side — shrink-wraps to button content */
 .cta-card-1 .cta-card-1-right {
   flex: 0 0 auto !important;
