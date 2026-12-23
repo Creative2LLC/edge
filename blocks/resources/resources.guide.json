@@ -36,11 +36,11 @@
       "icon": "Optional small icon above the title.",
       "title": "The audience or resource, a few words.",
       "subtitle": "One sentence about it.",
-      "link": "Where 'Learn More' goes.",
+      "link": "Where 'Learn More' goes. Ignored when resourcePage is set: the button then goes to that resource.",
       "linkText": "Optional; defaults to 'Learn More'.",
       "tags": "Optional; leave empty unless the source gives tags.",
       "videoUrl": "Optional YouTube or Vimeo link. With no image, the card shows a still from the video; with no link, the button opens the video.",
-      "resourcePage": "Optional resource page; the card then takes its picture, title, description, icon and link from the library. Leave the other fields empty unless the card should differ from the library. Shows only once that resource is published."
+      "resourcePage": "Optional resource page; the card then takes its picture, title, description, icon and link from the library. The button always goes to the resource. Leave the other fields empty unless the card should differ from the library (an image set here hides the resource's own cover). Shows only once that resource is published."
     }
   }
 }

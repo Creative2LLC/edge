@@ -957,8 +957,11 @@ async function loadResourcesBySlug(config, slugs) {
 
 /**
  * A card that picked a resource: the library's card, with whatever the author filled in
- * on the card itself taking its place. A link typed on the card replaces the library's
- * button too.
+ * on the card itself taking its place. The button is the exception: it always goes to the
+ * picked resource (its page, or its download), so picking a Resource Page is all an author
+ * does. Learn More URL is ignored here; cards were built with a "www.ncmec.org" placeholder
+ * there, which would otherwise hide the real link (client, 2026-12-23). The card's own
+ * Link Text still labels the button.
  */
 function withAuthoredOverrides(library, authored) {
   const card = { ...library };
@@ -991,11 +994,6 @@ function withAuthoredOverrides(library, authored) {
   if (authored.tags?.length) card.tags = authored.tags;
   if (authored.videoUrl) card.videoUrl = authored.videoUrl;
   if (authored.linkText) card.linkText = authored.linkText;
-  if (authored.linkUrl) {
-    Object.assign(card, {
-      linkUrl: authored.linkUrl, linkAction: '', hasDetailPage: false, hasDownload: false,
-    });
-  }
   return card;
 }
 

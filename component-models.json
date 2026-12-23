@@ -25771,7 +25771,7 @@
         "valueType": "string",
         "name": "link",
         "label": "Learn More URL",
-        "description": "Pick a page on this site, or paste a web address."
+        "description": "Pick a page on this site, or paste a web address. With a Resource Page picked, the button goes to that resource instead."
       },
       {
         "component": "text",
@@ -25854,7 +25854,7 @@
         "valueType": "string",
         "name": "resourcePage",
         "label": "Resource Page",
-        "description": "Pick a resource page to fill this card from the resource library: its picture, title, description, icon and link. Anything you fill in on this card replaces the library's value. Drag the card to change its place among the others. A resource shows once its page is published.",
+        "description": "Pick a resource page to fill this card from the resource library: its picture, title, description, icon and link. The button always goes to this resource. Anything else you fill in on this card (an Image, a Title) replaces the library's value. Drag the card to change its place among the others. A resource shows once its page is published.",
         "validation": {
           "rootPath": "/content/edge/resources"
         }
