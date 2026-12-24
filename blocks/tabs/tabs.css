@@ -160,6 +160,14 @@
   margin-top: 0.25em;
 }
 
+/* A grade label (a heading at the top of the card text) sits the same distance above
+   whatever follows it. Before, only a list brought its own top margin, so a paragraph
+   sat flush under the label, and authors added a hard return to make a gap that
+   publishing then drops. Comes after the list rule so it wins for lists too. */
+.tabs .tabs-card-body > :is(h2, h3, h4, h5, h6) + * {
+  margin-top: 12px;
+}
+
 /* Card link: the Text link style from the button standard (which draws the
    arrow); this only places it. */
 .tabs .tabs-card-link {
