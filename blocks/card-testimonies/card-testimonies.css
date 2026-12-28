@@ -229,6 +229,11 @@
     gap: 16px;
   }
 
+  /* Stacked, the desktop flex: 1 1 0 means a height of 0, which hid the quotes. */
+  .card-testimonies-small {
+    flex: none;
+  }
+
   .card-testimonies-small-inner {
     padding: 28px 24px;
     min-height: auto;
