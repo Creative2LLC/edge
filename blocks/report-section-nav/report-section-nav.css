@@ -67,7 +67,7 @@ main > .section:has(> div:only-child > .report-section-nav) {
 .report-section-nav .report-section-nav-link:hover,
 .report-section-nav .report-section-nav-link:focus-visible,
 .report-section-nav .report-section-nav-link.is-active {
-  background: #1491bf;
+  background: var(--ncmec-blue-dark);
   color: #fff;
   text-decoration: none;
   transform: translateY(-1px);
