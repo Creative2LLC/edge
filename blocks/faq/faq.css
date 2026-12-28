@@ -183,6 +183,11 @@ main > .section > .faq-wrapper {
   margin: 0;
 }
 
+/* Paragraphs in an answer keep a gap; the global reset ran them together. */
+.faq .faq-item-answer > :not([class]) + p:not([class]) {
+  margin-top: 12px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .faq .faq-item-answer {
     transition: none;
