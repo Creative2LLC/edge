@@ -206,6 +206,21 @@
   transition: color 0.25s ease;
 }
 
+/* Paragraphs and lists in a card keep a gap, and sub-lists keep their indent: the global
+   reset strips both, which ran the levels of a nested list together. */
+.numbered-cards-custom .numbered-cards-custom-card-body > :not(:first-child) {
+  margin-top: 12px;
+}
+
+.numbered-cards-custom .numbered-cards-custom-card-body li:not(:first-child),
+.numbered-cards-custom .numbered-cards-custom-card-body li > :is(ul, ol) {
+  margin-top: 8px;
+}
+
+.numbered-cards-custom .numbered-cards-custom-card-body :is(p + ul, p + ol, li > ul, li > ol) {
+  padding-left: 16px;
+}
+
 /* CTA: styled by the button standard in styles/styles.css; this only places it. */
 .numbered-cards-custom .numbered-cards-custom-card-cta {
   align-self: flex-start;
