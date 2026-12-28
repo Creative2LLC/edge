@@ -471,11 +471,12 @@ function buildSlide(data, row, cardBackgroundColor) {
     link.className = 'historical-reports-carousel-card-link';
     applyButtonStyle(link, linkStyle || 'text-link');
     link.href = data.linkUrlField.value;
-    link.textContent = normalizeLinkLabel(data.linkTextField.value) || DEFAULTS.linkText;
+    // In the editor the field's own text is moved in, so the label must not be there already.
     if (data.linkTextField.source?.matches?.('[data-aue-prop]')) {
-      moveFieldContent(data.linkTextField, link, link.textContent);
-      link.textContent = normalizeLinkLabel(link.textContent) || DEFAULTS.linkText;
+      moveFieldContent(data.linkTextField, link, DEFAULTS.linkText);
     }
+    link.textContent = normalizeLinkLabel(link.textContent || data.linkTextField.value)
+      || DEFAULTS.linkText;
     body.append(link);
   } else if (hasAuthoringContext(row) && data.linkTextField.value) {
     const linkPlaceholder = document.createElement('span');
