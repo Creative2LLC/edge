@@ -300,6 +300,12 @@
   white-space: normal;
 }
 
+/* One gap between every pair of paragraphs or lists. Without it they sat flush, and the
+   hard returns authors add to space them never reach the page. */
+.info-cards-grid .info-cards-grid-card-body > * + * {
+  margin-top: 12px;
+}
+
 /* Secondary bullets are hollow, as the rich text editor shows them: the list rule
    above forces disc on every ul, nested ones included. */
 .info-cards-grid-card-body li > ul {

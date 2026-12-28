@@ -36,6 +36,12 @@
   max-width: 554px;
 }
 
+/* One gap between every pair of paragraphs or lists. Without it they sat flush, and the
+   hard returns authors add to space them never reach the page. */
+.cta-card-1 .cta-card-1-subtitle > * + * {
+  margin-top: 12px;
+}
+
 .cta-card-1 .cta-card-1-subtitle > *:first-child {
   margin-top: 0;
 }
@@ -47,7 +53,6 @@
 /* Authored lists: the reset in styles.css strips list markers and only page text gets
    them back, so a bulleted list here read as plain lines. */
 .cta-card-1 .cta-card-1-subtitle :is(ul, ol) {
-  margin: 8px 0;
   padding-left: 1.5em;
 }
 
