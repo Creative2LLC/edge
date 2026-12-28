@@ -92,6 +92,21 @@
   padding-left: 1.25em;
 }
 
+/* The reset in styles.css strips list markers and only page text gets them back, so a
+   bulleted list here read as plain lines. */
+.text-image.block .text-image-body ul {
+  list-style: disc;
+}
+
+.text-image.block .text-image-body ol {
+  list-style: decimal;
+}
+
+.text-image.block .text-image-body li + li,
+.text-image.block .text-image-body li > :is(ul, ol) {
+  margin-top: 0.25em;
+}
+
 /* CTA: styled by the button standard in styles/styles.css. This keeps its place and
    the reveal; the delay sits on the reveal only, so hover stays immediate. */
 .text-image.block .text-image-cta {
