@@ -2257,25 +2257,33 @@ function decorateBlock(block) {
   const resolvedValueFontWeight = explicitFieldValue(valueWeightField, 'valueFontWeight');
   const resolvedLabelFontWeight = explicitFieldValue(labelWeightField, 'labelFontWeight');
   const resolvedMinHeightMobile = explicitFieldValue(minHeightMobileField, 'minHeightMobile');
+  const authoredBackground = normalizeColorValue(
+    explicitFieldValue(blockBackgroundField, 'blockBackgroundColor'),
+  );
+  // The legacy fallback guesses roles from the order of the colour rows, so a panel's own
+  // background came back as its text colour (white heading on a white panel). Never use that.
+  const looseTextColor = (name) => {
+    const color = normalizeColorValue(looseLegacyStyles[name]);
+    return color.toLowerCase() === authoredBackground.toLowerCase() ? '' : color;
+  };
   const headingColor = normalizeColorValue(explicitFieldValue(headingColorField, 'headingTextColor'))
-    || normalizeColorValue(looseLegacyStyles.headingTextColor)
+    || looseTextColor('headingTextColor')
     || textColors.heading
     || defaultColorForContext(block, '#00264d');
   const bodyColor = normalizeColorValue(explicitFieldValue(bodyColorField, 'bodyTextColor'))
-    || normalizeColorValue(looseLegacyStyles.bodyTextColor)
+    || looseTextColor('bodyTextColor')
     || textColors.body
     || defaultColorForContext(block, '#414042');
   const valueColor = normalizeColorValue(explicitFieldValue(valueColorField, 'valueTextColor'))
-    || normalizeColorValue(looseLegacyStyles.valueTextColor)
+    || looseTextColor('valueTextColor')
     || textColors.value
     || defaultValueColorForContext(block, hasBodyText);
   const labelColor = normalizeColorValue(explicitFieldValue(labelColorField, 'labelTextColor'))
-    || normalizeColorValue(looseLegacyStyles.labelTextColor)
+    || looseTextColor('labelTextColor')
     || textColors.label
     || defaultColorForContext(block, '#6b6b6b');
-  const blockBackgroundColor = normalizeColorValue(
-    explicitFieldValue(blockBackgroundField, 'blockBackgroundColor'),
-  ) || normalizeColorValue(looseLegacyStyles.blockBackgroundColor);
+  const blockBackgroundColor = authoredBackground
+    || normalizeColorValue(looseLegacyStyles.blockBackgroundColor);
   const resolvedValueFontSize = explicitFieldValue(valueSizeField, 'valueFontSize')
     || looseLegacyStyles.valueFontSize;
   const resolvedLabelFontSize = explicitFieldValue(labelSizeField, 'labelFontSize')

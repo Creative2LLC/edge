@@ -272,6 +272,7 @@
   line-height: 1.4;
   color: var(--statistics-label-color);
   margin-bottom: calc(8px + var(--statistics-content-spacing));
+  text-wrap: balance;
 }
 
 .statistics .statistics-label {
@@ -280,6 +281,7 @@
   line-height: 1.4;
   color: var(--statistics-label-color);
   padding: 20px 0;
+  text-wrap: balance;
 }
 
 .statistics .statistics-disclaimer {
@@ -372,6 +374,11 @@
   .statistics .statistics-inner {
     min-height: 0;
     padding: 0 !important;
+  }
+
+  /* A coloured panel standing on its own in a section keeps its text off the edges. */
+  .section > div > .statistics.has-block-background > .statistics-inner {
+    padding: 24px 16px !important;
   }
 
   /* Single column on mobile: drop the items' side padding so every stat
