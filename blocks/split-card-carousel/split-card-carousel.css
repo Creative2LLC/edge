@@ -354,6 +354,11 @@ main > .section > .split-card-carousel-wrapper {
     margin-bottom: 24px;
   }
 
+  /* 24 - 12: the same 12px under the title as on desktop (40 - 28). */
+  .split-card-carousel .split-card-carousel-title + .split-card-carousel-description {
+    margin-top: -12px;
+  }
+
   .split-card-carousel .split-card-carousel-slide {
     flex: 0 0 95%;
   }
