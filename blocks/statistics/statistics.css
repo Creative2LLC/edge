@@ -169,7 +169,8 @@
 
 /* Figures shrink to fit their column, down to the design's smallest figure size;
    below that the row wraps instead, so long figures never run into each other.
-   --statistics-value-digits is the widest figure in digits (set by the JS) and
+   --statistics-value-digits is the widest figure in digits (set by the JS;
+   --statistics-text-digits is the same, measured, for the text size) and
    --statistics-digit-width is one Figtree bold digit (measured 0.61em). */
 .statistics .statistics-list {
   --statistics-digit-width: 0.62;
@@ -258,7 +259,7 @@
 .statistics .statistics-value {
   font-size: min(
     var(--statistics-value-size),
-    calc(100cqi / (var(--statistics-value-digits, 1) * var(--statistics-digit-width)))
+    calc(100cqi / (var(--statistics-text-digits, 1) * var(--statistics-digit-width)))
   );
   font-weight: var(--statistics-value-weight);
   line-height: 1;

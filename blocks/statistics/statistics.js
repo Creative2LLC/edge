@@ -512,18 +512,28 @@ function redistributeAuthoredLabels(items) {
   }));
 }
 
-// A figure's width in digits: commas and points are about half a digit, a percent sign
-// a digit and a quarter. A figure may wrap between words, so its widest word counts.
-function figureWidth(text) {
+// Width of the characters that are not about one digit (--statistics-digit-width, 0.62em).
+const COLUMN_CHAR_WIDTHS = { ',': 0.5, '.': 0.5, '%': 1.25 };
+// The same, measured in Figtree bold, for the text size: it has to be exact, or a figure a
+// pixel too wide breaks ("42,000 / +"), as 0 and 4 are a little wider than the other digits.
+const TEXT_CHAR_WIDTHS = {
+  ...COLUMN_CHAR_WIDTHS, 0: 1.05, 4: 1.03, '+': 1.03, K: 1.08, M: 1.4, '%': 1.32,
+};
+
+// A figure's width in digits. A figure may wrap between words, so its widest word counts.
+function figureWidth(text, charWidths) {
   return Math.max(0, ...text.split(/\s+/).map((word) => [...word]
-    .reduce((sum, char) => sum + ({ ',': 0.5, '.': 0.5, '%': 1.25 }[char] ?? 1), 0)));
+    .reduce((sum, char) => sum + (charWidths[char] ?? 1), 0)));
 }
 
 // The widest figure sizes the columns and the figures (see .statistics-list).
 function sizeColumnsToValues(list) {
-  const widest = Math.max(0, ...[...list.querySelectorAll('.statistics-value')]
-    .map((valueEl) => figureWidth(valueEl.dataset.finalValue || valueEl.textContent.trim())));
-  if (widest) list.style.setProperty('--statistics-value-digits', widest);
+  const figures = [...list.querySelectorAll('.statistics-value')]
+    .map((valueEl) => valueEl.dataset.finalValue || valueEl.textContent.trim());
+  const widest = (widths) => Math.max(0, ...figures.map((text) => figureWidth(text, widths)));
+  if (!widest(COLUMN_CHAR_WIDTHS)) return;
+  list.style.setProperty('--statistics-value-digits', widest(COLUMN_CHAR_WIDTHS));
+  list.style.setProperty('--statistics-text-digits', widest(TEXT_CHAR_WIDTHS).toFixed(2));
 }
 
 // Wrapped figures are spread evenly over the rows (five as 3 + 2, not 4 + 1), and each
