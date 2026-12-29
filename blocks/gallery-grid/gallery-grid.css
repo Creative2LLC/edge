@@ -132,6 +132,11 @@
   background: var(--gallery-grid-text-bg, var(--ncmec-blue-dark));
   color: var(--gallery-grid-text-color, #fff);
   font-weight: var(--body-weight-bold);
+
+  /* Same size and alignment as the label of a Statistics tile, which it sits beside. */
+  font-size: clamp(1.125rem, 1rem + 0.8vw, 1.6875rem);
+  line-height: 1.35;
+  text-align: center;
 }
 
 .gallery-grid .gallery-grid-text > :first-child {
@@ -168,6 +173,17 @@
   color: #6b6b6b;
   font-size: var(--body-sm-size);
   font-style: italic;
+}
+
+/* Columns that carry on from a gallery: with the 12px a Statistics tile has of its own, the
+   next tile sits one gallery gap below, and a heading beside it does not hang off the photo.
+   In CSS because published Columns carry neither their margin nor a heading's padding. */
+.gallery-grid-wrapper + .columns-wrapper {
+  margin-top: 12px;
+}
+
+.gallery-grid-wrapper + .columns-wrapper .colored-heading.block {
+  padding-top: 24px;
 }
 
 @media (width <= 700px) {

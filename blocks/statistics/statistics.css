@@ -195,6 +195,16 @@
   grid-template-columns: repeat(var(--statistics-columns), minmax(0, 1fr));
 }
 
+/* Custom Text set to Padding None right under a statistic finishes its sentence
+   ("43,949 instances / of training delivered..."), so the space between them goes. */
+.statistics-wrapper:has(+ .colored-text-wrapper > .colored-text-padding-none:first-child) > .statistics {
+  padding-bottom: 0;
+}
+
+.statistics-wrapper:has(+ .colored-text-wrapper > .colored-text-padding-none:first-child) :is(.statistics-item, .statistics-label) {
+  padding-bottom: 0;
+}
+
 @media (width <= 900px) {
   .statistics .statistics-list {
     grid-template-columns: 1fr;
