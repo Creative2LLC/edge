@@ -1574,6 +1574,12 @@ function normalizeFlattenedHeadingTextColumn(column) {
     createBlockFieldRow('vertical alignment', findFlattenedOptionValue(headingConfigChildren, ['top', 'middle', 'bottom'], 'top')),
     createBlockFieldRow('font size', findFlattenedLengthValue(headingConfigChildren, '45px')),
     createBlockFieldRow('font weight', findFlattenedWeightValue(headingConfigChildren, '700')),
+    // Padding Top Large on a heading in a column (more space above it) was dropped here.
+    // The two empty Minimum Height rows keep it at padding's own position (9): with no
+    // labelled row of its own, Minimum Height reads position 7 and would take it.
+    createBlockFieldRow('min height', ''),
+    createBlockFieldRow('min height mobile', ''),
+    createBlockFieldRow('padding style', findFlattenedPaddingValue(headingConfigChildren)),
   ]);
   const textRows = [
     createBlockFieldRow('text', textValue),
