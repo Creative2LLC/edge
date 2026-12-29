@@ -3,6 +3,7 @@ import {
   getBlockRows,
   readImageField,
   readLinkField,
+  readRichTextField,
   readTextField,
 } from '../../scripts/block-field-utils.js';
 import { applyButtonStyle, resolveButtonStyle } from '../../scripts/button-utils.js';
@@ -38,7 +39,9 @@ export default function decorate(block) {
 
   const iconField = getImageField(block, rows, 'icon', 0);
   const titleField = getField(block, rows, 'title', 1);
-  const subtitleField = getField(block, rows, 'subtitle', 2);
+  const subtitleField = readRichTextField(block, 'subtitle', {
+    fallbackCell: rows[2]?.children[0] || rows[2],
+  });
   const bgColorField = getField(block, rows, 'backgroundColor', 3);
   const buttonTextField = getField(block, rows, 'buttonText', 4);
   const buttonLinkField = getLinkField(block, rows, 'buttonLink', 5);
@@ -76,14 +79,15 @@ export default function decorate(block) {
     right.append(h2);
   }
 
-  if (subtitleField.value || subtitleField.source) {
+  if (subtitleField.text || subtitleField.source) {
     const subtitle = document.createElement('div');
     subtitle.className = 'cta-card-2-subtitle';
     if (subtitleField.source) {
       moveInstrumentation(subtitleField.source, subtitle);
       while (subtitleField.source.firstChild) subtitle.append(subtitleField.source.firstChild);
     } else {
-      subtitle.textContent = subtitleField.value;
+      // Published cells carry no field name; keep the markup, or links turn into plain text.
+      subtitle.innerHTML = subtitleField.html;
     }
     right.append(subtitle);
   }
