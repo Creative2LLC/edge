@@ -515,6 +515,13 @@ function buildEmptyState() {
   return emptyState;
 }
 
+/** Fewer reports get wider cards, so there is always one more to scroll to. */
+function slideWidth(count) {
+  if (count < 2) return '100%';
+  if (count === 2) return '70%';
+  return count === 3 ? '45%' : '38%';
+}
+
 function updateDots(dots, activeIndex) {
   setCurrentCarouselDot(dots, activeIndex);
 }
@@ -566,6 +573,7 @@ export default async function decorate(block) {
   const track = document.createElement('div');
   track.className = 'historical-reports-carousel-track';
   attachDragScroll(track);
+  track.style.setProperty('--historical-slide-width', slideWidth(slideData.length));
 
   const slides = slideData.map(({ row, data }, index) => {
     const slide = buildSlide(data, row, cardBackgroundColorField.value);

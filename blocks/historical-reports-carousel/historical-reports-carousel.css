@@ -71,9 +71,11 @@ main > .section > .historical-reports-carousel-wrapper {
   display: none;
 }
 
+/* A share of the track set by how many reports there are (slideWidth in the JS), so they always
+   run past the edge. At a fixed 348px four fitted on a wide screen and nothing could scroll. */
 .historical-reports-carousel .historical-reports-carousel-slide {
   display: flex;
-  flex: 0 0 348px;
+  flex: 0 0 max(348px, var(--historical-slide-width, 38%));
   min-width: 0;
   scroll-snap-align: start;
   scroll-snap-stop: always;
@@ -99,7 +101,9 @@ main > .section > .historical-reports-carousel-wrapper {
   padding: 30px 32px 32px;
   background: var(--ncmec-warm-off-white);
   border-radius: 18px;
-  box-shadow: 0 10px 22px rgb(64 64 65 / 10%);
+
+  /* Under the card only: the scrolling track cut a wider shadow off in a hard edge. */
+  box-shadow: 0 12px 14px -12px rgb(64 64 65 / 30%);
 }
 
 .historical-reports-carousel .historical-reports-carousel-card.no-cover {
@@ -108,7 +112,7 @@ main > .section > .historical-reports-carousel-wrapper {
 
 .historical-reports-carousel .historical-reports-carousel-card-media {
   width: 100%;
-  aspect-ratio: 1 / 0.94;
+  height: 267px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -253,7 +257,7 @@ main > .section > .historical-reports-carousel-wrapper {
   }
 
   .historical-reports-carousel .historical-reports-carousel-slide {
-    flex-basis: 312px;
+    flex-basis: max(312px, var(--historical-slide-width, 38%));
   }
 
   .historical-reports-carousel .historical-reports-carousel-card {
@@ -289,7 +293,6 @@ main > .section > .historical-reports-carousel-wrapper {
 
   .historical-reports-carousel .historical-reports-carousel-card-media {
     height: 260px;
-    aspect-ratio: auto;
     align-items: center;
     margin-bottom: 20px;
   }
