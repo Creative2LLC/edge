@@ -74,6 +74,7 @@
 }
 
 .cards .cards-card-body {
+  container-type: inline-size;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -91,7 +92,10 @@
 
 .cards .cards-card-highlight {
   color: var(--cards-card-highlight, var(--cards-card-highlight-default));
-  font-size: var(--cards-card-highlight-size, var(--cards-card-highlight-size-default));
+
+  /* The authored size, until a five-digit figure ("93,249") no longer fits the card: on
+     phones and small tablets 96px broke the last digit onto its own line. */
+  font-size: min(var(--cards-card-highlight-size, var(--cards-card-highlight-size-default)), 30cqi);
   font-weight: 700;
   line-height: 1.05;
 }

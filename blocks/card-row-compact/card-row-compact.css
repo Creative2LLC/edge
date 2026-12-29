@@ -150,6 +150,14 @@
   }
 }
 
+/* Only two cards in a row built for four or more: they share the row on small desktops,
+   instead of a ten-line title beside an empty half. */
+@media (width > 1100px) and (width <= 1280px) {
+  .card-row-compact-grid:not([style*="--grid-columns: 1"], [style*="--grid-columns: 2"], [style*="--grid-columns: 3"]):has(> .card-row-compact-card:nth-child(2):last-child) > .card-row-compact-card {
+    width: calc(50% - 12px);
+  }
+}
+
 @media (width > 600px) and (width <= 900px) {
   .card-row-compact-grid > .card-row-compact-card:last-child:nth-child(odd) {
     width: 100%;

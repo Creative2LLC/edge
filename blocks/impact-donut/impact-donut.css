@@ -159,6 +159,13 @@
   line-height: 0.95;
 }
 
+/* Three across beside the chart leaves ~140px a stat, which split "10%" in two. */
+@media (width > 1100px) and (width <= 1280px) {
+  .impact-donut .impact-donut-stats.is-three-up .impact-donut-stat-value {
+    font-size: min(var(--heading-1-size), 5vw);
+  }
+}
+
 /* COLOUR KEYS: a stat or legend entry tied to a segment keeps the block ink for its number
    and shows the arc colour as a swatch. Text can only wear a colour darkened to AA, which
    stopped it matching the arc; a swatch is not text, so it keeps the exact colour. */
