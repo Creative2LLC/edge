@@ -40,6 +40,8 @@ function getFieldImage(row, colIndex) {
 
 const BLOCK_FIELD_ORDER = ['heading', 'subtitle', 'blockBackgroundColor', 'styleVariant'];
 
+const STYLE_VARIANTS = ['default', 'thinner', 'thinner-dynamic'];
+
 function isSlideRow(row) {
   return row.matches?.('[data-aue-model="icon-card-carousel-item"]')
     || row.querySelector('[data-aue-model="icon-card-carousel-item"]')
@@ -85,14 +87,18 @@ function collectBlockConfig(block) {
     rowsToRemove.add(row);
   });
 
-  configRows
-    .filter((row) => !rowsToRemove.has(row) && row.textContent.trim())
-    .forEach((row) => {
-      const name = BLOCK_FIELD_ORDER.find((fieldName) => !config[fieldName]);
-      if (!name) return;
-      config[name] = getBlockFieldRowValue(row);
-      rowsToRemove.add(row);
-    });
+  // Rows without a field name. The style and the colour are known by their value; the title
+  // and subtitle by their place, because an empty field keeps its row. Filling the first
+  // free field instead printed the style ("default") as the subtitle when it was empty.
+  configRows.forEach((row, index) => {
+    const value = getBlockFieldRowValue(row);
+    if (rowsToRemove.has(row) || !value) return;
+    let name = ['heading', 'subtitle'][index];
+    if (STYLE_VARIANTS.includes(value.toLowerCase())) name = 'styleVariant';
+    else if (/^#[0-9a-f]{3,8}$/i.test(value)) name = 'blockBackgroundColor';
+    if (name && !config[name]) config[name] = value;
+    rowsToRemove.add(row);
+  });
 
   rowsToRemove.forEach((row) => row.remove());
   return config;

@@ -168,6 +168,24 @@ main > .section > .icon-card-carousel-wrapper {
   margin: 0;
 }
 
+/* Authored lists: the reset in styles.css strips list markers and only page text gets
+   them back, so a bulleted list in a card read as plain lines. */
+.icon-card-carousel .icon-card-carousel-body > * + :is(p, ul, ol) {
+  margin-top: 12px;
+}
+
+.icon-card-carousel .icon-card-carousel-body :is(ul, ol) {
+  padding-left: 1.5em;
+}
+
+.icon-card-carousel .icon-card-carousel-body ul {
+  list-style: disc;
+}
+
+.icon-card-carousel .icon-card-carousel-body ol {
+  list-style: decimal;
+}
+
 /* Spacer pushes button to the bottom */
 .icon-card-carousel .icon-card-carousel-spacer {
   flex: 1;
