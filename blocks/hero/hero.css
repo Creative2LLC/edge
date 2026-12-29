@@ -375,6 +375,11 @@
   color: rgb(255 255 255 / 92%);
 }
 
+/* One gap between paragraphs and lists; without it they sat flush. */
+.hero .hero-side-panel-text > * + :is(p, ul, ol) {
+  margin-top: 12px;
+}
+
 .hero .hero-side-panel-actions {
   display: flex;
   flex-wrap: wrap;

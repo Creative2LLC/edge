@@ -1564,14 +1564,119 @@ function buildPanelButton(textField, linkField, className, style) {
   return button;
 }
 
-function buildSidePanel(block, panelImage = null) {
-  const titleField = getFieldValue(block, ['panel_title', 'sidePanelTitle']);
-  const textField = getFieldValue(block, ['panel_text', 'sidePanelText']);
-  const primaryTextField = getFieldValue(block, ['panel_primaryText', 'sidePanelPrimaryText']);
-  const primaryLinkField = getLinkFieldValue(block, ['panel_primaryLink', 'sidePanelPrimaryLink']);
-  const secondaryTextField = getFieldValue(block, ['panel_secondaryText', 'sidePanelSecondaryText']);
-  const secondaryLinkField = getLinkFieldValue(block, ['panel_secondaryLink', 'sidePanelSecondaryLink']);
-  const footerTextField = getFieldValue(block, ['panel_footerText', 'sidePanelFooterText']);
+// A published Hero has one row per field group: variant, content_, media_, action_, panel_,
+// then the three marker fields. Older exports have fewer rows and no panel.
+const PUBLISHED_ROW_COUNT = 8;
+const PUBLISHED_PANEL_ROW = 4;
+
+function isPanelLinkNode(node) {
+  return node.children.length === 1
+    && node.firstElementChild.tagName === 'A'
+    && isLikelyLinkValue(getCellText(node));
+}
+
+function isPanelLabelNode(node) {
+  const text = getCellText(node);
+  return node.tagName === 'P' && Boolean(text) && !node.children.length
+    && !isLikelyLinkValue(text) && !isLikelyBodyValue(text);
+}
+
+/**
+ * Takes the Side Panel fields off a published Hero. They arrive as unnamed sibling
+ * paragraphs in one cell, in model order, with empty fields left out, so nothing read them:
+ * the panel vanished, or its short lines were picked up as loose hero buttons.
+ *
+ * A link paragraph marks a button and the short line before it is its label. Short lines at
+ * the end of the text are buttons whose link is still empty. The first short line is the
+ * title, the rest is the panel text, and anything after the buttons is the footer. The
+ * picture stays in place for extractPanelPicture.
+ */
+function takePublishedPanelFields(block) {
+  if (isUniversalEditor()) return null;
+  const cells = getRowCells(block);
+  if (cells.length !== PUBLISHED_ROW_COUNT) return null;
+  const cell = cells[PUBLISHED_PANEL_ROW];
+
+  // A panel with one filled field publishes it as the cell's own text, without a paragraph.
+  if (!cell.querySelector(':scope > p, :scope > ul, :scope > ol, :scope > :is(h1, h2, h3, h4, h5, h6)')
+    && !cell.querySelector('picture') && getCellText(cell)) {
+    const paragraph = document.createElement('p');
+    paragraph.append(...cell.childNodes);
+    cell.append(paragraph);
+  }
+
+  const nodes = [...cell.children]
+    .filter((node) => !node.matches('picture') && !node.querySelector('picture') && getCellText(node));
+  if (!nodes.length) return null;
+  nodes.forEach((node) => node.remove());
+
+  const buttons = [];
+  const footer = [];
+  let lead = nodes;
+  const firstLink = nodes.findIndex(isPanelLinkNode);
+  if (firstLink >= 0) {
+    lead = nodes.slice(0, firstLink);
+    const label = lead.length && isPanelLabelNode(lead[lead.length - 1]) ? lead.pop() : null;
+    buttons.push({ label, link: nodes[firstLink] });
+
+    const rest = nodes.slice(firstLink + 1);
+    if (rest.length && isPanelLabelNode(rest[0])) {
+      const secondLabel = rest.shift();
+      const secondLink = rest.length && isPanelLinkNode(rest[0]) ? rest.shift() : null;
+      buttons.push({ label: secondLabel, link: secondLink });
+    }
+    footer.push(...rest);
+  }
+  while (buttons.length < 2 && lead.length > 1 && isPanelLabelNode(lead[lead.length - 1])) {
+    buttons.unshift({ label: lead.pop(), link: null });
+  }
+  const title = lead.length && isPanelLabelNode(lead[0]) ? lead.shift() : null;
+
+  const emptyField = { source: null, value: '', href: '' };
+  const richField = (group) => {
+    if (!group.length) return emptyField;
+    const source = document.createElement('div');
+    source.append(...group);
+    return { source, value: getCellText(source) };
+  };
+  const labelField = (node) => (node ? { source: null, value: getCellText(node) } : emptyField);
+  const linkField = (node) => (node
+    ? { source: null, value: getCellText(node), href: getCellHrefValue(node) }
+    : emptyField);
+
+  return {
+    title: labelField(title),
+    text: richField(lead),
+    primaryText: labelField(buttons[0]?.label),
+    primaryLink: linkField(buttons[0]?.link),
+    secondaryText: labelField(buttons[1]?.label),
+    secondaryLink: linkField(buttons[1]?.link),
+    footerText: richField(footer),
+  };
+}
+
+function readPanelFields(block) {
+  return {
+    title: getFieldValue(block, ['panel_title', 'sidePanelTitle']),
+    text: getFieldValue(block, ['panel_text', 'sidePanelText']),
+    primaryText: getFieldValue(block, ['panel_primaryText', 'sidePanelPrimaryText']),
+    primaryLink: getLinkFieldValue(block, ['panel_primaryLink', 'sidePanelPrimaryLink']),
+    secondaryText: getFieldValue(block, ['panel_secondaryText', 'sidePanelSecondaryText']),
+    secondaryLink: getLinkFieldValue(block, ['panel_secondaryLink', 'sidePanelSecondaryLink']),
+    footerText: getFieldValue(block, ['panel_footerText', 'sidePanelFooterText']),
+  };
+}
+
+function buildSidePanel(block, panelImage = null, publishedFields = null) {
+  const {
+    title: titleField,
+    text: textField,
+    primaryText: primaryTextField,
+    primaryLink: primaryLinkField,
+    secondaryText: secondaryTextField,
+    secondaryLink: secondaryLinkField,
+    footerText: footerTextField,
+  } = publishedFields || readPanelFields(block);
 
   const hasPanelTextContent = [
     titleField.value,
@@ -2062,6 +2167,8 @@ export default async function decorate(block) {
     ['content_textHtmlClass', 'textHtmlClass'],
   );
 
+  // Before the buttons are read: their fallbacks would take the panel's lines for buttons.
+  const publishedPanel = takePublishedPanelFields(block);
   const actions = buildActions(block);
   const variant = normalizeChoice(
     getFieldValue(block, ['variant']).value,
@@ -2148,7 +2255,7 @@ export default async function decorate(block) {
     applyAnimatedMarkers(htmlText, markerConfig);
     decorateInlineColors(htmlText);
   }
-  const sidePanel = buildSidePanel(block, panelImage);
+  const sidePanel = buildSidePanel(block, panelImage, publishedPanel);
 
   const main = document.createElement('div');
   main.className = 'hero-main';
