@@ -55,6 +55,18 @@
   padding: 0 !important;
 }
 
+/* A tile clips to its rounded corners and grows only to its text, so on tablets and phones
+   the drawn circle round a figure and the note under it were cut off at the edge. */
+.gallery-grid .gallery-grid-item .statistics > .statistics-inner {
+  padding-block: 36px !important;
+}
+
+@media (width <= 900px) {
+  .gallery-grid .gallery-grid-item .statistics > .statistics-inner {
+    padding-inline: 16px !important;
+  }
+}
+
 /* A nested block paints its background on an INNER wrapper, not on the block itself,
    so sizing only the block leaves the tile the right height with its colour stopping
    where the text ends — the white gap under the navy stat tile.

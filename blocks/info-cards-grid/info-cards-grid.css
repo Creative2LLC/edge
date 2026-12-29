@@ -529,6 +529,26 @@
 }
 
 /* Responsive: Tablet */
+
+/* Four-up leaves ~175px of text on a small desktop, which split words in half. Two-up
+   until there is room. The leftover row joins the grid so the cards flow in pairs, and an
+   odd last card takes the full row instead of sitting beside a hole. */
+@media (width > 768px) and (width <= 1280px) {
+  .info-cards-grid-inner[style*="--grid-columns: 4"] {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .info-cards-grid-inner[style*="--grid-columns: 4"] > .info-cards-grid-orphan-row {
+    display: contents;
+  }
+
+  .info-cards-grid-inner[style*="--grid-columns: 4"] > .info-cards-grid-card:last-child:nth-child(odd),
+  .info-cards-grid-inner[style*="--grid-columns: 4"] > .info-cards-grid-orphan-row:nth-child(odd) > .info-cards-grid-card:last-child:nth-child(odd),
+  .info-cards-grid-inner[style*="--grid-columns: 4"] > .info-cards-grid-orphan-row:nth-child(even) > .info-cards-grid-card:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (width <= 1024px) {
   .info-cards-grid-intro,
   .info-cards-grid-volunteer .info-cards-grid-intro {
@@ -550,12 +570,14 @@
     gap: 20px;
   }
 
-  .info-cards-grid-orphan-row {
-    gap: 20px;
+  .info-cards-grid-inner > .info-cards-grid-orphan-row {
+    display: contents;
   }
 
-  .info-cards-grid-orphan-row > .info-cards-grid-card {
-    flex: 0 0 calc((100% - 20px) / 2);
+  .info-cards-grid-inner > .info-cards-grid-card:last-child:nth-child(odd),
+  .info-cards-grid-inner > .info-cards-grid-orphan-row:nth-child(odd) > .info-cards-grid-card:last-child:nth-child(odd),
+  .info-cards-grid-inner > .info-cards-grid-orphan-row:nth-child(even) > .info-cards-grid-card:last-child:nth-child(even) {
+    grid-column: 1 / -1;
   }
 }
 

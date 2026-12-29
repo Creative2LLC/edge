@@ -80,12 +80,24 @@
   font-weight: 400;
 }
 
-/* No mobile size overrides here on purpose.
-   The title inherits the global fluid h1-h6 scale from styles.css, which already
-   ramps down on small viewports — and when an author sets a size, .has-custom-size
-   must win at every width. The previous rules hardcoded 40px/32px below 900px
-   *including* for .has-custom-size, which silently discarded the author's override
-   on mobile and broke this block's inherit-by-default contract. */
+/* Inside Columns, an authored size (up to 60px) is chosen for a full desktop column. At half
+   of a tablet it broke words in half, so there it scales with the page until 1200px. */
+@media (width >= 901px) and (width <= 1200px) {
+  .columns .colored-heading.has-custom-size .colored-heading-title {
+    font-size: min(var(--colored-heading-size), max(var(--heading-4-size), 4.2vw));
+  }
+}
+
+/* On tablets and phones an authored size still wins until it stops fitting: 60-90px
+   headings split words like "Domestic" across two lines at 390px. The cap follows the
+   page width, so sizes that fit are untouched. Do not swap it for a fixed size: an earlier
+   version hardcoded 40px/32px here, which discarded the author's choice on every heading.
+   Headings with no authored size inherit the global fluid h1-h6 scale from styles.css. */
+@media (width <= 900px) {
+  .colored-heading.has-custom-size .colored-heading-title {
+    font-size: min(var(--colored-heading-size), 11vw);
+  }
+}
 
 .colored-heading.colored-heading-shadow-small .colored-heading-inner {
   box-shadow: 0 7px 12px 0 rgb(0 0 0 / 14%);

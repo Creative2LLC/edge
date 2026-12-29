@@ -104,15 +104,20 @@
 
 /* ===== RESPONSIVE ===== */
 
-/* Tablet */
-@media (width <= 900px) {
+/* Tablet, through 1024px: three-up left ~180px of text between the 40px paddings. */
+@media (width <= 1024px) {
   .card-row-detailed-grid {
     gap: 20px;
   }
 
   .card-row-detailed-card {
     width: calc(50% - 10px);
-  }}
+  }
+
+  .card-row-detailed-card:last-child:nth-child(odd) {
+    width: 100%;
+  }
+}
 
 /* Mobile */
 @media (width <= 600px) {

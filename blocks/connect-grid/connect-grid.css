@@ -241,6 +241,13 @@
   .connect-grid .connect-grid-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  /* An odd last card takes the full row instead of sitting beside a hole. Not photo cards:
+     the photo would double in size. */
+  .connect-grid .connect-grid-card:last-child:nth-child(odd):not(:has(.connect-grid-card-media.is-image)) {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
 }
 
 @media (width <= 700px) {

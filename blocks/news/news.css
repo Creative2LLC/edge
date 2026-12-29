@@ -198,10 +198,24 @@
 }
 
 /* Responsive */
-@media (width >= 701px) and (width <= 900px) {
+
+/* Two-up through 1024px: three-up wrapped the titles over five and six lines. An odd last
+   card takes the full row, laid out sideways like the featured story above it. */
+@media (width >= 701px) and (width <= 1024px) {
   .news .news-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
+  }
+
+  .news.news-expanded .news-card:last-child:nth-child(odd),
+  .news:not(.news-expanded) .news-card:nth-child(odd):not(:has(+ .news-card:not(.news-card-hidden))) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+  }
+
+  .news.news-expanded .news-card:last-child:nth-child(odd) .news-card-image,
+  .news:not(.news-expanded) .news-card:nth-child(odd):not(:has(+ .news-card:not(.news-card-hidden))) .news-card-image {
+    flex: 0 0 calc(50% - 10px);
   }
 }
 

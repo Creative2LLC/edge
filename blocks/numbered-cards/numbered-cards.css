@@ -227,6 +227,22 @@
   transform: translateY(0);
 }
 
+/* Four-up runs ~185px of text per card here: tall slivers. */
+@media (width > 768px) and (width <= 1280px) {
+  .numbered-cards-grid-layout .numbered-cards-grid[style*="--cards-per-row: 4"] {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .numbered-cards-grid-layout .numbered-cards-grid[style*="--cards-per-row: 4"] > .numbered-cards-card {
+    min-height: 260px;
+  }
+
+  .numbered-cards-grid-layout .numbered-cards-grid[style*="--cards-per-row: 4"] > .numbered-cards-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+}
+
 @media (width <= 1024px) {
   .numbered-cards-grid-layout .numbered-cards-grid {
     grid-template-columns: repeat(2, 1fr);

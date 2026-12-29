@@ -177,10 +177,35 @@
   width: 100%;
 }
 
-/* Responsive — tablet */
-@media (width <= 900px) {
+/* Responsive — tablet, through 1024px: three-up left ~180px of text a card */
+@media (width <= 1024px) {
   .image-text-card-row .image-text-card-row-card {
     flex: 0 0 calc(50% - 12px);
+  }
+}
+
+/* An odd last card takes the full row, laid out sideways so its photo stays in scale. */
+@media (width > 600px) and (width <= 1024px) {
+  .image-text-card-row .image-text-card-row-card:last-child:nth-child(odd) {
+    flex: 0 0 100%;
+    flex-direction: row;
+  }
+
+  .image-text-card-row .image-text-card-row-card:last-child:nth-child(odd) .image-text-card-row-card-image {
+    flex: 0 0 calc(50% - 12px);
+    height: auto;
+    min-height: 220px;
+  }
+
+  .image-text-card-row .image-text-card-row-grid-small .image-text-card-row-card:last-child:nth-child(odd) {
+    gap: 32px;
+  }
+
+  .image-text-card-row .image-text-card-row-grid-small .image-text-card-row-card:last-child:nth-child(odd) .image-text-card-row-card-image {
+    flex: 0 0 141px;
+    height: 183px;
+    min-height: 0;
+    margin: 0;
   }
 }
 

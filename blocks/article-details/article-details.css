@@ -530,3 +530,11 @@
     column-gap: 56px;
   }
 }
+
+/* The panel gives way to the title on small desktops, as on the page Hero. */
+@media (width >= 900px) and (width <= 1199px) {
+  .article-details .article-details-hero-content.has-side-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 34%);
+    column-gap: 32px;
+  }
+}

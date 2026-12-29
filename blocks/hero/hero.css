@@ -511,6 +511,26 @@
   }
 }
 
+/* Side panel on small desktops: the panel's 420-540px was taken first, which left the
+   title ~240px and broke its words in half ("Enforce/ment"). It gives way to the title
+   down to 1024px, then stacks under it. */
+@media (width >= 1024px) and (width <= 1391px) {
+  .hero .hero-layout.has-side-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 36%);
+    column-gap: 32px;
+  }
+}
+
+@media (width >= 900px) and (width <= 1023px) {
+  .hero .hero-layout.has-side-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero .hero-layout.has-side-panel .hero-side-panel {
+    max-width: none;
+  }
+}
+
 @media (width <= 899px) {
   .hero {
     min-height: min(var(--hero-height, 420px), 420px);

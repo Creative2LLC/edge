@@ -38,6 +38,7 @@
 /* CTA buttons row — sit side-by-side at the bottom */
 .split-card-offices .split-card-offices-buttons {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   gap: 16px;
   width: 100%;
@@ -46,8 +47,9 @@
 
 /* CTA buttons: styled by the button standard in styles/styles.css; this only sizes them. */
 .split-card-offices .split-card-offices-cta-btn {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-width: 0;
+  max-width: 100%;
 }
 
 .split-card-offices .split-card-offices-cta-btn-icon {
@@ -73,9 +75,12 @@
   min-width: 0;
 }
 
-/* ---------- Right side ---------- */
+/* ---------- Right side ----------
+   Takes what the left half leaves. A fixed 50% plus the 32px margin came to more than the
+   row, and the one-line button labels stopped it shrinking, so the card ran off the page. */
 .split-card-offices .split-card-offices-right {
-  flex: 0 0 50%;
+  flex: 1 1 0;
+  min-width: 0;
   margin-left: 32px;
   padding: 36px;
   border-radius: 14px;

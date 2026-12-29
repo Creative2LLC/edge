@@ -214,6 +214,13 @@
 
 }
 
+/* Half of a tablet cannot carry a large authored size, so inside Columns it is capped there. */
+@media (width >= 901px) and (width <= 1200px) {
+  .columns .colored-text[style*="--colored-text-size"] .colored-text-content {
+    font-size: min(var(--colored-text-size), var(--body-lg-size));
+  }
+}
+
 .colored-text.colored-text-shadow-small .colored-text-inner {
   box-shadow: 0 7px 12px 0 rgb(0 0 0 / 14%);
 }

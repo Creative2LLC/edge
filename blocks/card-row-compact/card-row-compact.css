@@ -138,6 +138,24 @@
   }
 }
 
+/* Four or more across is ~150-195px of text a card on tablets and small desktops: pairs
+   instead. An odd last card takes the full row. */
+@media (width > 600px) and (width <= 1100px) {
+  .card-row-compact-grid:not([style*="--grid-columns: 1"], [style*="--grid-columns: 2"], [style*="--grid-columns: 3"]) > .card-row-compact-card {
+    width: calc(50% - 12px);
+  }
+
+  .card-row-compact-grid:not([style*="--grid-columns: 1"], [style*="--grid-columns: 2"], [style*="--grid-columns: 3"]) > .card-row-compact-card:last-child:nth-child(odd) {
+    width: 100%;
+  }
+}
+
+@media (width > 600px) and (width <= 900px) {
+  .card-row-compact-grid > .card-row-compact-card:last-child:nth-child(odd) {
+    width: 100%;
+  }
+}
+
 /* HOVER — card tier (lift + shadow). Tokens live in the HOVER SYSTEM section of
    styles.css; the :where(:has(…)) guard keeps this inert on a page where no
    link was authored on the card.

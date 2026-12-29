@@ -218,12 +218,12 @@ main > .section > .split-card-carousel-wrapper {
    ============================================================ */
 
 .split-card-carousel.variant-2 .split-card-carousel-slide {
-  flex: 0 0 901px;
+  flex: 0 0 min(901px, 90%);
   max-width: 901px;
 }
 
 .split-card-carousel.variant-2 .split-card-carousel-card {
-  width: 901px;
+  width: 100%;
   min-height: 421px;
   box-shadow: 0 8px 24px rgb(0 0 0 / 8%), 0 2px 6px rgb(0 0 0 / 6%);
 }
@@ -236,7 +236,7 @@ main > .section > .split-card-carousel-wrapper {
 .split-card-carousel.variant-2 .split-card-carousel-content {
   flex: 1 1 auto;
   width: auto;
-  padding: 84px;
+  padding: clamp(40px, 5.9vw, 84px);
   justify-content: center;
 
   /* Force left alignment in variant 2, regardless of per-item contentAlign. */
@@ -263,26 +263,28 @@ main > .section > .split-card-carousel-wrapper {
 /* ============================================================
    Variant 3 — 1200px card, 500px image left, content right with
    64px padding all around. Heading/subheading capped at 587px.
+   The card is never wider than the track, or its copy runs off
+   the page on a small desktop.
    ============================================================ */
 
 .split-card-carousel.variant-3 .split-card-carousel-slide {
-  flex: 0 0 1200px;
+  flex: 0 0 min(1200px, 90%);
   max-width: 1200px;
 }
 
 .split-card-carousel.variant-3 .split-card-carousel-card {
-  width: 1200px;
+  width: 100%;
 }
 
 .split-card-carousel.variant-3 .split-card-carousel-media {
-  flex: 0 0 500px;
-  width: 500px;
+  flex: 0 0 min(500px, 42%);
+  width: auto;
 }
 
 .split-card-carousel.variant-3 .split-card-carousel-content {
   flex: 1 1 auto;
   width: auto;
-  padding: 64px;
+  padding: clamp(40px, 4.5vw, 64px);
   justify-content: center;
 }
 

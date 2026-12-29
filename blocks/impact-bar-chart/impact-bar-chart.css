@@ -585,6 +585,18 @@
   text-align: center;
 }
 
+/* Tablets: tighter groups, so a many-series chart shows whole instead of cutting its last
+   age groups off behind a sideways scroll. */
+@media (width > 700px) and (width <= 1100px) {
+  .impact-bar-chart.impact-bar-chart-multiseries .impact-bar-chart-plot {
+    --impact-bar-chart-group-min: calc((var(--impact-bar-chart-series) * 7px) + 16px);
+  }
+
+  .impact-bar-chart.impact-bar-chart-multiseries .impact-bar-chart-bars {
+    gap: 2px;
+  }
+}
+
 @media (width <= 700px) {
   .impact-bar-chart {
     padding: 48px 0;

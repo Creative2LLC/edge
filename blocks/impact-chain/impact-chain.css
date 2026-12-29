@@ -275,6 +275,15 @@
 
 }
 
+/* Tablets: a 65% card leaves ~230px of text beside the photo. Wider cards, same zig-zag;
+   the 5% inset and the 100px connector still fit beside them. */
+@media (width > 700px) and (width <= 1024px) {
+  .impact-chain .impact-chain-item {
+    max-width: 78%;
+    width: 78%;
+  }
+}
+
 /* HOVER — row tier (lift + light shadow). Tokens live in the HOVER SYSTEM section of
    styles.css; the :where(:has(…)) guard keeps this inert on a page where no
    link was authored on the card.

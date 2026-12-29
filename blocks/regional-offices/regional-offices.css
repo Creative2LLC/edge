@@ -200,6 +200,23 @@
   .regional-offices .regional-offices-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  /* An odd last office sits centred under the pair above it. */
+  .regional-offices .regional-offices-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Exactly three offices still fit side by side here. */
+@media (width > 860px) and (width <= 1100px) {
+  .regional-offices .regional-offices-grid:has(> .regional-offices-card:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px 16px;
+  }
+
+  .regional-offices .regional-offices-card:nth-child(3):last-child {
+    grid-column: auto;
+  }
 }
 
 @media (width <= 700px) {

@@ -403,12 +403,21 @@
     max-width: 100% !important;
   }
 
+  /* Buttons share a row at a sensible width rather than each stretching ~900px. */
   .cta-card-1 .cta-card-1-right {
+    flex-flow: row wrap;
     align-items: stretch;
   }
 
   .cta-card-1 .cta-card-1-button {
-    width: 100%;
+    flex: 1 1 300px;
+    width: auto;
+    max-width: 420px;
+  }
+
+  .cta-card-1 .cta-card-1-below-button {
+    flex: 1 0 100%;
+    max-width: 100%;
   }
 }
 
