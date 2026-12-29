@@ -16,6 +16,26 @@
   flex-direction: column;
 }
 
+/* Preflight zeroes paragraph margins, so text typed straight into a column ran together.
+   Same gap as page text (.default-content-wrapper). Only the column's own text: blocks in a
+   column space themselves, and the header's Donate button is a column too, hence main.
+   The editor wraps the text in Custom Text, which spaces it already. */
+main .columns > div > div > :is(p, ul, ol) + :is(p, ul, ol):not(.image-positioned) {
+  margin-top: 1.1em;
+}
+
+/* Stacked on a phone, a text column carries on from the one above it. */
+@media (width < 901px) {
+  main .columns > div > div + div > p:first-child:not(.image-positioned) {
+    margin-top: 1.1em;
+  }
+}
+
+/* Text columns straight after a photo card carry on from it; their first line sat on the photo. */
+main > .section > .text-image-wrapper + .columns-wrapper {
+  margin-top: 40px;
+}
+
 .columns img {
   width: 100%;
 }
