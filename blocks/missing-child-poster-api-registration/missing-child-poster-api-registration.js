@@ -771,13 +771,18 @@ export default function decorate(block) {
 
   const heading = document.createElement('h2');
   heading.className = 'missing-child-poster-api-registration-heading';
-  moveText(getTextField(block, 'heading'), heading, DEFAULTS.heading);
+  // A hero above the form already gives the page its title: there a cleared Heading
+  // field shows no heading, rather than the default text repeating the hero.
+  const pageHasHero = Boolean(block.closest('main')?.querySelector('.hero'));
+  moveText(getTextField(block, 'heading'), heading, pageHasHero ? '' : DEFAULTS.heading);
 
   const intro = document.createElement('div');
   intro.className = 'missing-child-poster-api-registration-intro';
   moveHtml(getRichField(block, 'intro'), intro, DEFAULTS.intro);
 
-  header.append(eyebrow, heading, intro);
+  header.append(eyebrow);
+  if (heading.textContent.trim()) header.append(heading);
+  header.append(intro);
 
   const form = buildForm();
 

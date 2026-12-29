@@ -19723,7 +19723,8 @@
         "valueType": "string",
         "name": "heading",
         "label": "Heading",
-        "value": "Missing Child Poster API Registration"
+        "value": "Missing Child Poster API Registration",
+        "description": "Leave empty on a page with a hero: the hero already gives the page its title."
       },
       {
         "component": "richtext",
