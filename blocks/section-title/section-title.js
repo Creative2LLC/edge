@@ -133,7 +133,8 @@ function readPublishedFallbackCells(rows) {
     cells.buttonTextColor = rowAt(rows, index);
     index += 1;
   }
-  if (isLengthSettingValue(values[index])) {
+  // An empty Top Spacing still publishes its row; without this step Bottom Spacing was ignored.
+  if (isLengthSettingValue(values[index]) || values[index] === '') {
     cells.marginTop = rowAt(rows, index);
     index += 1;
   }
