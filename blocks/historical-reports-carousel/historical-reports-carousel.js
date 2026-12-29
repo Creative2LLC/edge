@@ -435,6 +435,7 @@ function buildPlaceholderSlide(row) {
 function buildSlide(data, row, cardBackgroundColor) {
   if (data.isAuthoringPlaceholder) return buildPlaceholderSlide(row);
 
+  const isAuthoring = hasAuthoringContext(row);
   const slide = document.createElement('article');
   slide.className = 'historical-reports-carousel-slide';
   moveInstrumentation(row, slide);
@@ -446,11 +447,18 @@ function buildSlide(data, row, cardBackgroundColor) {
   card.className = 'historical-reports-carousel-card';
   card.style.backgroundColor = cardBackgroundColor || DEFAULTS.cardBackgroundColor;
 
-  const media = createCoverImage(
-    data.coverImageField,
-    data.coverImageAltField.value || data.coverImageField.alt,
-    DEFAULTS.year,
-  );
+  // The dashed cover box tells the author a cover is missing; visitors get a card without one.
+  const { coverImageField } = data;
+  const hasCover = Boolean(coverImageField.picture || coverImageField.img || coverImageField.src);
+  if (hasCover || isAuthoring) {
+    card.append(createCoverImage(
+      coverImageField,
+      data.coverImageAltField.value || coverImageField.alt,
+      DEFAULTS.year,
+    ));
+  } else {
+    card.classList.add('no-cover');
+  }
 
   const body = document.createElement('div');
   body.className = 'historical-reports-carousel-card-body';
@@ -478,7 +486,7 @@ function buildSlide(data, row, cardBackgroundColor) {
     link.textContent = normalizeLinkLabel(link.textContent || data.linkTextField.value)
       || DEFAULTS.linkText;
     body.append(link);
-  } else if (hasAuthoringContext(row) && data.linkTextField.value) {
+  } else if (isAuthoring && data.linkTextField.value) {
     const linkPlaceholder = document.createElement('span');
     linkPlaceholder.className = 'historical-reports-carousel-card-link is-placeholder';
     applyButtonStyle(linkPlaceholder, linkStyle || 'text-link');
@@ -486,7 +494,7 @@ function buildSlide(data, row, cardBackgroundColor) {
     body.append(linkPlaceholder);
   }
 
-  card.append(media, body);
+  card.append(body);
   slide.append(card);
   return slide;
 }
@@ -593,6 +601,9 @@ export default async function decorate(block) {
     dots.forEach((dot) => dotsContainer.append(dot));
 
     let currentIndex = 0;
+    // How many slides can reach the leading edge. On a wide screen the last few are on
+    // screen together, so arrows and dots for them moved nothing. See updateStops.
+    let stopCount = slides.length;
 
     // The nav owns the index. Where the slides nearly fit, ONE click reaches the
     // end stop — and getCarouselItemIndex correctly reports the LAST slide there,
@@ -609,8 +620,7 @@ export default async function decorate(block) {
     };
 
     const goToSlide = (targetIndex) => {
-      if (!slides.length) return;
-      currentIndex = ((targetIndex % slides.length) + slides.length) % slides.length;
+      currentIndex = ((targetIndex % stopCount) + stopCount) % stopCount;
       const slide = slides[currentIndex];
       beginProgrammaticScroll();
       scrollToCarouselItem(track, slide);
@@ -626,7 +636,7 @@ export default async function decorate(block) {
 
     track.addEventListener('scroll', () => {
       if (programmaticScroll) return;
-      const scrollIndex = getCarouselItemIndex(track, slides);
+      const scrollIndex = Math.min(getCarouselItemIndex(track, slides), stopCount - 1);
       if (scrollIndex >= 0 && scrollIndex !== currentIndex) {
         currentIndex = scrollIndex;
         updateDots(dots, currentIndex);
@@ -645,6 +655,20 @@ export default async function decorate(block) {
 
     controls.append(dotsContainer, nav);
     wrapper.append(controls);
+
+    const updateStops = () => {
+      if (!track.clientWidth) return;
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      const start = slides[0].offsetLeft;
+      // A slide is a stop of its own unless the one before it already reaches the end.
+      stopCount = slides.filter((slide, index) => index === 0
+        || slides[index - 1].offsetLeft - start < maxScroll - 1).length;
+      dots.forEach((dot, index) => { dot.hidden = index >= stopCount; });
+      controls.hidden = stopCount < 2;
+      currentIndex = Math.min(currentIndex, stopCount - 1);
+      updateDots(dots, currentIndex);
+    };
+    new ResizeObserver(updateStops).observe(track);
   }
 
   if (!headingField.value && !subheadingField.value) {

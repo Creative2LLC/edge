@@ -72,6 +72,7 @@ main > .section > .historical-reports-carousel-wrapper {
 }
 
 .historical-reports-carousel .historical-reports-carousel-slide {
+  display: flex;
   flex: 0 0 348px;
   min-width: 0;
   scroll-snap-align: start;
@@ -90,6 +91,8 @@ main > .section > .historical-reports-carousel-wrapper {
 }
 
 .historical-reports-carousel .historical-reports-carousel-card {
+  box-sizing: border-box;
+  width: 100%;
   min-height: 384px;
   display: flex;
   flex-direction: column;
@@ -97,6 +100,10 @@ main > .section > .historical-reports-carousel-wrapper {
   background: var(--ncmec-warm-off-white);
   border-radius: 18px;
   box-shadow: 0 10px 22px rgb(64 64 65 / 10%);
+}
+
+.historical-reports-carousel .historical-reports-carousel-card.no-cover {
+  min-height: 0;
 }
 
 .historical-reports-carousel .historical-reports-carousel-card-media {
@@ -175,6 +182,11 @@ main > .section > .historical-reports-carousel-wrapper {
   justify-content: center;
   margin-top: 32px;
   position: relative;
+}
+
+.historical-reports-carousel .historical-reports-carousel-controls[hidden],
+.historical-reports-carousel .historical-reports-carousel-dot[hidden] {
+  display: none;
 }
 
 .historical-reports-carousel .historical-reports-carousel-nav {
