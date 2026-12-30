@@ -1,4 +1,5 @@
 import { readTextField } from '../../scripts/block-field-utils.js';
+import { stickyHeaderBottom, whenHeaderLoaded } from '../../scripts/tab-link-scroll.js';
 
 const DEFAULT_LINKS = [
   'Overview|#overview',
@@ -71,19 +72,80 @@ function sectionForHref(href) {
   }
 }
 
-function getScrollOffset() {
-  const navHeight = parseInt(
+/** Where the header ends: the nav pins here. --nav-height until the header has loaded. */
+function headerBottom() {
+  const measured = Math.round(stickyHeaderBottom());
+  if (measured > 0) return measured;
+  return parseInt(
     getComputedStyle(document.documentElement).getPropertyValue('--nav-height') || '64',
     10,
   );
+}
+
+function getScrollOffset() {
   const sectionNav = document.querySelector('.report-section-nav');
   const sectionNavHeight = sectionNav ? sectionNav.offsetHeight : 0;
-  return navHeight + sectionNavHeight + 24;
+  return headerBottom() + sectionNavHeight + 24;
+}
+
+/**
+ * Pin the nav just below the header, not at a fixed 64px. On wide screens the header is the
+ * utility strip plus a bar that grows once the page scrolls (153px in all), and a 64px pin
+ * left the nav hidden behind it. The header loads after the page's blocks and changes height
+ * when it goes sticky or changes breakpoint, so the offset is re-measured whenever it might
+ * have moved. Not while a mega menu is open: its panel is not part of the resting bar. (The
+ * header's <nav> itself is always aria-expanded on desktop, so that is not the test; the
+ * full-screen phone menu is left out by stickyHeaderBottom, which only counts bars.)
+ */
+function pinBelowHeader(block) {
+  const host = block.closest('.section') || block;
+  let queued = false;
+  const update = () => {
+    queued = false;
+    if (document.querySelector('header .nav-sections [aria-expanded="true"]')) return;
+    host.style.setProperty('--report-section-nav-top', `${headerBottom()}px`);
+  };
+  const queue = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
+
+  update();
+  window.addEventListener('resize', queue);
+  whenHeaderLoaded(() => {
+    queue();
+    const header = document.querySelector('header');
+    if (!header) return;
+    new MutationObserver(queue).observe(header, {
+      attributes: true,
+      attributeFilter: ['class', 'aria-expanded'],
+      subtree: true,
+    });
+    if ('ResizeObserver' in window) new ResizeObserver(queue).observe(header);
+  });
+}
+
+function onScrollSettled(callback) {
+  if ('onscrollend' in window) window.addEventListener('scrollend', callback, { once: true });
+  else window.setTimeout(callback, 800);
 }
 
 function smoothScrollTo(target) {
-  const top = target.getBoundingClientRect().top + window.scrollY - getScrollOffset();
-  window.scrollTo({ top, behavior: 'smooth' });
+  const landing = () => target.getBoundingClientRect().top + window.scrollY - getScrollOffset();
+  window.scrollTo({ top: landing(), behavior: 'smooth' });
+
+  // The page moves under the scroll: the header grows when it goes sticky, and sections
+  // above the target finish loading or revealing. Once the scroll settles, take up the slack
+  // so the heading lands just below the nav. A large drift means the visitor scrolled away
+  // themselves, so leave that alone.
+  const settle = (round) => {
+    const drift = landing() - window.scrollY;
+    if (Math.abs(drift) <= 2 || Math.abs(drift) > 1200) return;
+    window.scrollBy({ top: drift, behavior: 'smooth' });
+    if (round < 2) onScrollSettled(() => settle(round + 1));
+  };
+  onScrollSettled(() => settle(1));
 }
 
 function syncActiveLink(nav, links, select) {
@@ -178,5 +240,6 @@ export default function decorate(block) {
 
   nav.append(list, select);
   block.replaceChildren(nav);
+  pinBelowHeader(block);
   syncActiveLink(nav, [...nav.querySelectorAll('a[href^="#"]')], select);
 }

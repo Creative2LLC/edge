@@ -1,17 +1,19 @@
 /* When the nav is alone in its own section (no sibling blocks), make that section
    sticky so the nav doesn't lose its anchor. ":only-child" keeps this from also
    matching sections where the nav shares space with other blocks. The top offset
-   must clear the fixed header (z-index: 20) or the sticky section sticks behind it. */
+   must clear the fixed header (z-index: 20) or the sticky section sticks behind it:
+   --report-section-nav-top is the header's measured bottom (set by the block's JS),
+   153px on wide screens, where the header is the utility strip plus the nav bar. */
 main > .section:has(> div:only-child > .report-section-nav) {
   position: sticky;
-  top: var(--nav-height, 64px);
+  top: var(--report-section-nav-top, var(--nav-height, 64px));
   z-index: 9;
   margin: 0;
 }
 
 .report-section-nav {
   position: sticky;
-  top: calc(var(--nav-height, 64px) + 10px);
+  top: calc(var(--report-section-nav-top, var(--nav-height, 64px)) + 10px);
   z-index: 8;
   max-width: var(--container);
   margin: 0 auto;
@@ -75,7 +77,7 @@ main > .section:has(> div:only-child > .report-section-nav) {
 
 @media (width <= 900px) {
   .report-section-nav {
-    top: calc(var(--nav-height, 64px) + 6px);
+    top: calc(var(--report-section-nav-top, var(--nav-height, 64px)) + 6px);
   }
 
   .report-section-nav .report-section-nav-inner {
