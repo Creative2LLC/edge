@@ -1836,6 +1836,38 @@ function isFlattenedCalloutText(element) {
   return text.length <= 120 && /\d+%/u.test(text);
 }
 
+/**
+ * Custom Text's style fields as published in a column, read in model order after Vertical
+ * Alignment (and any Minimum Heights): Padding, Margin and Content Padding share one
+ * vocabulary, as do Drop Shadow and Border Radius, so only their order tells them apart.
+ * Null when the alignment anchor is missing.
+ */
+function readFlattenedTextStyleFields(configChildren) {
+  const tokens = configChildren.map((child) => normalizeFlattenedConfigToken(childTextRaw(child)));
+  let index = tokens.findIndex((token) => ['top', 'middle', 'bottom'].includes(token)) + 1;
+  if (!index) return null;
+  while (index < tokens.length
+    && /^-?\d+(\.\d+)?(?:px|em|rem|vh|vw|vmin|vmax)$/i.test(childTextRaw(configChildren[index]))) {
+    index += 1;
+  }
+
+  const spacing = (token) => token === 'default' || token === 'none' || SPACING_STYLE_TOKEN.test(token);
+  const fields = {};
+  const take = (name, test) => {
+    if (index < tokens.length && test(tokens[index], configChildren[index])) {
+      fields[name] = tokens[index];
+      index += 1;
+    }
+  };
+  take('padding', spacing);
+  take('margin', spacing);
+  take('contentPadding', spacing);
+  take('blockBackground', (token, child) => Boolean(normalizeHexColorValue(childTextRaw(child))));
+  take('dropShadow', (token) => token === 'none' || SHADOW_STYLE_TOKEN.test(token));
+  take('borderRadius', (token) => /^(?:none|small|medium|large)$/u.test(token));
+  return fields;
+}
+
 function normalizeFlattenedSingleTextColumn(column) {
   const parts = getFlattenedSingleTextColumnParts(column);
   if (!parts) return;
@@ -1843,6 +1875,7 @@ function normalizeFlattenedSingleTextColumn(column) {
   const { children, text } = parts;
   const textIndex = children.indexOf(text);
   const textConfigChildren = children.slice(textIndex + 1);
+  const styleFields = readFlattenedTextStyleFields(textConfigChildren);
   const isCallout = isFlattenedCalloutText(text);
   const textConfigColors = findFlattenedHexValues(textConfigChildren);
   const loneCalloutBackground = isCallout
@@ -1865,10 +1898,6 @@ function normalizeFlattenedSingleTextColumn(column) {
     createBlockFieldRow('text color', textColor),
   ];
 
-  if (blockBackgroundColor) {
-    rows.push(createBlockFieldRow('block background color', blockBackgroundColor));
-  }
-
   rows.push(
     createBlockFieldRow('horizontal alignment', findFlattenedOptionValue(
       textConfigChildren,
@@ -1888,9 +1917,24 @@ function normalizeFlattenedSingleTextColumn(column) {
       textConfigChildren,
       isCallout ? '700' : '',
     )),
-    createBlockFieldRow('padding style', findFlattenedPaddingValue(textConfigChildren)),
+    createBlockFieldRow('padding style', styleFields
+      ? styleFields.padding || ''
+      : findFlattenedPaddingValue(textConfigChildren)),
     createBlockFieldRow('minimum height', isCallout ? '550px' : ''),
     createBlockFieldRow('mobile min height', isCallout ? '100px' : ''),
+  );
+  // The style rows follow colored-text's own field order (margin 9 to radius 13), so a field
+  // read by position finds its own row. Background sat before the alignment pair: that put
+  // the pair at index 3 with the text colour two above it, the signature of a top-level
+  // published Custom Text, and every style field was decoded by position. Without a Margin
+  // row, Margin's positional read took the background row instead. Content Padding and
+  // Border Radius (rounded white panels on the Texas office page) were not passed at all.
+  rows.push(
+    createBlockFieldRow('margin style', styleFields?.margin || ''),
+    createBlockFieldRow('content padding style', styleFields?.contentPadding || ''),
+    createBlockFieldRow('block background color', blockBackgroundColor || ''),
+    createBlockFieldRow('drop shadow', styleFields?.dropShadow || ''),
+    createBlockFieldRow('border radius', styleFields?.borderRadius || ''),
   );
   const textBlock = createFlattenedBlock('colored-text', rows);
 

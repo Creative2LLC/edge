@@ -451,6 +451,15 @@ function getPublishedHtmlClassNode(block) {
   return tokens.every((token) => /^-?[a-z_][a-z0-9]*([-_][a-z0-9]+)+$/i.test(token)) ? last : null;
 }
 
+function getPublishedBreadcrumbTrailNode(block) {
+  const choice = [...(getContentCell(block)?.querySelectorAll(':scope > p') || [])]
+    .find((node) => ['show', 'hide'].includes(node.textContent.trim().toLowerCase()));
+  const next = choice?.nextElementSibling;
+  // Defined further down; only called once decoration runs.
+  // eslint-disable-next-line no-use-before-define
+  return next?.tagName === 'P' && !next.children.length && isBreadcrumbTextNode(next) ? next : null;
+}
+
 function getFieldValue(block, nameOrNames) {
   const field = readTextField(block, nameOrNames);
   if (field.source) {
@@ -497,6 +506,11 @@ function getFieldValue(block, nameOrNames) {
   } else if (hasName('content_showBreadcrumbs', 'showBreadcrumbs')) {
     fallbackCell = getContentCell(block);
     fallbackValue = getChoiceFromCell(fallbackCell, ['show', 'hide']);
+  } else if (hasName('content_breadcrumbs', 'breadcrumbs')) {
+    // Published, the typed trail is the paragraph after Show Breadcrumbs' show/hide. With no
+    // reader the trail was ignored and the page address was used ("Florida Office").
+    fallbackCell = getPublishedBreadcrumbTrailNode(block);
+    fallbackValue = getCellText(fallbackCell);
   } else if (hasName('action_1Style', 'action_2Style', 'action_3Style')) {
     const styleName = names.find((candidate) => (
       candidate === 'action_1Style'
@@ -1743,8 +1757,14 @@ function extractPanelPicture(block, pictureCandidates = []) {
   // action-style fields, whereas background/featured media comes before them. This
   // lets us distinguish a panel-only Hero (one picture) from a background-only Hero
   // without relying on a fixed row number.
-  if (!picture && !isUniversalEditor()) {
-    const cells = getRowCells(block);
+  const publishedCells = isUniversalEditor() ? [] : getRowCells(block);
+  if (!picture && publishedCells.length === PUBLISHED_ROW_COUNT) {
+    // A current published Hero has its own panel row. Looking past the button styles took
+    // the Featured Image (media row) as the panel image when no button style was set,
+    // putting the Texas office emblem in a navy box.
+    picture = publishedCells[PUBLISHED_PANEL_ROW].querySelector('picture');
+  } else if (!picture && !isUniversalEditor()) {
+    const cells = publishedCells;
     const actionStyleIndex = cells.findIndex((cell) => (
       Boolean(getChoiceFromCell(cell, ACTION_STYLE_VALUES))
     ));
