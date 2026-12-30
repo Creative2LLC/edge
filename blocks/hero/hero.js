@@ -16,6 +16,7 @@ import { isTopLevelPage } from '../../scripts/link-utils.js';
 
 const VIDEO_EXT_RE = /\.(mp4|webm|mov|m4v|ogv)(\?.*)?(#.*)?$/i;
 const IMAGE_EXT_RE = /\.(avif|gif|jpe?g|png|svg|webp)(\?.*)?(#.*)?$/i;
+const DOCUMENT_EXT_RE = /\.(pdf|docx?|xlsx?|pptx?|rtf|txt|csv|zip)(\?.*)?(#.*)?$/i;
 const AEM_PUBLISH_ASSET_ORIGIN = 'https://publish-p171653-e1855116.adobeaemcloud.com';
 const HERO_RESOURCE_FIELD_NAMES = [
   'content_text',
@@ -89,9 +90,12 @@ function isDamAssetUrl(value) {
 
 function isPossibleVideoUrl(value) {
   const trimmed = typeof value === 'string' ? value.trim() : '';
-  if (!trimmed) return false;
+  // A button's Word file or PDF under /content/dam/ (the Walmart poster page) was taken as
+  // the background video. Without a video extension, only a single DAM link counts, not a
+  // sentence that mentions one.
+  if (!trimmed || DOCUMENT_EXT_RE.test(trimmed)) return false;
   if (isVideoUrl(trimmed)) return true;
-  if (isDamAssetUrl(trimmed) && !IMAGE_EXT_RE.test(trimmed)) return true;
+  if (isDamAssetUrl(trimmed) && !/\s/.test(trimmed) && !IMAGE_EXT_RE.test(trimmed)) return true;
   return false;
 }
 
@@ -1838,16 +1842,21 @@ function findVideoInElement(el, options = {}) {
     ? anchors.find((a) => a.getAttribute('href'))
     : null;
   if (firstAnchor) return firstAnchor.getAttribute('href');
-  // 5. Plain text content that looks like a video URL/path
-  const text = el.textContent?.trim() || '';
-  const textMatch = text.match(/(?:https?:\/\/\S+|\/content\/dam\/\S+|\/\S+\.(?:mp4|webm|mov|m4v|ogv)(?:[?#]\S*)?)/i);
-  if (textMatch && isPossibleVideoUrl(textMatch[0])) {
-    return textMatch[0];
-  }
-  if (text && isPossibleVideoUrl(text)) {
-    return text;
-  }
-  return '';
+  // 5. Plain text that is a video link, read one paragraph at a time: an element's whole
+  //    text runs its paragraphs together, so a published button row read as one address
+  //    ("…January 2027.docsolidCounterhttps://…") and became the background video. A
+  //    paragraph counts when it is a single link, or names a file with a video extension.
+  const leaves = [el, ...(el.querySelectorAll?.('p, li, span, div') || [])]
+    .filter((node) => !node.querySelector?.('p, li, div'));
+  const textLink = leaves
+    .map((node) => {
+      const text = node.textContent?.trim() || '';
+      if (isPossibleVideoUrl(text)) return text;
+      const match = text.match(/(?:^|\s)((?:https?:\/\/|\/)\S+\.(?:mp4|webm|mov|m4v|ogv)(?:[?#]\S*)?)(?=\s|$)/i);
+      return match ? match[1] : '';
+    })
+    .find(Boolean);
+  return textLink || '';
 }
 
 async function extractVideoUrl(block) {

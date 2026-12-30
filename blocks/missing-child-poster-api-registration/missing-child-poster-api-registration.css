@@ -95,9 +95,10 @@ main > .section > .missing-child-poster-api-registration-wrapper {
   padding: 24px 0 0;
 }
 
+/* No rule above the first section. Its padding stays: in a fieldset it is the gap under the
+   legend, so "Application" sat right on top of "Application Name". */
 .missing-child-poster-api-registration-section:first-child {
   border-top: 0;
-  padding-top: 0;
 }
 
 .missing-child-poster-api-registration-section-title {
