@@ -532,7 +532,8 @@
   {
     "id": "resources",
     "components": [
-      "resource-item"
+      "resource-item",
+      "resource-hide"
     ]
   },
   {

@@ -31,8 +31,9 @@ module.exports = {
       'colored-icon-text': 29,
       'colored-text': 17,
       'news-article': 7,
-      // 11 settings + 8 "Selected Resource Page" pickers (2026-11-20).
-      resources: 19,
+      // 11 settings + 8 "Selected Resource Page" pickers (2026-11-20)
+      // + Fill With Related Resources (2026-12-31).
+      resources: 20,
       // 8 + Video Link and Resource Page, appended after Link Style (2026-12-22).
       'resource-item': 10,
       // 36 + the Side Panel tab's rows (2026-12-10).

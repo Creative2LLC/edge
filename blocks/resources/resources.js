@@ -52,6 +52,7 @@ const BLOCK_PROPS = [
   'programPreset',
   'gradeAgePreset',
   'layout',
+  'autoFill',
 ];
 
 const RESOURCE_ACTION_LABELS = {
@@ -376,6 +377,46 @@ function takePins(block) {
   const slugs = (editorCells.length ? editorCells : rows).map(pinnedSlug).filter(Boolean);
   rows.forEach((row) => row.remove());
   return [...new Set(slugs)];
+}
+
+/**
+ * "Hidden Resource" items: resource pages the author keeps out of the related list
+ * (2026-12-31). Each is a two-cell item row: the picked page, then the fixed Action
+ * value "hide-from-related", written by the item's template. That second cell is how
+ * a published row is told apart from everything else: settings rows have one cell and
+ * cards eight or more. In the editor the row also names its model. They are taken out
+ * first, so no other reader ever sees them.
+ */
+const HIDE_MODEL = 'resource-hide';
+const HIDE_ACTION = 'hide-from-related';
+
+function isHiddenRow(row) {
+  if (row.getAttribute('data-aue-model') === HIDE_MODEL) return true;
+  return row.children.length === 2 && row.lastElementChild.textContent.trim() === HIDE_ACTION;
+}
+
+function takeHidden(block) {
+  return [...block.children].filter(isHiddenRow).map((row) => {
+    row.remove();
+    return { row, slug: pinnedSlug(row) };
+  });
+}
+
+/**
+ * "Fill With Related Resources", appended to the end of the block's model (2026-12-31).
+ * Read by name in the editor and by VALUE on a published page, as Layout is: its stored
+ * value names itself, and a page saved before the field existed has no such row.
+ */
+const AUTO_FILL = 'fill-related';
+
+function takeAutoFill(block) {
+  const field = block.querySelector('[data-aue-prop="autoFill"]');
+  if (field) return field.textContent.trim() === AUTO_FILL;
+  const row = [...block.children].find((child) => child.children.length <= 1
+    && child.textContent.trim() === AUTO_FILL);
+  if (!row) return false;
+  row.remove();
+  return true;
 }
 
 // A card's Video Link and Resource Page, appended to the card model after Link Style
@@ -1013,18 +1054,24 @@ function resourcePageSlug(pathname = window.location.pathname) {
  * and tags: the page's record and its `related_articles`, the endpoint Related Blogs and
  * Resources Carousel use. Null when the page has no published record yet, so the caller
  * can fall back to the newest.
+ *
+ * `exclude`: pages never to show (Hidden Resources, and pages already on a card). The
+ * backend leaves them out, pinned or not, and the next best match takes their place.
+ * `limit`: how many to ask for, when it is not the block's own Resource Limit.
  */
-async function loadRelatedResources(config, slug) {
+async function loadRelatedResources(config, slug, { limit: wanted, exclude = [] } = {}) {
   const apiRoot = normalizeApiBaseUrl(config.apiBaseUrl);
   if (!apiRoot || !slug) return null;
 
   // The backend caps related_limit at 12.
-  const limit = Math.min(parseIntSafe(config.limit, 6), 12);
+  const limit = Math.min(wanted ?? parseIntSafe(config.limit, 6), 12);
   const url = new URL(`/api/resources/${encodeURIComponent(slug)}`, `${apiRoot}/`);
   url.searchParams.set('related_limit', String(limit));
   url.searchParams.set('locale', currentSiteLocale());
   [...new Set([...(config.pins || []), ...parseList(config.selected)])]
     .forEach((pin) => url.searchParams.append('related_pins[]', pin));
+  [...new Set(exclude.filter(Boolean))]
+    .forEach((page) => url.searchParams.append('related_exclude[]', page));
 
   const response = await fetch(url.toString(), { headers: { Accept: 'application/json' } });
   if (!response.ok) return null;
@@ -1035,7 +1082,43 @@ async function loadRelatedResources(config, slug) {
     : null;
 }
 
-async function decorateBlock(block, pins = []) {
+/** The resource a card stands for: its picked Resource Page, or a Learn More link to one. */
+function cardResourceSlug(data) {
+  if (data.resourceSlug) return data.resourceSlug;
+  if (!data.linkUrl) return '';
+  try {
+    return resourcePageSlug(new URL(data.linkUrl, window.location.href).pathname);
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * In the editor only: the Hidden Resource items, as a row of chips under the cards, so
+ * each can still be selected, changed or deleted on the canvas. On the site they are
+ * gone, and only their effect on the list shows.
+ */
+function buildHiddenList(hidden) {
+  const list = document.createElement('div');
+  list.className = 'resources-hidden';
+  const label = document.createElement('p');
+  label.className = 'resources-hidden-label';
+  const strong = document.createElement('strong');
+  strong.textContent = 'Hidden from this list';
+  label.append(strong, ' (shows only in the editor):');
+  list.append(label);
+  hidden.forEach(({ row, slug }) => {
+    const chip = document.createElement('div');
+    chip.className = slug ? 'resources-hidden-item' : 'resources-hidden-item is-empty';
+    moveInstrumentation(row, chip);
+    chip.textContent = slug || 'Pick a resource page to hide';
+    setItemLabel(chip, [slug ? `Hidden: ${slug}` : 'Hidden Resource']);
+    list.append(chip);
+  });
+  return list;
+}
+
+async function decorateBlock(block, pins = [], { hidden = [], autoFill = false } = {}) {
   const configRows = extractConfigRows(block);
   const settings = parseKeyValueLines(readConfigField(configRows, 'settings', [5, 4]));
   const config = {
@@ -1101,10 +1184,15 @@ async function decorateBlock(block, pins = []) {
 
   // On a resource's own page, with no cards authored and no tag presets, the block shows
   // the resources most like this one (the landing template's default). Picked pages
-  // still lead. Authored cards or presets keep the block exactly as configured.
+  // still lead. Authored cards or presets keep the block exactly as configured, unless
+  // "Fill With Related Resources" is on: then the cards lead, in their authored order,
+  // and the related resources fill the rest up to the Resource Limit. Either way the
+  // Hidden Resources, and pages already on a card, are left out of the related list.
   const presets = [config.audiencePreset, config.issuePreset, config.typePreset, config.tagPreset,
     config.languagePreset, config.programPreset, config.gradeAgePreset];
-  const relatedSlug = !hasCards && !presets.some(Boolean) ? resourcePageSlug() : '';
+  const relatedSlug = (!hasCards || autoFill) && !presets.some(Boolean) ? resourcePageSlug() : '';
+  const hiddenSlugs = hidden.map(({ slug }) => slug).filter(Boolean);
+  const isHidden = new Set(hiddenSlugs);
   if (relatedSlug && !config.apiBaseUrl) config.apiBaseUrl = getSiteSearchConfig().apiBaseUrl;
   const inEditor = block.matches('[data-aue-resource]') || Boolean(block.querySelector('[data-aue-prop]'));
 
@@ -1131,10 +1219,27 @@ async function decorateBlock(block, pins = []) {
 
     try {
       if (hasCards) {
-        const [library, picked] = await Promise.all([
+        // Filling: the related list (picked pages first, as always) takes the slots the
+        // cards leave, and never repeats a card. Not filling: just the picked pages.
+        const onCardsOrHidden = [...resources.map(({ data }) => cardResourceSlug(data)),
+          ...hiddenSlugs];
+        const openSlots = parseIntSafe(config.limit, 6) - resources.length;
+        let extras = Promise.resolve([]);
+        if (relatedSlug) {
+          if (openSlots > 0) {
+            extras = loadRelatedResources(config, relatedSlug, {
+              limit: openSlots,
+              exclude: onCardsOrHidden,
+            }).then((related) => related || []);
+          }
+        } else if (blockPicks) {
+          extras = loadApiResources(config);
+        }
+        const [library, extraList] = await Promise.all([
           loadResourcesBySlug(config, cardSlugs),
-          blockPicks ? loadApiResources(config) : [],
+          extras,
         ]);
+        const picked = extraList.filter(({ data }) => !isHidden.has(data.slug));
         resources = resources.map(({ data, row }) => {
           if (!data.resourceSlug) return { data, row };
           const record = library.get(data.resourceSlug);
@@ -1147,9 +1252,12 @@ async function decorateBlock(block, pins = []) {
       } else {
         // No published record for this page yet (or nothing related): the newest, as
         // before, without the page itself.
-        const related = relatedSlug ? await loadRelatedResources(config, relatedSlug) : null;
+        const related = relatedSlug
+          ? await loadRelatedResources(config, relatedSlug, { exclude: hiddenSlugs })
+          : null;
         resources = related ?? (await loadApiResources(config))
-          .filter((item) => !relatedSlug || item.data.slug !== relatedSlug);
+          .filter((item) => (!relatedSlug || item.data.slug !== relatedSlug)
+            && !isHidden.has(item.data.slug));
       }
     } catch (error) {
       // The API is unavailable: the hand-made cards still show. A card that picked a
@@ -1218,6 +1326,7 @@ async function decorateBlock(block, pins = []) {
     cardsContainer.append(buildResourceCard(data, row));
   });
   inner.append(cardsContainer);
+  if (inEditor && hidden.length) inner.append(buildHiddenList(hidden));
   focusScrollableRegion(cardsContainer, 'Resource cards');
   // Library cards: title + description within the same 5 lines as the Resource Browser
   // and Related Blogs cards (scripts/card-text-budget.js). Hand-made cards are left as
@@ -1308,9 +1417,13 @@ function takeLayout(block) {
 }
 
 export default async function decorate(block) {
-  // Picked pages come out first, while every other row is where its reader expects it.
+  // Hidden Resource items before anything: they are item rows, and no other reader
+  // should ever count them as cards or settings.
+  const hidden = takeHidden(block);
+  // Picked pages come out next, while every other row is where its reader expects it.
   const pins = takePins(block);
   const layout = takeLayout(block);
+  const autoFill = takeAutoFill(block);
   // Before the style cells: each card's Link Style must be its row's last cell again.
   takeCardExtras(block);
   // Appended style dropdowns come out of the published markup first; see button-utils.
@@ -1322,7 +1435,7 @@ export default async function decorate(block) {
   );
   // Set before decorating, so the cards are laid out as a grid from the first frame.
   block.classList.toggle('resources-layout-grid', layout === 'grid');
-  await decorateBlock(block, pins);
+  await decorateBlock(block, pins, { hidden, autoFill });
   restyleAppendedButtons(block, {
     '.resources-button': buttonStyle,
   });

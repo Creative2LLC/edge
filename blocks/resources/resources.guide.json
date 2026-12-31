@@ -1,6 +1,6 @@
 {
   "resources": {
-    "looks": "A heading with a button at the top right, then a sliding row of white cards: a photo, a small icon, a title, a short description and a 'Learn More' link. A card can be hand-made or filled from a picked resource page, and the two mix in any order. With no cards it shows resource library records; on a resource page with no cards it shows the most similar resources by itself.",
+    "looks": "A heading with a button at the top right, then a sliding row of white cards: a photo, a small icon, a title, a short description and a 'Learn More' link. A card can be hand-made or filled from a picked resource page, and the two mix in any order. With no cards it shows resource library records; on a resource page with no cards it shows the most similar resources by itself. With Fill With Related Resources on, the cards lead and the most similar resources fill the rest. Hidden Resource items keep a resource out of that list.",
     "use": "Pointing to audience pages or resources, e.g. 'For Families', 'For Law Enforcement', four or more of them.",
     "avoid": "Fewer than three cards: use Picture Cards or Image Text Card Row, which do not slide.",
     "items": {
@@ -22,7 +22,8 @@
       "pinned5": "Optional further resource page, shown in this order.",
       "pinned6": "Optional further resource page, shown in this order.",
       "pinned7": "Optional further resource page, shown in this order.",
-      "pinned8": "Optional further resource page, shown in this order."
+      "pinned8": "Optional further resource page, shown in this order.",
+      "autoFill": "Leave empty unless asked. fill-related: on a resource page, the cards come first and the most similar resources fill the rest up to the limit."
     }
   },
   "resource-item": {
@@ -41,6 +42,15 @@
       "tags": "Optional; leave empty unless the source gives tags.",
       "videoUrl": "Optional YouTube or Vimeo link. With no image, the card shows a still from the video; with no link, the button opens the video.",
       "resourcePage": "Optional resource page; the card then takes its picture, title, description, icon and link from the library. The button always goes to the resource. Leave the other fields empty unless the card should differ from the library (an image set here hides the resource's own cover). Shows only once that resource is published."
+    }
+  },
+  "resource-hide": {
+    "required": [
+      "hiddenPage"
+    ],
+    "fields": {
+      "hiddenPage": "A resource page to keep out of the related resources; the next best match takes its place. Only when asked to remove a related resource.",
+      "relatedAction": "Always hide-from-related. Leave as it is."
     }
   }
 }

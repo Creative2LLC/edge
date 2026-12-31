@@ -30,6 +30,22 @@
           }
         }
       }
+    },
+    {
+      "title": "Hidden Resource",
+      "id": "resource-hide",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Hidden Resource",
+              "model": "resource-hide",
+              "relatedAction": "hide-from-related"
+            }
+          }
+        }
+      }
     }
   ],
   "models": [
@@ -222,6 +238,24 @@
           "validation": {
             "rootPath": "/content/edge/resources"
           }
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "autoFill",
+          "label": "Fill With Related Resources",
+          "description": "On a resource page that has cards: after the cards, fill the list up to the Resource Limit with the most similar resources. Hidden Resources and pages already on a card are left out. With no cards, the block always shows related resources.",
+          "value": "",
+          "options": [
+            {
+              "name": "No: show only the cards",
+              "value": ""
+            },
+            {
+              "name": "Yes: fill the rest with related resources",
+              "value": "fill-related"
+            }
+          ]
         }
       ]
     },
@@ -437,13 +471,38 @@
           }
         }
       ]
+    },
+    {
+      "id": "resource-hide",
+      "fields": [
+        {
+          "component": "aem-content",
+          "name": "hiddenPage",
+          "label": "Resource Page to Hide",
+          "description": "Pick a resource page to keep out of the related resources. The next best match takes its place. Shows only in the editor."
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "relatedAction",
+          "label": "Action",
+          "value": "hide-from-related",
+          "options": [
+            {
+              "name": "Hide from this list",
+              "value": "hide-from-related"
+            }
+          ]
+        }
+      ]
     }
   ],
   "filters": [
     {
       "id": "resources",
       "components": [
-        "resource-item"
+        "resource-item",
+        "resource-hide"
       ]
     }
   ]

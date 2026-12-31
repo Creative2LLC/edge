@@ -423,6 +423,37 @@ main > .section > .resources-wrapper {
   font-size: var(--caption-size);
 }
 
+/* Editor only: the Hidden Resource items, as chips under the cards, so each can be
+   selected, changed or deleted on the canvas. Never built on the site. */
+.resources .resources-hidden {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 16px;
+  padding: 12px;
+  border-left: 3px solid var(--ncmec-gray-dark);
+  background: var(--ncmec-gray-lightest, #f1f2f2);
+  color: var(--ncmec-gray-dark);
+  font-size: var(--caption-size);
+}
+
+.resources .resources-hidden-label {
+  margin: 0;
+}
+
+.resources .resources-hidden-item {
+  padding: 4px 10px;
+  border: 1px dashed var(--ncmec-gray-dark);
+  border-radius: 999px;
+  background: #fff;
+  text-decoration: line-through;
+}
+
+.resources .resources-hidden-item.is-empty {
+  text-decoration: none;
+}
+
 /* A card with a video: a play button over its picture opens the pop-up player. The
    button covers the whole picture, so a click anywhere on it plays. */
 .resources .resources-card-image.has-video {
