@@ -167,9 +167,12 @@ header nav .nav-hamburger button[aria-expanded='false'] .nav-hamburger-icon::aft
   top: 6px;
 }
 
+/* The morph runs in two steps. Opening: the bars meet in the middle, then turn into ✕ with a
+   small overshoot. Closing: the reverse. Each state carries the timing that leads into it. */
 header nav .nav-hamburger button[aria-expanded='true'] .nav-hamburger-icon {
   height: 2px;
   background: transparent;
+  transition: background 0.1s ease;
 }
 
 header nav[aria-expanded='true'] .nav-hamburger button {
@@ -187,12 +190,63 @@ header nav .nav-hamburger button[aria-expanded='true'] .nav-hamburger-icon::afte
   width: 18px;
   height: 2px;
   border-radius: 999px;
+  transition:
+    top 0.14s ease-in,
+    transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) 0.12s;
 }
 
 header nav .nav-hamburger button[aria-expanded='true'] .nav-hamburger-icon::after {
   top: 0;
   bottom: auto;
   transform: rotate(-45deg);
+}
+
+header nav .nav-hamburger button[aria-expanded='false'] .nav-hamburger-icon {
+  transition: background 0.12s ease 0.14s;
+}
+
+header nav .nav-hamburger button[aria-expanded='false'] .nav-hamburger-icon::before,
+header nav .nav-hamburger button[aria-expanded='false'] .nav-hamburger-icon::after {
+  transition:
+    transform 0.14s ease-in,
+    top 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) 0.12s;
+}
+
+/* One soft ring out of the hamburger, twice, on the first page of a visit (header.js). */
+@keyframes nav-hamburger-hint {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+
+  15% {
+    opacity: 0.7;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@media (width < 1392px) and (prefers-reduced-motion: no-preference) {
+  header nav .nav-hamburger.is-hinting {
+    position: relative;
+  }
+
+  header nav .nav-hamburger.is-hinting::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 48px;
+    height: 48px;
+    box-sizing: border-box;
+    border: 2px solid var(--ncmec-blue-medium);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: nav-hamburger-hint 1.6s cubic-bezier(0.2, 0, 0, 1) 1.2s 2 both;
+  }
 }
 
 @media (width >= 1392px) {
@@ -880,7 +934,12 @@ header .amber-alert-count {
      open    the sheet fades in, its content fades up 8px      (--nav-mobile-fade)
      close   the same, reversed, before the layout collapses   (.is-closing, header.js)
      submenu the new screen slides over, the old one drifts    (--nav-mobile-push)
-   Keep the two durations in step with MOBILE_MENU_CLOSE_MS and
+   and, smaller:
+     on open the rows ease up one after another (.is-opening, header.js), the bottom bar
+             slides up from the edge, and the hotline's phone gives one ring
+     on tap  the › and → arrows nudge the way they lead, ‹ Back nudges back,
+             Quick links tiles give a little
+   Keep the durations in step with MOBILE_MENU_CLOSE_MS, MOBILE_MENU_OPENING_MS and
    MOBILE_SUBNAV_TRANSITION_MS in header.js.
    ========================================================================== */
 @keyframes nav-mobile-fade-in {
@@ -896,6 +955,28 @@ header .amber-alert-count {
     opacity: 0;
     transform: translateY(8px);
   }
+}
+
+@keyframes nav-mobile-bar-in {
+  from { transform: translateY(100%); }
+}
+
+@keyframes nav-mobile-bar-out {
+  to { transform: translateY(100%); }
+}
+
+@keyframes nav-mobile-ring {
+  0%,
+  72%,
+  100% { rotate: 0deg; }
+
+  12% { rotate: -14deg; }
+
+  26% { rotate: 12deg; }
+
+  40% { rotate: -8deg; }
+
+  56% { rotate: 4deg; }
 }
 
 @media (width < 1392px) {
@@ -989,6 +1070,11 @@ header .amber-alert-count {
     z-index: 3;
   }
 
+  /* A small give under the thumb. */
+  header nav .nav-hamburger button:active {
+    transform: scale(0.92);
+  }
+
   /* ---- the sheet: scrolls, edge to edge so rows and dividers can be ---- */
   header nav .nav-sections {
     display: none;
@@ -1005,12 +1091,35 @@ header .amber-alert-count {
     margin: 0 calc(var(--nav-mobile-gutter) * -1);
     overflow-y: auto;
     overscroll-behavior: contain;
-    animation: nav-mobile-rise var(--nav-mobile-fade) var(--nav-mobile-ease) 40ms both;
+    animation: nav-mobile-fade-in var(--nav-mobile-fade) ease 40ms both;
   }
 
-  header nav[aria-expanded='true'].is-closing .nav-sections,
-  header nav[aria-expanded='true'].is-closing .nav-tools {
+  /* On open the root screen's pieces rise one after another, 30ms apart: search, the main
+     rows, then the promo card and Quick links. Only while .is-opening is on (header.js), so
+     Back never replays it. */
+  header nav.is-opening .nav-mobile-screen.is-root .nav-mobile-search,
+  header nav.is-opening .nav-mobile-root-list > li,
+  header nav.is-opening .nav-mobile-screen.is-root .nav-mobile-rich-card,
+  header nav.is-opening .nav-mobile-meta {
+    animation: nav-mobile-rise 260ms var(--nav-mobile-ease) both;
+    animation-delay: calc(40ms + var(--nav-mobile-step, 0) * 30ms);
+  }
+
+  header nav .nav-mobile-root-list > li:nth-child(1) { --nav-mobile-step: 1; }
+  header nav .nav-mobile-root-list > li:nth-child(2) { --nav-mobile-step: 2; }
+  header nav .nav-mobile-root-list > li:nth-child(3) { --nav-mobile-step: 3; }
+  header nav .nav-mobile-root-list > li:nth-child(4) { --nav-mobile-step: 4; }
+  header nav .nav-mobile-root-list > li:nth-child(5) { --nav-mobile-step: 5; }
+  header nav .nav-mobile-root-list > li:nth-child(n + 6) { --nav-mobile-step: 6; }
+  header nav .nav-mobile-screen.is-root .nav-mobile-rich-card { --nav-mobile-step: 7; }
+  header nav .nav-mobile-screen-body > .nav-mobile-meta { --nav-mobile-step: 8; }
+
+  header nav[aria-expanded='true'].is-closing .nav-sections {
     animation: nav-mobile-fade-out calc(var(--nav-mobile-fade) * 0.75) ease forwards;
+  }
+
+  header nav[aria-expanded='true'].is-closing .nav-tools {
+    animation: nav-mobile-bar-out calc(var(--nav-mobile-fade) * 0.75) ease-in forwards;
   }
 
   header nav .nav-sections .default-content-wrapper {
@@ -1117,6 +1226,7 @@ header .amber-alert-count {
     border-bottom: 2px solid currentcolor;
     border-left: 2px solid currentcolor;
     transform: rotate(45deg);
+    transition: translate var(--hover-duration) var(--hover-ease);
   }
 
   header nav .nav-mobile-screen-title {
@@ -1268,6 +1378,27 @@ header .amber-alert-count {
     border-right: 2px solid currentcolor;
     transform: rotate(45deg);
     opacity: 0.7;
+    transition:
+      translate var(--hover-duration) var(--hover-ease),
+      opacity var(--hover-duration) var(--hover-ease);
+  }
+
+  /* The arrows nudge the way they lead. */
+  header nav .nav-mobile-screen-trigger:active::after {
+    translate: 3px 0;
+    opacity: 1;
+  }
+
+  header nav .nav-mobile-screen-overview:active::after {
+    translate: 4px 0;
+  }
+
+  header nav .nav-mobile-screen-back:active .nav-mobile-screen-back-icon {
+    translate: -3px 0;
+  }
+
+  header nav .nav-mobile-meta-links a:active {
+    transform: scale(0.98);
   }
 
   header nav .nav-mobile-screen-link:active,
@@ -1306,6 +1437,7 @@ header .amber-alert-count {
     content: '\2192' / '';
     flex: 0 0 auto;
     font-size: var(--body-lg-size);
+    transition: translate var(--hover-duration) var(--hover-ease);
   }
 
   @media (hover: hover) {
@@ -1313,6 +1445,19 @@ header .amber-alert-count {
     header nav .nav-mobile-screen-trigger:hover,
     header nav .nav-mobile-screen-overview:hover {
       background: var(--ncmec-blue-tint);
+    }
+
+    header nav .nav-mobile-screen-trigger:hover::after {
+      translate: 3px 0;
+      opacity: 1;
+    }
+
+    header nav .nav-mobile-screen-overview:hover::after {
+      translate: 4px 0;
+    }
+
+    header nav .nav-mobile-screen-back:hover .nav-mobile-screen-back-icon {
+      translate: -3px 0;
     }
   }
 
@@ -1442,7 +1587,9 @@ header .amber-alert-count {
     font-weight: var(--body-weight-strong);
     line-height: var(--button-line-height);
     text-decoration: none;
-    transition: background-color var(--hover-duration) var(--hover-ease);
+    transition:
+      background-color var(--hover-duration) var(--hover-ease),
+      transform var(--hover-duration) var(--hover-ease);
   }
 
   header nav .nav-mobile-meta-links a:focus-visible,
@@ -1534,7 +1681,7 @@ header .amber-alert-count {
     padding: 12px var(--nav-mobile-gutter) max(12px, env(safe-area-inset-bottom));
     border-top: 1px solid var(--nav-mobile-rule);
     background: var(--nav-mobile-surface);
-    animation: nav-mobile-rise var(--nav-mobile-fade) var(--nav-mobile-ease) 40ms both;
+    animation: nav-mobile-bar-in 320ms var(--nav-mobile-ease) 80ms both;
   }
 
   /* The authored Columns wrapper around Donate adds nothing here: let its buttons be the
@@ -1584,6 +1731,11 @@ header .amber-alert-count {
     filter: brightness(0) invert(1);
   }
 
+  /* Once the bar is up, the phone rings once. Every open, never on its own. */
+  header nav[aria-expanded='true'] .nav-tools a.button.nav-tool-hotline .icon img {
+    animation: nav-mobile-ring 0.6s ease-in-out 0.42s both;
+  }
+
   header nav .nav-tools a.button.nav-tool-accent {
     background: var(--ncmec-white);
     color: var(--ncmec-navy-raised);
@@ -1617,7 +1769,15 @@ header .amber-alert-count {
   header nav .nav-mobile-screen-link,
   header nav .nav-mobile-screen-trigger,
   header nav .nav-mobile-screen-overview,
-  header nav .nav-mobile-meta-links a {
+  header nav .nav-mobile-screen-trigger::after,
+  header nav .nav-mobile-screen-overview::after,
+  header nav .nav-mobile-screen-back-icon,
+  header nav .nav-mobile-search,
+  header nav .nav-mobile-root-list > li,
+  header nav .nav-mobile-rich-card,
+  header nav .nav-mobile-meta,
+  header nav .nav-mobile-meta-links a,
+  header nav .nav-tools .icon img {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
     animation-duration: 0.01ms !important;

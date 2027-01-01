@@ -23,6 +23,10 @@ const isDesktop = window.matchMedia('(min-width: 1392px)');
 // Keep in step with --nav-mobile-push and --nav-mobile-fade in header.css.
 const MOBILE_SUBNAV_TRANSITION_MS = 300;
 const MOBILE_MENU_CLOSE_MS = 200;
+// How long `.is-opening` stays on: covers the last staggered item in header.css.
+const MOBILE_MENU_OPENING_MS = 700;
+// The hamburger pulses once per visit, the first time a page shows it.
+const NAV_HINT_KEY = 'ncmec.navHint.v1';
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 // The few words the mobile menu writes itself; everything else is authored.
 const MOBILE_NAV_STRINGS = {
@@ -986,7 +990,8 @@ function toggleMenu(nav, navSections, forceExpanded = null) {
   const button = nav.querySelector('.nav-hamburger button');
   const mobileOpen = !isDesktop.matches && nextExpanded;
   clearTransitionTimer(nav, 'mobileCloseTimer');
-  nav.classList.remove('is-closing');
+  clearTransitionTimer(nav, 'mobileOpeningTimer');
+  nav.classList.remove('is-closing', 'is-opening');
   document.body.style.overflowY = mobileOpen ? 'hidden' : '';
   document.body.classList.toggle('nav-mobile-open', mobileOpen);
   // The open menu covers the page: keep focus and the screen reader inside it.
@@ -1039,6 +1044,14 @@ function setMobileMenu(nav, navSections, open) {
   if (open === isOpen) return;
   if (open || isDesktop.matches || prefersReducedMotion.matches) {
     toggleMenu(nav, navSections, open);
+    // Rows ease in one after another on open only, never when Back shows the root again.
+    if (open && !isDesktop.matches && !prefersReducedMotion.matches) {
+      nav.classList.add('is-opening');
+      nav.mobileOpeningTimer = window.setTimeout(() => {
+        nav.mobileOpeningTimer = null;
+        nav.classList.remove('is-opening');
+      }, MOBILE_MENU_OPENING_MS);
+    }
     return;
   }
 
@@ -1051,6 +1064,24 @@ function setMobileMenu(nav, navSections, open) {
     nav.mobileCloseTimer = null;
     toggleMenu(nav, navSections, false);
   }, MOBILE_MENU_CLOSE_MS);
+}
+
+/**
+ * Pulses the hamburger (header.css) once per visit, on the first page that shows it, so
+ * people who miss the icon see where the menu is. Skipped on desktop and for reduced motion.
+ */
+function hintHamburger(hamburger) {
+  if (isDesktop.matches || prefersReducedMotion.matches) return;
+  try {
+    if (window.sessionStorage.getItem(NAV_HINT_KEY)) return;
+    window.sessionStorage.setItem(NAV_HINT_KEY, '1');
+  } catch {
+    return;
+  }
+  const stop = () => hamburger.classList.remove('is-hinting');
+  hamburger.classList.add('is-hinting');
+  hamburger.addEventListener('animationend', stop, { once: true });
+  hamburger.addEventListener('click', stop, { once: true });
 }
 
 /**
@@ -2904,6 +2935,7 @@ export default async function decorate(block) {
     setMobileMenu(nav, navSections, !isOpen);
   });
   nav.prepend(hamburger);
+  hintHamburger(hamburger);
   nav.setAttribute('aria-expanded', 'false');
   // prevent mobile nav behavior on window resize
   toggleMenu(nav, navSections, isDesktop.matches);
