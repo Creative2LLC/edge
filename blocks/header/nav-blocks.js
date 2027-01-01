@@ -97,14 +97,14 @@ function loadNavIndex() {
   ]);
 }
 
-/** Block-level fields in the editor: the prop must belong to the block, not to an item. */
-function ownProp(block, name) {
-  return [...block.querySelectorAll(`[data-aue-prop="${name}"], [data-richtext-prop="${name}"]`)]
-    .find((element) => element.closest('[data-aue-resource]') === block) || null;
-}
-
-const inEditor = (block) => block.hasAttribute('data-aue-resource');
+// One reader for published pages and the editor: the markup has the same shape in both
+// (checked against AEM's own output, 2027-01-01), and the editor marks text fields with
+// data-aue-prop but not page-picker links, so the shape is what is read. Block fields are
+// one row each in model order, empty ones included; fields named group_, menu_ or cta_
+// share one cell, a paragraph each; an item is a row with a cell per field; a page-picker
+// link's text is its path; a one-paragraph rich text field loses its <p>.
 const rowsOf = (block) => [...block.querySelectorAll(':scope > div')];
+const propOf = (element) => element?.dataset?.aueProp || element?.dataset?.richtextProp || '';
 
 /** The parts of a grouped cell: each field is its own paragraph, or the cell is one field. */
 function partsOf(cell) {
@@ -118,12 +118,6 @@ function linkOf(element) {
 }
 
 function readNavMenu(block) {
-  if (inEditor(block)) {
-    return {
-      label: textOf(ownProp(block, 'menu_label')),
-      href: linkOf(ownProp(block, 'menu_link')),
-    };
-  }
   let label = '';
   let href = '';
   rowsOf(block).forEach((row) => [...row.children].forEach((cell) => {
@@ -137,10 +131,6 @@ function readNavMenu(block) {
 }
 
 function readGroupLink(row) {
-  if (row.hasAttribute('data-aue-resource')) {
-    const linkProp = row.querySelector('[data-aue-prop="link"]');
-    return { label: textOf(row.querySelector('[data-aue-prop="label"]')), href: linkOf(linkProp) };
-  }
   let label = '';
   let href = '';
   [...row.children].forEach((cell) => {
@@ -161,40 +151,34 @@ function readNavGroup(block) {
     links: [],
   };
 
-  if (inEditor(block)) {
-    group.heading = textOf(ownProp(block, 'group_heading'));
-    group.href = linkOf(ownProp(block, 'group_link'));
-    group.column = textOf(ownProp(block, 'group_column')) || group.column;
-    group.source = textOf(ownProp(block, 'group_source')) || group.source;
-    group.description = textOf(ownProp(block, 'description'));
-    group.links = rowsOf(block)
-      .filter((row) => row.hasAttribute('data-aue-resource'))
-      .map(readGroupLink);
-  } else {
-    // Published: the group_ fields share the first row's cell, one paragraph each, told
-    // apart by shape (a link, a column number, a source value, else the heading). The
-    // description is a row of plain text; Nav Link rows always hold a link.
-    const [first, ...rest] = rowsOf(block);
-    const firstIsGroup = first && first.children.length < 2;
-    if (firstIsGroup) {
-      partsOf(first.children[0] || first).forEach((part) => {
-        const text = textOf(part);
-        const link = linkOf(part);
-        if (link) group.href = group.href || link;
-        else if (COLUMN_VALUES.includes(text)) group.column = text;
-        else if (SOURCE_VALUES.includes(text)) group.source = text;
-        else if (text && !group.heading) group.heading = text;
-      });
-    }
-    (firstIsGroup ? rest : rowsOf(block)).forEach((row) => {
-      const hasLink = !!row.querySelector('a[href]');
-      if (!hasLink && !group.links.length && !group.description && row.children.length < 2) {
-        group.description = textOf(row);
-        return;
-      }
-      group.links.push(readGroupLink(row));
+  // Row 1: the group_ fields, told apart by name in the editor and by shape when
+  // published (a link, a column number, a source value, else the heading).
+  const [first, ...rest] = rowsOf(block);
+  const firstIsGroup = first && !first.hasAttribute('data-aue-resource') && first.children.length < 2;
+  if (firstIsGroup) {
+    partsOf(first.children[0] || first).forEach((part) => {
+      const prop = propOf(part);
+      const text = textOf(part);
+      const link = linkOf(part);
+      if (prop === 'group_heading') group.heading = text;
+      else if (link) group.href = group.href || link;
+      else if (prop === 'group_column' || COLUMN_VALUES.includes(text)) group.column = text || group.column;
+      else if (prop === 'group_source' || SOURCE_VALUES.includes(text)) group.source = text || group.source;
+      else if (text && !group.heading) group.heading = text;
     });
   }
+
+  // Then the description row (plain text, no link), then one row per Nav Link.
+  let descriptionSeen = false;
+  (firstIsGroup ? rest : rowsOf(block)).forEach((row) => {
+    const isItem = row.hasAttribute('data-aue-resource') || !!row.querySelector('a[href]');
+    if (!isItem && !descriptionSeen && !group.links.length && row.children.length < 2) {
+      descriptionSeen = true;
+      group.description = textOf(row);
+      return;
+    }
+    group.links.push(readGroupLink(row));
+  });
 
   group.links = group.links.filter((link) => link.href);
   return group;
@@ -210,6 +194,10 @@ function readNavFeature(block) {
     cta: null,
   };
 
+  const readImage = (cell) => {
+    const picture = cell?.querySelector('picture, img');
+    if (picture) feature.image = feature.image || picture.cloneNode(true);
+  };
   const readContent = (cell) => {
     const blocks = [...cell.querySelectorAll(':scope > p, :scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6')];
     const [titleEl, ...restEls] = blocks.length ? blocks : [cell];
@@ -217,46 +205,34 @@ function readNavFeature(block) {
     feature.titleHref = linkOf(titleEl);
     feature.description = restEls.map(textOf).filter(Boolean).join(' ');
   };
-
-  const readCta = (label, href) => {
-    if (!href && !label) return;
-    feature.cta = { label: label || '', href: href || '' };
+  const readCta = (cell) => {
+    const href = linkOf(cell);
+    const label = partsOf(cell).filter((part) => !part.querySelector('a')).map(textOf).join(' ');
+    if (href || label) feature.cta = { label, href };
   };
 
-  if (inEditor(block)) {
-    const image = ownProp(block, 'image');
-    feature.image = (image?.closest('picture') || image)?.cloneNode(true) || null;
-    feature.eyebrow = textOf(ownProp(block, 'eyebrow'));
-    const content = ownProp(block, 'content');
-    if (content) readContent(content);
-    readCta(textOf(ownProp(block, 'cta_label')), linkOf(ownProp(block, 'cta_link')));
+  const cells = rowsOf(block).map((row) => row.children[0] || row);
+  if (cells.length === 4) {
+    // image, small heading, text, button: in model order.
+    const [image, eyebrow, content, cta] = cells;
+    readImage(image);
+    feature.eyebrow = textOf(eyebrow);
+    if (textOf(content)) readContent(content);
+    readCta(cta);
     return feature;
   }
 
-  rowsOf(block).forEach((row) => [...row.children].forEach((cell) => {
-    const picture = cell.querySelector('picture, img');
-    if (picture) {
-      feature.image = feature.image || picture.cloneNode(true);
-      return;
-    }
-    const pathLink = [...cell.querySelectorAll('a[href]')].find((a) => isPathText(textOf(a)));
-    if (pathLink) {
-      const label = partsOf(cell).filter((part) => !part.querySelector('a')).map(textOf).join(' ');
-      readCta(label, pathLink.href);
-      return;
-    }
-    if (cell.querySelector(':scope > p, :scope > h1, :scope > h2, :scope > h3, :scope > h4')) {
-      readContent(cell);
-      return;
-    }
-    const text = textOf(cell);
-    if (text) feature.eyebrow = feature.eyebrow || text;
-  }));
+  // Fewer rows than fields: tell them apart by shape.
+  cells.forEach((cell) => {
+    if (cell.querySelector('picture, img')) readImage(cell);
+    else if ([...cell.querySelectorAll('a[href]')].some((a) => isPathText(textOf(a)))) readCta(cell);
+    else if (cell.querySelector(':scope > p, :scope > h1, :scope > h2, :scope > h3, :scope > h4')) readContent(cell);
+    else if (textOf(cell)) feature.eyebrow = feature.eyebrow || textOf(cell);
+  });
   return feature;
 }
 
 function readNavNote(block) {
-  if (inEditor(block)) return ownProp(block, 'content')?.innerHTML.trim() || '';
   const cell = rowsOf(block)[0]?.children[0];
   return cell?.innerHTML.trim() || '';
 }
