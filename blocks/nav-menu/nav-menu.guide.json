@@ -1,0 +1,7 @@
+{
+  "nav-menu": {
+    "looks": "Not shown on the page: starts one menu of the site's main navigation (the word in the top bar and the page it opens).",
+    "use": "Only on a nav page, first in each menu's section, never on a content page.",
+    "on_request": true
+  }
+}

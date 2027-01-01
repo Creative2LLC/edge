@@ -27,6 +27,9 @@ const MOBILE_MENU_CLOSE_MS = 200;
 const MOBILE_MENU_OPENING_MS = 700;
 // The hamburger pulses once per visit, the first time a page shows it.
 const NAV_HINT_KEY = 'ncmec.navHint.v1';
+// The Nav Menu blocks (blocks/nav-menu and friends, read by ./nav-blocks.js). A nav page
+// that uses them is read by those; one without them keeps the Mega Nav reader below.
+const NAV_BLOCK_SELECTOR = '.nav-menu, .nav-group, .nav-feature, .nav-note';
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 // The few words the mobile menu writes itself; everything else is authored.
 const MOBILE_NAV_STRINGS = {
@@ -2448,6 +2451,23 @@ function buildDummyMegaMenu(label) {
 }
 
 /**
+ * A nav page built with Nav Menu blocks has one section per menu. The rest of the header
+ * expects the sections as top banner, brand, menus, tools, so the menu sections' blocks
+ * move into the first of them and the others go. Anything else in those sections is
+ * dropped: they are for the menu blocks only.
+ */
+function foldNavMenuSections(navEl) {
+  const menuSections = [...navEl.children]
+    .filter((section) => section.querySelector(NAV_BLOCK_SELECTOR));
+  if (menuSections.length < 2) return;
+  const [first, ...rest] = menuSections;
+  rest.forEach((section) => {
+    first.append(...section.querySelectorAll(NAV_BLOCK_SELECTOR));
+    section.remove();
+  });
+}
+
+/**
  * loads and decorates the header, mainly the nav
  * @param {Element} block The header block element
  */
@@ -2459,6 +2479,7 @@ export default async function decorate(block) {
     const navEl = document.createElement('nav');
     navEl.id = 'nav';
     while (fragment.firstElementChild) navEl.append(fragment.firstElementChild);
+    foldNavMenuSections(navEl);
 
     const classes = navEl.children.length >= 4
       ? ['top-banner', 'brand', 'sections', 'tools']
@@ -2546,7 +2567,27 @@ export default async function decorate(block) {
     )];
     let megaNav = null;
 
-    if (megaBlocks.length) {
+    const navMenuBlocks = [...nav.querySelectorAll(NAV_BLOCK_SELECTOR)];
+    if (navMenuBlocks.length) {
+      const { default: readNavMenus } = await import('./nav-blocks.js');
+      const menus = await readNavMenus(navMenuBlocks);
+      if (menus.size) {
+        megaNav = buildMegaNavList(menus);
+        const wrapper = navSections.querySelector('.default-content-wrapper') || navSections;
+        wrapper.textContent = '';
+        wrapper.append(megaNav);
+      }
+      [...navMenuBlocks, ...(megaNav ? megaBlocks : [])].forEach((navMenuBlock) => {
+        const blockWrapper = navMenuBlock.parentElement;
+        if (blockWrapper?.matches('[class$="-wrapper"]') && blockWrapper.children.length === 1) {
+          blockWrapper.remove();
+        } else {
+          navMenuBlock.remove();
+        }
+      });
+    }
+
+    if (!megaNav && megaBlocks.length) {
       megaNav = buildMegaNavFromBlocks(megaBlocks);
       if (megaNav) {
         const wrapper = navSections.querySelector('.default-content-wrapper') || navSections;

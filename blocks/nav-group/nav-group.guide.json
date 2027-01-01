@@ -1,0 +1,17 @@
+{
+  "nav-group": {
+    "looks": "Not shown on the page: one heading in a navigation menu, with its links under it.",
+    "use": "Only on a nav page, after the menu's Nav Menu block, never on a content page.",
+    "on_request": true,
+    "fields": {
+      "group_column": "Which column of the open menu the group sits in: 1, 2 or 3.",
+      "group_source": "picked-links lists only the Nav Links; child-pages also lists the heading page's published child pages after them."
+    }
+  },
+  "nav-group-link": {
+    "fields": {
+      "link": "The page this link opens, picked from the tree.",
+      "label": "The link text; blank uses the page's title."
+    }
+  }
+}

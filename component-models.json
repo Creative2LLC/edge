@@ -19899,6 +19899,152 @@
     ]
   },
   {
+    "id": "nav-feature",
+    "fields": [
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "image",
+        "label": "Image",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "eyebrow",
+        "label": "Small heading",
+        "description": "Shown above the card. Leave blank for Featured."
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "content",
+        "label": "Text",
+        "description": "First paragraph is the card title, the next is the description."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "cta_label",
+        "label": "Button label"
+      },
+      {
+        "component": "aem-content",
+        "name": "cta_link",
+        "label": "Button page"
+      }
+    ]
+  },
+  {
+    "id": "nav-group",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "group_heading",
+        "label": "Heading",
+        "description": "Leave blank to use the heading page's title. With no heading page and no links, the heading is a small label over the column."
+      },
+      {
+        "component": "aem-content",
+        "name": "group_link",
+        "label": "Heading page",
+        "description": "The page the heading opens. Pick it from the tree, so moves are followed."
+      },
+      {
+        "component": "select",
+        "name": "group_column",
+        "label": "Column",
+        "options": [
+          {
+            "name": "Column 1",
+            "value": "1"
+          },
+          {
+            "name": "Column 2",
+            "value": "2"
+          },
+          {
+            "name": "Column 3",
+            "value": "3"
+          }
+        ],
+        "value": "1"
+      },
+      {
+        "component": "select",
+        "name": "group_source",
+        "label": "Links under the heading",
+        "options": [
+          {
+            "name": "Only the links I add",
+            "value": "picked-links"
+          },
+          {
+            "name": "My links, then the heading page's child pages",
+            "value": "child-pages"
+          }
+        ],
+        "value": "picked-links"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "description",
+        "label": "Description",
+        "description": "One short line under the heading. Optional."
+      }
+    ]
+  },
+  {
+    "id": "nav-group-link",
+    "fields": [
+      {
+        "component": "aem-content",
+        "name": "link",
+        "label": "Page",
+        "description": "Pick the page from the tree, so moves are followed."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "label",
+        "label": "Label",
+        "description": "Leave blank to use the page's title, so renames are followed."
+      }
+    ]
+  },
+  {
+    "id": "nav-menu",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "menu_label",
+        "label": "Menu label",
+        "description": "The word in the top bar, e.g. Get Help. Leave blank to use the menu page's title."
+      },
+      {
+        "component": "aem-content",
+        "name": "menu_link",
+        "label": "Menu page",
+        "description": "The page the menu label opens. Pick it from the tree, so moves are followed."
+      }
+    ]
+  },
+  {
+    "id": "nav-note",
+    "fields": [
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "content",
+        "label": "Text",
+        "description": "A short line along the bottom of the menu. Links are allowed."
+      }
+    ]
+  },
+  {
     "id": "ncmec-reprint-request",
     "fields": [
       {

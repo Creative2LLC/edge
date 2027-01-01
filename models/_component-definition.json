@@ -266,6 +266,18 @@
           "...": "../blocks/mega-nav/_mega-nav.json#/definitions"
         },
         {
+          "...": "../blocks/nav-menu/_nav-menu.json#/definitions"
+        },
+        {
+          "...": "../blocks/nav-group/_nav-group.json#/definitions"
+        },
+        {
+          "...": "../blocks/nav-feature/_nav-feature.json#/definitions"
+        },
+        {
+          "...": "../blocks/nav-note/_nav-note.json#/definitions"
+        },
+        {
           "...": "../blocks/site-search/_site-search.json#/definitions"
         },
         {

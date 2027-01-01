@@ -1,0 +1,14 @@
+/* The header reads this block and never shows it (blocks/header/nav-blocks.js). On the nav
+   page itself it is a plain outline, so authors can see where each menu starts. */
+main .nav-feature {
+  margin-block: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--ncmec-blue-medium);
+  background: var(--ncmec-gray-lightest);
+}
+
+main .nav-feature > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}

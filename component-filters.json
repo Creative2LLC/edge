@@ -185,7 +185,11 @@
       "event-calendar",
       "gallery-grid",
       "picture-cards",
-      "mega-nav"
+      "mega-nav",
+      "nav-menu",
+      "nav-group",
+      "nav-feature",
+      "nav-note"
     ]
   },
   {
@@ -455,6 +459,12 @@
       "mega-nav-row",
       "mega-nav-sub-link",
       "mega-nav-top-link"
+    ]
+  },
+  {
+    "id": "nav-group",
+    "components": [
+      "nav-group-link"
     ]
   },
   {

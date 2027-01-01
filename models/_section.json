@@ -297,7 +297,11 @@
                                            "event-calendar",
                                            "gallery-grid",
                                            "picture-cards",
-                                           "mega-nav"
+                                           "mega-nav",
+                                           "nav-menu",
+                                           "nav-group",
+                                           "nav-feature",
+                                           "nav-note"
                                        ]
                     }
                 ]

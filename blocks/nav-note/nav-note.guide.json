@@ -1,0 +1,7 @@
+{
+  "nav-note": {
+    "looks": "Not shown on the page: a short line along the bottom of a navigation menu.",
+    "use": "Only on a nav page, in a menu's section, never on a content page.",
+    "on_request": true
+  }
+}

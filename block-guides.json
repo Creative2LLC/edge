@@ -1023,6 +1023,36 @@
     "use": "Only on its own page, when asked.",
     "on_request": true
   },
+  "nav-feature": {
+    "looks": "Not shown on the page: the featured card with image and button on the right of a navigation menu.",
+    "use": "Only on a nav page, in a menu's section, never on a content page.",
+    "on_request": true
+  },
+  "nav-group": {
+    "looks": "Not shown on the page: one heading in a navigation menu, with its links under it.",
+    "use": "Only on a nav page, after the menu's Nav Menu block, never on a content page.",
+    "on_request": true,
+    "fields": {
+      "group_column": "Which column of the open menu the group sits in: 1, 2 or 3.",
+      "group_source": "picked-links lists only the Nav Links; child-pages also lists the heading page's published child pages after them."
+    }
+  },
+  "nav-group-link": {
+    "fields": {
+      "link": "The page this link opens, picked from the tree.",
+      "label": "The link text; blank uses the page's title."
+    }
+  },
+  "nav-menu": {
+    "looks": "Not shown on the page: starts one menu of the site's main navigation (the word in the top bar and the page it opens).",
+    "use": "Only on a nav page, first in each menu's section, never on a content page.",
+    "on_request": true
+  },
+  "nav-note": {
+    "looks": "Not shown on the page: a short line along the bottom of a navigation menu.",
+    "use": "Only on a nav page, in a menu's section, never on a content page.",
+    "on_request": true
+  },
   "ncmec-reprint-request": {
     "looks": "The NCMEC reprint request form.",
     "use": "Only on its own page, when asked.",
