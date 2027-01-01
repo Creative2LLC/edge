@@ -20,7 +20,32 @@ const trackEvent = (name, params) => import('../../scripts/analytics.js')
 
 // desktop nav should apply at standard desktop breakpoints
 const isDesktop = window.matchMedia('(min-width: 1392px)');
-const MOBILE_SUBNAV_TRANSITION_MS = 460;
+// Keep in step with --nav-mobile-push and --nav-mobile-fade in header.css.
+const MOBILE_SUBNAV_TRANSITION_MS = 300;
+const MOBILE_MENU_CLOSE_MS = 200;
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+// The few words the mobile menu writes itself; everything else is authored.
+const MOBILE_NAV_STRINGS = {
+  en: {
+    back: 'Back',
+    backFrom: (title) => `Back from ${title}`,
+    overview: (title) => `Go to ${title}`,
+    quickLinks: 'Quick links',
+    language: 'Language',
+    search: 'Search',
+    call: 'Call',
+  },
+  es: {
+    back: 'Atrás',
+    backFrom: (title) => `Volver desde ${title}`,
+    overview: (title) => `Ir a ${title}`,
+    quickLinks: 'Enlaces rápidos',
+    language: 'Idioma',
+    search: 'Buscar',
+    call: 'Llamar',
+  },
+};
+const mobileNavText = () => MOBILE_NAV_STRINGS[currentSiteLocale()] || MOBILE_NAV_STRINGS.en;
 const FALLBACK_BRAND_LOGO = new URL('./ncmec-brand-mark.svg', import.meta.url).href;
 const BRAND_LOGO_ALT = 'National Center for Missing & Exploited Children';
 const TOP_BANNER_LINK_CONFIGS = [
@@ -166,24 +191,30 @@ function createMobileStackNavigator() {
 
   let activeScreen = null;
   let rootScreen = null;
+  let settleTimer = null;
 
-  const syncVisibleScreens = () => {
-    const allowed = new Set();
-    if (activeScreen) allowed.add(activeScreen);
-    if (activeScreen?.mobileParentScreen) allowed.add(activeScreen.mobileParentScreen);
+  // The menu scrolls in .nav-sections, not in the stack.
+  const scroller = () => stack.closest('.nav-sections');
+  const screens = () => [...viewport.querySelectorAll(':scope > .nav-mobile-screen')];
 
-    viewport.querySelectorAll('.nav-mobile-screen').forEach((screen) => {
-      const isCurrent = screen === activeScreen;
-      const isBehind = screen === activeScreen?.mobileParentScreen;
-      screen.classList.toggle('is-current', isCurrent);
-      screen.classList.toggle('is-behind', isBehind);
-      if (!isCurrent && !isBehind) {
+  // Only the current screen can be reached: the others are still in the DOM (and, mid-slide,
+  // on screen), so without inert their links stay in the tab order and the a11y tree.
+  const syncInert = () => {
+    screens().forEach((screen) => { screen.inert = screen !== activeScreen; });
+  };
+
+  // Once a slide has finished, only the current screen keeps its box. A hidden parent left
+  // in the grid would set the viewport's height and leave empty scroll under a short menu.
+  const settle = () => {
+    window.clearTimeout(settleTimer);
+    settleTimer = window.setTimeout(() => {
+      screens().forEach((screen) => {
+        if (screen === activeScreen) return;
         screen.hidden = true;
-        screen.classList.remove('is-ahead');
-      } else {
-        screen.hidden = false;
-      }
-    });
+        screen.classList.remove('is-behind');
+        screen.classList.add('is-ahead');
+      });
+    }, MOBILE_SUBNAV_TRANSITION_MS + 40);
   };
 
   const createScreen = ({
@@ -192,6 +223,7 @@ function createMobileStackNavigator() {
     parentScreen = null,
     root = false,
   }) => {
+    const text = mobileNavText();
     const screen = document.createElement('section');
     screen.className = 'nav-mobile-screen';
     screen.mobileParentScreen = parentScreen;
@@ -203,6 +235,7 @@ function createMobileStackNavigator() {
       activeScreen = screen;
     } else {
       screen.classList.add('is-ahead');
+      screen.setAttribute('aria-label', title);
 
       const header = document.createElement('div');
       header.className = 'nav-mobile-screen-header';
@@ -210,16 +243,18 @@ function createMobileStackNavigator() {
       const backButton = document.createElement('button');
       backButton.type = 'button';
       backButton.className = 'nav-mobile-screen-back';
-      backButton.setAttribute('aria-label', `Back from ${title}`);
-      backButton.innerHTML = '<span aria-hidden="true">&larr;</span> Back';
+      backButton.setAttribute('aria-label', text.backFrom(title));
+      backButton.innerHTML = `<span class="nav-mobile-screen-back-icon" aria-hidden="true"></span>${text.back}`;
       backButton.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
         stack.goBack();
       });
 
+      // Focus lands here when the screen opens, so a screen reader announces where it is.
       const heading = document.createElement('p');
       heading.className = 'nav-mobile-screen-title';
+      heading.tabIndex = -1;
       heading.textContent = title;
       header.append(backButton, heading);
       screen.append(header);
@@ -232,7 +267,7 @@ function createMobileStackNavigator() {
       const overviewLink = document.createElement('a');
       overviewLink.className = 'nav-mobile-screen-overview';
       overviewLink.href = href;
-      overviewLink.textContent = `View ${title}`;
+      overviewLink.textContent = text.overview(title);
       body.append(overviewLink);
     }
 
@@ -245,53 +280,72 @@ function createMobileStackNavigator() {
     return { screen, body, list };
   };
 
-  const openScreen = (nextScreen) => {
+  const openScreen = (nextScreen, trigger = null) => {
     if (!nextScreen || nextScreen === activeScreen) return;
     const previousScreen = activeScreen;
+    const scrollBox = scroller();
+    if (previousScreen) previousScreen.mobileScrollTop = scrollBox?.scrollTop || 0;
+    nextScreen.mobileTrigger = trigger;
     nextScreen.hidden = false;
+    nextScreen.classList.remove('is-behind');
     nextScreen.classList.add('is-ahead');
+    activeScreen = nextScreen;
+    syncInert();
 
     afterNextPaint(() => {
       previousScreen?.classList.remove('is-current');
       previousScreen?.classList.add('is-behind');
       nextScreen.classList.remove('is-ahead');
       nextScreen.classList.add('is-current');
-      activeScreen = nextScreen;
+      // A new screen always starts at its top, wherever the last one was scrolled to.
+      if (scrollBox) scrollBox.scrollTop = 0;
+      nextScreen.querySelector('.nav-mobile-screen-title')?.focus({ preventScroll: true });
     });
 
-    window.setTimeout(syncVisibleScreens, MOBILE_SUBNAV_TRANSITION_MS + 60);
+    settle();
   };
 
   const goBack = () => {
-    const parentScreen = activeScreen?.mobileParentScreen;
+    const currentScreen = activeScreen;
+    const parentScreen = currentScreen?.mobileParentScreen;
     if (!parentScreen) return false;
 
-    const currentScreen = activeScreen;
     parentScreen.hidden = false;
+    parentScreen.classList.remove('is-ahead');
     parentScreen.classList.add('is-behind');
+    activeScreen = parentScreen;
+    syncInert();
 
     afterNextPaint(() => {
-      parentScreen.classList.remove('is-behind', 'is-ahead');
+      parentScreen.classList.remove('is-behind');
       parentScreen.classList.add('is-current');
-      currentScreen.classList.remove('is-current', 'is-behind');
+      currentScreen.classList.remove('is-current');
       currentScreen.classList.add('is-ahead');
-      activeScreen = parentScreen;
+      // Back to the parent as it was left: same scroll, focus on the item that opened it.
+      const scrollBox = scroller();
+      if (scrollBox) scrollBox.scrollTop = parentScreen.mobileScrollTop || 0;
+      currentScreen.mobileTrigger?.focus({ preventScroll: true });
     });
 
-    window.setTimeout(syncVisibleScreens, MOBILE_SUBNAV_TRANSITION_MS + 60);
+    settle();
     return true;
   };
 
   const reset = () => {
+    window.clearTimeout(settleTimer);
     activeScreen = rootScreen;
-    viewport.querySelectorAll('.nav-mobile-screen').forEach((screen) => {
+    screens().forEach((screen) => {
       const isRoot = screen === rootScreen;
       screen.hidden = !isRoot;
       screen.classList.toggle('is-current', isRoot);
       screen.classList.toggle('is-root', isRoot);
-      screen.classList.remove('is-behind', 'is-ahead');
-      if (!isRoot) screen.classList.add('is-ahead');
+      screen.classList.toggle('is-ahead', !isRoot);
+      screen.classList.remove('is-behind');
+      screen.mobileScrollTop = 0;
     });
+    syncInert();
+    const scrollBox = scroller();
+    if (scrollBox) scrollBox.scrollTop = 0;
   };
 
   stack.createScreen = createScreen;
@@ -465,7 +519,7 @@ function buildMobileScreenFromList(navigator, sourceList, options) {
           event.preventDefault();
           event.stopPropagation();
           if (isDesktop.matches) return;
-          navigator.openScreen(childScreen.screen);
+          navigator.openScreen(childScreen.screen, trigger);
         });
         return;
       }
@@ -493,8 +547,6 @@ function buildMobileNavStack(navSectionsList) {
   const navigator = createMobileStackNavigator();
   const rootScreen = navigator.createScreen({ root: true });
   const appendRootItem = (item) => {
-    const index = rootScreen.list.children.length;
-    item.style.setProperty('--nav-mobile-item-delay', `${340 + (index * 74)}ms`);
     rootScreen.list.append(item);
   };
   const appendRootLink = (label, href = '') => {
@@ -543,7 +595,7 @@ function buildMobileNavStack(navSectionsList) {
           event.preventDefault();
           event.stopPropagation();
           if (isDesktop.matches) return;
-          navigator.openScreen(childScreen.screen);
+          navigator.openScreen(childScreen.screen, trigger);
         });
         return;
       }
@@ -853,7 +905,7 @@ function closeOnEscape(e) {
         return;
       }
       // eslint-disable-next-line no-use-before-define
-      toggleMenu(nav, navSections);
+      setMobileMenu(nav, navSections, false);
       nav.querySelector('.nav-hamburger button')?.focus();
     }
   }
@@ -921,21 +973,6 @@ function toggleAllNavSections(sections, expanded = false) {
     });
 }
 
-function syncMobileMorphOrigin(nav) {
-  const button = nav?.querySelector('.nav-hamburger button');
-  if (!nav || !button) return;
-
-  const navRect = nav.getBoundingClientRect();
-  const buttonRect = button.getBoundingClientRect();
-  const x = (buttonRect.left - navRect.left) + (buttonRect.width / 2);
-  const y = (buttonRect.top - navRect.top) + (buttonRect.height / 2);
-  const radius = Math.ceil(Math.max(buttonRect.width, buttonRect.height) * 0.72);
-
-  nav.style.setProperty('--nav-morph-x', `${x}px`);
-  nav.style.setProperty('--nav-morph-y', `${y}px`);
-  nav.style.setProperty('--nav-morph-radius', `${radius}px`);
-}
-
 /**
  * Toggles the entire nav
  * @param {Element} nav The container element
@@ -947,9 +984,15 @@ function toggleMenu(nav, navSections, forceExpanded = null) {
     ? forceExpanded === true || forceExpanded === 'true'
     : nav.getAttribute('aria-expanded') !== 'true';
   const button = nav.querySelector('.nav-hamburger button');
-  syncMobileMorphOrigin(nav);
-  document.body.style.overflowY = (!isDesktop.matches && nextExpanded) ? 'hidden' : '';
-  document.body.classList.toggle('nav-mobile-open', !isDesktop.matches && nextExpanded);
+  const mobileOpen = !isDesktop.matches && nextExpanded;
+  clearTransitionTimer(nav, 'mobileCloseTimer');
+  nav.classList.remove('is-closing');
+  document.body.style.overflowY = mobileOpen ? 'hidden' : '';
+  document.body.classList.toggle('nav-mobile-open', mobileOpen);
+  // The open menu covers the page: keep focus and the screen reader inside it.
+  document.querySelectorAll('body > main, body > footer').forEach((region) => {
+    region.inert = mobileOpen;
+  });
   nav.setAttribute('aria-expanded', nextExpanded ? 'true' : 'false');
   toggleAllNavSections(navSections, false);
   navSections.querySelector('.nav-mobile-stack')?.reset?.();
@@ -984,6 +1027,30 @@ function toggleMenu(nav, navSections, forceExpanded = null) {
   } else {
     nav.removeEventListener('focusout', closeOnFocusLost);
   }
+}
+
+/**
+ * Opens or closes the mobile menu from a user action (the hamburger, Escape). Closing fades
+ * the menu out before it collapses (`.is-closing`, header.css); a breakpoint change still
+ * calls toggleMenu directly, so the layout switch itself is never animated.
+ */
+function setMobileMenu(nav, navSections, open) {
+  const isOpen = nav.getAttribute('aria-expanded') === 'true' && !nav.classList.contains('is-closing');
+  if (open === isOpen) return;
+  if (open || isDesktop.matches || prefersReducedMotion.matches) {
+    toggleMenu(nav, navSections, open);
+    return;
+  }
+
+  const button = nav.querySelector('.nav-hamburger button');
+  nav.classList.add('is-closing');
+  button?.setAttribute('aria-expanded', 'false');
+  button?.setAttribute('aria-label', 'Open navigation');
+  clearTransitionTimer(nav, 'mobileCloseTimer');
+  nav.mobileCloseTimer = window.setTimeout(() => {
+    nav.mobileCloseTimer = null;
+    toggleMenu(nav, navSections, false);
+  }, MOBILE_MENU_CLOSE_MS);
 }
 
 /**
@@ -1074,6 +1141,7 @@ function decorateTopBanner(section) {
     const optionLink = document.createElement('a');
     optionLink.href = locale ? localizedCurrentPageHref(locale) : resolveSiteHref(href);
     optionLink.textContent = label;
+    if (locale) optionLink.dataset.locale = locale;
     option.setAttribute('aria-selected', locale === currentSiteLocale() ? 'true' : 'false');
 
     optionLink.addEventListener('click', () => {
@@ -1127,33 +1195,143 @@ function decorateTopBanner(section) {
   chevron.append(chevronImg);
 }
 
+function buildNavIcon(name) {
+  const icon = document.createElement('span');
+  icon.className = `icon icon-${name}`;
+  const img = document.createElement('img');
+  img.src = `${window.hlx.codeBasePath}/icons/${name}.svg`;
+  img.alt = '';
+  img.loading = 'lazy';
+  icon.append(img);
+  return icon;
+}
+
+const isHotlineLink = (link) => /^tel:/i.test(link?.getAttribute('href') || '');
+
+/**
+ * The mobile menu's Quick links: the top banner's links (less the hotline, which has the
+ * bottom bar) and a real language switch, under the root screen's main list.
+ */
 function decorateMobileTopBannerLinks(topBanner, navSections) {
   if (!topBanner || !navSections) return;
   const linksList = topBanner.querySelector('.top-banner-links');
-  if (!linksList) return;
-  const wrapper = navSections.querySelector('.default-content-wrapper') || navSections;
-  if (!wrapper) return;
+  const host = navSections.querySelector('.nav-mobile-screen.is-root .nav-mobile-screen-body')
+    || navSections.querySelector('.default-content-wrapper')
+    || navSections;
+  const text = mobileNavText();
 
-  let mobileMeta = wrapper.querySelector('.nav-mobile-meta');
+  let mobileMeta = host.querySelector('.nav-mobile-meta');
   if (!mobileMeta) {
     mobileMeta = document.createElement('div');
     mobileMeta.className = 'nav-mobile-meta';
-    wrapper.prepend(mobileMeta);
+    host.append(mobileMeta);
   }
-
   mobileMeta.textContent = '';
-  const mobileLinks = linksList.cloneNode(true);
-  mobileLinks.classList.remove('top-banner-links');
-  mobileLinks.classList.add('nav-mobile-meta-links');
-  mobileMeta.append(mobileLinks);
 
-  const languageLabel = topBanner.querySelector('.top-banner-language-toggle span:not(.icon)');
-  if (languageLabel?.textContent.trim()) {
-    const languageChip = document.createElement('span');
-    languageChip.className = 'nav-mobile-meta-language';
-    languageChip.textContent = languageLabel.textContent.trim();
-    mobileMeta.append(languageChip);
+  if (linksList) {
+    const mobileLinks = linksList.cloneNode(true);
+    mobileLinks.classList.remove('top-banner-links');
+    // amber-alert-indicator.js finds the AMBER link by this class.
+    mobileLinks.classList.add('nav-mobile-meta-links');
+    mobileLinks.querySelectorAll('a').forEach((link) => {
+      if (isHotlineLink(link)) link.closest('li')?.remove();
+    });
+
+    if (mobileLinks.children.length) {
+      const title = document.createElement('p');
+      title.className = 'nav-mobile-meta-title';
+      title.id = 'nav-mobile-quick-links';
+      title.textContent = text.quickLinks;
+      mobileLinks.setAttribute('aria-labelledby', title.id);
+      mobileMeta.append(title, mobileLinks);
+    }
   }
+
+  const languageLinks = [...topBanner.querySelectorAll('.top-banner-language-panel a')];
+  if (languageLinks.length > 1) {
+    const current = currentSiteLocale();
+    const language = document.createElement('div');
+    language.className = 'nav-mobile-language';
+    language.setAttribute('role', 'group');
+    language.setAttribute('aria-label', text.language);
+    language.append(buildNavIcon('languages'));
+
+    languageLinks.forEach((source) => {
+      const { locale } = source.dataset;
+      const link = document.createElement('a');
+      link.href = source.href;
+      // Each language named in itself, as language switchers do.
+      if (locale === 'es') link.textContent = 'Español';
+      else if (locale === 'en') link.textContent = 'English';
+      else link.textContent = source.textContent.trim();
+      if (locale) {
+        link.lang = locale;
+        link.hreflang = locale;
+      }
+      if (locale && locale === current) link.setAttribute('aria-current', 'true');
+      language.append(link);
+    });
+    mobileMeta.append(language);
+  }
+
+  if (!mobileMeta.children.length) mobileMeta.remove();
+}
+
+/** The bottom bar's call button, from the top banner's tel: link. Hidden from 1392px. */
+function buildMobileHotlineButton(topBanner) {
+  const source = [...(topBanner?.querySelectorAll('.top-banner-links a') || [])].find(isHotlineLink);
+  if (!source) return null;
+
+  const label = source.textContent.replace(/\s+/g, ' ').trim();
+  const number = source.getAttribute('href').replace(/^tel:/i, '');
+  const link = document.createElement('a');
+  link.className = 'button nav-tool-hotline';
+  link.href = source.getAttribute('href');
+  // The visible label stays first in the name (WCAG 2.5.3); the number is for screen readers.
+  link.setAttribute('aria-label', `${mobileNavText().call} ${label}, ${number}`);
+  link.append(buildNavIcon('phone'), document.createTextNode(label));
+  return link;
+}
+
+/** The search box at the top of the mobile menu: typing then Enter goes to the results page. */
+function buildMobileSearch({ resultsPath, placeholder }) {
+  const text = mobileNavText();
+  const form = document.createElement('form');
+  form.className = 'nav-mobile-search';
+  form.setAttribute('role', 'search');
+  form.action = resolveSiteHref(resultsPath);
+  form.method = 'get';
+
+  const label = document.createElement('label');
+  label.className = 'u-sr-only';
+  label.htmlFor = 'nav-mobile-search-input';
+  label.textContent = placeholder || text.search;
+
+  const input = document.createElement('input');
+  input.id = 'nav-mobile-search-input';
+  input.className = 'nav-mobile-search-input';
+  input.type = 'search';
+  input.name = 'q';
+  input.placeholder = placeholder || text.search;
+  input.autocomplete = 'off';
+  input.enterKeyHint = 'search';
+
+  const submit = document.createElement('button');
+  submit.type = 'submit';
+  submit.className = 'nav-mobile-search-submit';
+  submit.setAttribute('aria-label', text.search);
+  submit.append(buildNavIcon('search'));
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const url = new URL(resolveSiteHref(resultsPath), window.location.origin);
+    const query = input.value.trim();
+    if (query) url.searchParams.set('q', query);
+    window.location.href = url.toString();
+  });
+
+  form.append(label, input, submit);
+  return form;
 }
 
 function toSlug(text) {
@@ -2721,14 +2899,15 @@ export default async function decorate(block) {
   hamburger.innerHTML = `<button type="button" aria-controls="nav" aria-label="Open navigation">
       <span class="nav-hamburger-icon"></span>
     </button>`;
-  hamburger.addEventListener('click', () => toggleMenu(nav, navSections));
+  hamburger.addEventListener('click', () => {
+    const isOpen = nav.getAttribute('aria-expanded') === 'true' && !nav.classList.contains('is-closing');
+    setMobileMenu(nav, navSections, !isOpen);
+  });
   nav.prepend(hamburger);
   nav.setAttribute('aria-expanded', 'false');
   // prevent mobile nav behavior on window resize
-  syncMobileMorphOrigin(nav);
   toggleMenu(nav, navSections, isDesktop.matches);
   isDesktop.addEventListener('change', () => {
-    syncMobileMorphOrigin(nav);
     toggleMenu(nav, navSections, isDesktop.matches);
   });
 
@@ -2744,8 +2923,15 @@ export default async function decorate(block) {
   // Inject icons into nav-tools buttons that carry an icon name in their title attribute
   const navTools = nav.querySelector('.nav-tools');
   if (navTools) {
-    const headerSearch = buildHeaderSearch(getSiteSearchConfig());
+    const searchConfig = getSiteSearchConfig();
+    const headerSearch = buildHeaderSearch(searchConfig);
     navTools.prepend(headerSearch);
+
+    // Mobile: a real search box heads the menu, and the hotline shares the bottom bar with Donate.
+    nav.querySelector('.nav-mobile-screen.is-root .nav-mobile-screen-body')
+      ?.prepend(buildMobileSearch(searchConfig));
+    const hotlineButton = buildMobileHotlineButton(topBanner);
+    if (hotlineButton) navTools.prepend(hotlineButton);
 
     navTools.querySelectorAll('a.button[title]').forEach((btn) => {
       const iconName = btn.getAttribute('title').trim();
@@ -2762,7 +2948,8 @@ export default async function decorate(block) {
       }
     });
 
-    const toolButtons = [...navTools.querySelectorAll('a.button')];
+    // Authored tools only: the hotline button above is the mobile bar's, not one of them.
+    const toolButtons = [...navTools.querySelectorAll('a.button:not(.nav-tool-hotline)')];
     toolButtons.forEach((btn, index) => {
       stripTrailingNavToolArrow(btn);
       btn.classList.remove('nav-tool-primary', 'nav-tool-accent', 'nav-tool-mobile-hidden');
@@ -2802,7 +2989,6 @@ export default async function decorate(block) {
   };
 
   updateStickyState();
-  window.addEventListener('resize', () => syncMobileMorphOrigin(nav));
   window.addEventListener('scroll', updateStickyState, { passive: true });
   window.addEventListener('resize', updateStickyState);
   isDesktop.addEventListener('change', updateStickyState);

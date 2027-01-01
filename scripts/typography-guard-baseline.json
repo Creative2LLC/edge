@@ -61,7 +61,6 @@
  "blocks/header/header-utilities.css|header .text-base|line-height|1.5rem",
  "blocks/header/header-utilities.css|header .text-sm|line-height|1.25rem",
  "blocks/header/header-utilities.css|header .text-xs|line-height|1rem",
- "blocks/header/header.css|header nav .nav-mobile-meta-links li|line-height|1.2",
  "blocks/header/header.css|header nav p|line-height|1",
  "blocks/historical-trends/historical-trends.css|.historical-trends .historical-trends-axis-label|letter-spacing|0.01em",
  "blocks/historical-trends/historical-trends.css|.historical-trends .historical-trends-axis-label|line-height|1.2",

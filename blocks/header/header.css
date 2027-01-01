@@ -90,8 +90,9 @@ header nav p {
   line-height: 1;
 }
 
-/* The mega nav's featured buttons take their label colour from the button standard. */
-header nav a:any-link:where(:not(.nav-accent)) {
+/* The mega nav's featured buttons and the mobile call button take their label colour
+   from the button standard. */
+header nav a:any-link:where(:not(.nav-accent, .nav-tool-hotline)) {
   color: currentcolor;
 }
 
@@ -150,23 +151,23 @@ header nav .nav-hamburger-icon::after {
   background: currentcolor;
 }
 
-header nav[aria-expanded='false'] .nav-hamburger-icon,
-header nav[aria-expanded='false'] .nav-hamburger-icon::before,
-header nav[aria-expanded='false'] .nav-hamburger-icon::after {
+header nav .nav-hamburger button[aria-expanded='false'] .nav-hamburger-icon,
+header nav .nav-hamburger button[aria-expanded='false'] .nav-hamburger-icon::before,
+header nav .nav-hamburger button[aria-expanded='false'] .nav-hamburger-icon::after {
   height: 2px;
   border-radius: 999px;
   background: currentcolor;
 }
 
-header nav[aria-expanded='false'] .nav-hamburger-icon::before {
+header nav .nav-hamburger button[aria-expanded='false'] .nav-hamburger-icon::before {
   top: -6px;
 }
 
-header nav[aria-expanded='false'] .nav-hamburger-icon::after {
+header nav .nav-hamburger button[aria-expanded='false'] .nav-hamburger-icon::after {
   top: 6px;
 }
 
-header nav[aria-expanded='true'] .nav-hamburger-icon {
+header nav .nav-hamburger button[aria-expanded='true'] .nav-hamburger-icon {
   height: 2px;
   background: transparent;
 }
@@ -177,8 +178,8 @@ header nav[aria-expanded='true'] .nav-hamburger button {
   color: #fff;
 }
 
-header nav[aria-expanded='true'] .nav-hamburger-icon::before,
-header nav[aria-expanded='true'] .nav-hamburger-icon::after {
+header nav .nav-hamburger button[aria-expanded='true'] .nav-hamburger-icon::before,
+header nav .nav-hamburger button[aria-expanded='true'] .nav-hamburger-icon::after {
   top: 0;
   left: 0;
   transform: rotate(45deg);
@@ -188,7 +189,7 @@ header nav[aria-expanded='true'] .nav-hamburger-icon::after {
   border-radius: 999px;
 }
 
-header nav[aria-expanded='true'] .nav-hamburger-icon::after {
+header nav .nav-hamburger button[aria-expanded='true'] .nav-hamburger-icon::after {
   top: 0;
   bottom: auto;
   transform: rotate(-45deg);
@@ -332,6 +333,12 @@ header nav .nav-sections .default-content-wrapper > ul > li > ul > li {
 /* tools */
 header nav .nav-tools {
   grid-area: tools;
+}
+
+/* The call button belongs to the mobile menu's bottom bar; the desktop top banner already
+   carries the hotline. The mobile section re-shows it at the same specificity. */
+header nav .nav-tools a.button.nav-tool-hotline {
+  display: none;
 }
 
 /* Hide empty column divs in nav-tools (e.g. placeholder col1 with no content) */
@@ -862,50 +869,75 @@ header .amber-alert-count {
   }
 }
 
-/* mobile + touch tablet navigation pattern */
+/* ==========================================================================
+   Mobile + touch-tablet menu (below 1392px)
+
+   Layout, top to bottom: header row (close + logo), a scrolling sheet that holds
+   the screen stack (search, main sections, Quick links), and a bottom bar
+   (hotline + Donate). Submenus are screens that push in from the right.
+
+   Motion, all of it:
+     open    the sheet fades in, its content fades up 8px      (--nav-mobile-fade)
+     close   the same, reversed, before the layout collapses   (.is-closing, header.js)
+     submenu the new screen slides over, the old one drifts    (--nav-mobile-push)
+   Keep the two durations in step with MOBILE_MENU_CLOSE_MS and
+   MOBILE_SUBNAV_TRANSITION_MS in header.js.
+   ========================================================================== */
+@keyframes nav-mobile-fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes nav-mobile-fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes nav-mobile-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 @media (width < 1392px) {
   /* stylelint-disable no-descending-specificity */
   header nav {
-    --nav-mobile-reveal-duration: 0.72s;
-    --nav-mobile-reveal-ease: cubic-bezier(0.16, 1, 0.3, 1);
-    --nav-mobile-content-delay: 0.22s;
+    --nav-mobile-fade: 200ms;
+    --nav-mobile-push: 300ms;
+    --nav-mobile-ease: cubic-bezier(0.2, 0, 0, 1);
+    --nav-mobile-ink: var(--ncmec-navy-raised);
+    --nav-mobile-rule: rgb(15 51 87 / 12%);
+    --nav-mobile-surface: var(--ncmec-white);
+    --nav-mobile-gutter: 16px;
 
     position: relative;
-    gap: 0 16px;
-    padding: 0 16px;
+    gap: 0 var(--nav-mobile-gutter);
+    padding: 0 var(--nav-mobile-gutter);
     isolation: isolate;
     overflow: hidden;
   }
 
-  header nav::before,
-  header nav::after {
-    content: '';
-    position: absolute;
-    pointer-events: none;
+  /* The open menu's sheet: it only fades. The page shows through while it does. */
+  body.nav-mobile-open header .nav-wrapper {
+    background: transparent;
   }
 
   header nav::before {
-    inset: -2px;
+    content: '';
+    position: absolute;
+    inset: 0;
     z-index: 1;
-    background:
-      radial-gradient(circle at 20% 18%, rgb(255 255 255 / 98%) 0 8%, rgb(255 255 255 / 0%) 9%),
-      linear-gradient(180deg, #fff 0%, #f8fbfe 100%);
-    clip-path: circle(var(--nav-morph-radius, 34px) at var(--nav-morph-x, 40px) var(--nav-morph-y, 40px));
-    transition:
-      clip-path var(--nav-mobile-reveal-duration) var(--nav-mobile-reveal-ease),
-      opacity 0.28s ease;
-    will-change: clip-path;
+    background: var(--nav-mobile-surface);
+    opacity: 0;
+    pointer-events: none;
   }
 
-  header nav::after {
-    inset: 0;
-    z-index: 0;
-    background:
-      radial-gradient(circle at 12% 10%, rgb(252 184 19 / 10%) 0 13%, transparent 14%),
-      radial-gradient(circle at 84% 16%, rgb(0 141 182 / 10%) 0 18%, transparent 19%),
-      linear-gradient(145deg, #86b9af 0%, #67929b 52%, #506f86 100%);
-    opacity: 0;
-    transition: opacity 0.5s ease;
+  header nav[aria-expanded='true']::before {
+    opacity: 1;
+    animation: nav-mobile-fade-in var(--nav-mobile-fade) ease both;
+  }
+
+  header nav[aria-expanded='true'].is-closing::before {
+    animation: nav-mobile-fade-out var(--nav-mobile-fade) ease forwards;
   }
 
   header nav[aria-expanded='true'] {
@@ -916,16 +948,6 @@ header .amber-alert-count {
     height: 100dvh;
     min-height: 100dvh;
     overflow: hidden;
-    background: transparent;
-    padding-bottom: max(20px, env(safe-area-inset-bottom));
-  }
-
-  header nav[aria-expanded='true']::after {
-    opacity: 1;
-  }
-
-  header nav[aria-expanded='true']::before {
-    clip-path: circle(160vmax at var(--nav-morph-x, 40px) var(--nav-morph-y, 40px));
   }
 
   header nav .nav-brand {
@@ -961,410 +983,340 @@ header .amber-alert-count {
     width: clamp(148px, 48vw, 184px);
     max-width: calc(100vw - 136px);
     min-width: 148px;
-    filter: drop-shadow(0 8px 20px rgb(5 21 33 / 18%));
   }
 
   header nav .nav-hamburger {
     z-index: 3;
   }
 
+  /* ---- the sheet: scrolls, edge to edge so rows and dividers can be ---- */
   header nav .nav-sections {
-    width: 100%;
-    position: relative;
-    z-index: 2;
-    display: block;
-    visibility: visible;
-    max-height: 0;
-    opacity: 0;
-    overflow: hidden;
-    pointer-events: none;
-    transform: translateY(30px);
-    transition:
-      opacity 0.3s ease,
-      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-      max-height 0.01s linear 0.42s;
-  }
-
-  header nav .nav-mobile-meta {
-    display: grid;
-    align-content: start;
-    gap: 8px;
-    margin-top: 10px;
-    margin-bottom: 14px;
-    padding: 14px;
-    border: 1px solid rgb(255 255 255 / 14%);
-    border-radius: 20px;
-    background: rgb(255 255 255 / 95%);
-    transition:
-      opacity 0.24s ease,
-      max-height 0.28s ease,
-      margin 0.24s ease,
-      padding 0.24s ease;
-  }
-
-  header nav .nav-mobile-meta-links {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    padding: 0;
-    margin: 0;
-    list-style: none;
-  }
-
-  header nav .nav-mobile-meta-links li {
-    display: flex;
-    min-width: 0;
-    color: #173d59;
-    font-size: var(--caption-size);
-    font-weight: var(--body-weight-strong);
-    line-height: 1.2;
-  }
-
-  header nav .nav-mobile-meta-links a {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    min-width: 0;
-    min-height: 42px;
-    border-radius: 12px;
-    border: 1px solid rgb(13 41 63 / 14%);
-    background: #fff;
-    padding: 8px 10px;
-    color: #173d59;
-    font-size: var(--caption-size);
-    font-weight: 600;
-    line-height: 1.2;
-    text-decoration: none;
-    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-  }
-
-  header nav .nav-mobile-meta-links a:hover,
-  header nav .nav-mobile-meta-links a:focus-visible {
-    transform: translateY(-1px);
-    border-color: rgb(0 141 182 / 28%);
-    box-shadow: 0 10px 18px rgb(17 54 82 / 8%);
-  }
-
-  header nav .nav-mobile-meta-links .icon {
-    width: 14px;
-    height: 14px;
-    flex: 0 0 14px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  header nav .nav-mobile-meta-links a.has-active-amber,
-  header nav .nav-mobile-meta-links a.has-active-amber:hover,
-  header nav .nav-mobile-meta-links a.has-active-amber:focus-visible {
-    border-color: var(--button-amber);
-    background: var(--button-amber);
-    color: var(--button-amber-label);
-  }
-
-  /* On the card's corner, like a notification dot: inline, it wrapped the label at phone width. */
-  header nav .nav-mobile-meta-links a.has-active-amber {
-    position: relative;
-  }
-
-  header nav .nav-mobile-meta-links a.has-active-amber .amber-alert-count {
-    position: absolute;
-    top: -8px;
-    right: -8px;
-    box-shadow: 0 0 0 2px var(--ncmec-white);
-  }
-
-  header nav .nav-mobile-meta-language {
-    display: inline-flex;
-    align-items: center;
-    justify-self: start;
-    min-height: 42px;
-    width: fit-content;
-    box-sizing: border-box;
-    border-radius: 999px;
-    border: 1px solid rgb(13 41 63 / 14%);
-    background: #fff;
-    padding: 6px 10px;
-    color: #173d59;
-    font-size: var(--caption-size);
-    font-weight: var(--body-weight-strong);
+    display: none;
   }
 
   header nav[aria-expanded='true'] .nav-sections {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-direction: column;
-    min-height: 0;
     min-width: 0;
+    min-height: 0;
     height: 100%;
-    max-height: none;
-    opacity: 1;
+    margin: 0 calc(var(--nav-mobile-gutter) * -1);
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding-right: 2px;
-    padding-bottom: 24px;
-    pointer-events: auto;
-    scrollbar-gutter: stable;
-    transform: translateY(0);
-    transition:
-      opacity 0.2s ease 0.12s,
-      transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.1s,
-      max-height 0s linear;
+    animation: nav-mobile-rise var(--nav-mobile-fade) var(--nav-mobile-ease) 40ms both;
+  }
+
+  header nav[aria-expanded='true'].is-closing .nav-sections,
+  header nav[aria-expanded='true'].is-closing .nav-tools {
+    animation: nav-mobile-fade-out calc(var(--nav-mobile-fade) * 0.75) ease forwards;
   }
 
   header nav .nav-sections .default-content-wrapper {
     display: flex;
     flex: 1;
-    min-height: 0;
     min-width: 0;
+    min-height: 0;
   }
 
-  header nav .nav-sections .default-content-wrapper > ul {
-    margin: 16px 0 0;
-    padding: 0;
-    list-style: none;
-    display: none;
-    gap: 0;
-    background: transparent;
-    border-radius: 0;
-    box-shadow: none;
-  }
-
+  /* The desktop mega menu stays in the DOM (the stack is built from it) but never shows. */
+  header nav .nav-sections .default-content-wrapper > ul,
   header nav .nav-sections .nav-top-list,
   header nav .nav-sections .nav-top-list > li,
   header nav .nav-sections .nav-top-list > li > a,
   header nav .nav-sections .nav-top-list > li > p > a,
   header nav .nav-sections .nav-top-list > li > .nav-mega-panel {
     display: none !important;
-    visibility: hidden !important;
-    max-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    opacity: 0 !important;
-    overflow: hidden !important;
-    pointer-events: none !important;
-    box-shadow: none !important;
   }
 
+  /* ---- the screen stack ---- */
   header nav .nav-mobile-stack {
     display: block;
-    position: relative;
     flex: 1;
-    min-height: 0;
     min-width: 0;
     width: 100%;
-    opacity: 0;
-    transform: translateY(22px);
-    transition:
-      opacity 0.28s ease,
-      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  header nav[aria-expanded='true'] .nav-mobile-stack {
-    opacity: 1;
-    transform: translateY(0);
-    transition-delay: var(--nav-mobile-content-delay);
   }
 
   header nav .nav-mobile-stack-viewport {
     position: relative;
     display: grid;
-    align-items: start;
-    width: 100%;
-    flex: 1 1 auto;
-    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100%;
 
-    /* The stacked screens slide beyond this viewport during navigation. Keep
-       that animation contained so hidden screens never leak into page paint. */
-    overflow: hidden;
+    /* Screens slide past the edges; clip (not hidden) keeps .nav-sections the scroll
+       container, so a screen's header can stick while its list scrolls. */
+    overflow: clip;
   }
 
   header nav .nav-mobile-screen {
-    position: relative;
     grid-area: 1 / 1;
     display: flex;
     flex-direction: column;
-    min-height: 0;
     min-width: 0;
-    max-width: 100%;
-    width: 100%;
-    box-sizing: border-box;
-    opacity: 0;
-    pointer-events: none;
-    transform: translateX(calc(100% + 28px));
+    background: var(--nav-mobile-surface);
     transition:
-      transform 0.46s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.22s ease;
-    will-change: transform, opacity;
+      transform var(--nav-mobile-push) var(--nav-mobile-ease),
+      opacity var(--nav-mobile-push) ease;
+  }
+
+  /* display: flex above would otherwise beat the hidden attribute, and a screen being put
+     away would slide visibly across to its parked position. */
+  header nav .nav-mobile-screen[hidden] {
+    display: none;
   }
 
   header nav .nav-mobile-screen.is-current {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateX(0);
     z-index: 2;
+    transform: none;
+    opacity: 1;
   }
 
   header nav .nav-mobile-screen.is-behind {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateX(-28%);
     z-index: 1;
+    transform: translateX(-25%);
+    opacity: 0;
   }
 
   header nav .nav-mobile-screen.is-ahead {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateX(calc(100% + 28px));
     z-index: 3;
+    transform: translateX(100%);
   }
 
   header nav .nav-mobile-screen-header {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-    gap: 12px;
-    padding: 6px 2px 0;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+    padding: 4px var(--nav-mobile-gutter) 12px;
+    border-bottom: 1px solid var(--nav-mobile-rule);
+    background: var(--nav-mobile-surface);
   }
 
   header nav .nav-mobile-screen-back {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    border: 1px solid rgb(13 41 63 / 12%);
+    gap: 6px;
+    min-height: 44px;
+    margin-left: -8px;
+    padding: 0 12px 0 8px;
+    border: 0;
     border-radius: 999px;
-    background: rgb(255 255 255 / 84%);
-    box-shadow: 0 12px 26px rgb(13 41 63 / 10%);
-    color: var(--ncmec-navy-raised);
-    padding: 11px 16px;
+    background: transparent;
+    color: var(--link-color);
     font-size: var(--body-sm-size);
-    font-weight: 700;
+    font-weight: var(--body-weight-strong);
+    cursor: pointer;
+  }
+
+  header nav .nav-mobile-screen-back-icon {
+    width: 9px;
+    height: 9px;
+    border-bottom: 2px solid currentcolor;
+    border-left: 2px solid currentcolor;
+    transform: rotate(45deg);
   }
 
   header nav .nav-mobile-screen-title {
-    min-width: 0;
+    color: var(--nav-mobile-ink);
+    font-size: var(--heading-4-size);
+    font-weight: var(--body-weight-bold);
+    line-height: var(--heading-line-height);
     overflow-wrap: anywhere;
-    color: #10344f;
-    font-size: var(--heading-6-size);
-    font-weight: 700;
-    line-height: 1.2;
+  }
+
+  /* Focus is moved here for screen readers; it is not a control, so no ring. */
+  header nav .nav-mobile-screen-title:focus {
+    outline: none;
   }
 
   header nav .nav-mobile-screen-body {
     display: flex;
-    flex: 1 1 auto;
+    flex: 1 0 auto;
     flex-direction: column;
-    min-height: 0;
     min-width: 0;
-    gap: 0;
-    width: 100%;
-    overflow: visible;
-    padding: 14px 2px 18px;
-    box-sizing: border-box;
+    padding: 4px 0 24px;
   }
 
-  header nav .nav-mobile-screen-overview {
-    display: inline-flex;
+  /* ---- search, top of the root screen ---- */
+  header nav .nav-mobile-search {
+    position: relative;
+    display: flex;
     align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    min-height: 46px;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    color: #173d59;
-    text-decoration: none;
-    font-size: var(--body-sm-size);
-    font-weight: 700;
-    padding: 10px 18px 8px;
+    margin: 4px var(--nav-mobile-gutter) 8px;
+  }
+
+  header nav .nav-mobile-search-input {
     box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    margin: 0;
+    padding: 0 52px 0 20px;
+    border: 1px solid var(--nav-mobile-rule);
+    border-radius: 999px;
+    background: var(--ncmec-gray-lightest);
+    color: var(--nav-mobile-ink);
+
+    /* 16px or more, or iOS zooms the page when the field takes focus. */
+    font-size: var(--body-size);
+    appearance: none;
   }
 
-  header nav .nav-mobile-screen-overview::after {
-    content: '';
-    width: 11px;
-    height: 11px;
-    flex: 0 0 11px;
-    border-top: 2.5px solid currentcolor;
-    border-right: 2.5px solid currentcolor;
-    transform: rotate(45deg);
+  header nav .nav-mobile-search-input::-webkit-search-cancel-button {
+    appearance: none;
   }
 
-  header nav .nav-mobile-screen-overview + .nav-mobile-screen-list {
-    margin-top: -2px;
+  header nav .nav-mobile-search-input:focus-visible {
+    border-color: var(--link-color);
+    outline: 2px solid var(--link-color);
+    outline-offset: 0;
+    background: var(--nav-mobile-surface);
   }
 
+  header nav .nav-mobile-search-submit {
+    position: absolute;
+    right: 4px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  header nav .nav-mobile-search-submit .icon,
+  header nav .nav-mobile-search-submit img {
+    width: 20px;
+    height: 20px;
+  }
+
+  header nav .nav-mobile-search-submit:focus-visible {
+    outline: 2px solid var(--link-color);
+    outline-offset: 0;
+  }
+
+  /* ---- rows ---- */
   header nav .nav-mobile-screen-list {
     display: grid;
-    gap: 0;
     margin: 0;
-    padding: 0 0 6px;
+    padding: 0;
     list-style: none;
-    min-width: 0;
-  }
-
-  header nav .nav-mobile-screen-item,
-  header nav .nav-mobile-rich-card {
-    width: 100%;
   }
 
   header nav .nav-mobile-screen-item + .nav-mobile-screen-item {
-    margin-top: -2px;
-  }
-
-  header nav .nav-mobile-screen-body > .nav-mobile-screen-list > .nav-mobile-screen-item:first-child .nav-mobile-screen-link,
-  header nav .nav-mobile-screen-body > .nav-mobile-screen-list > .nav-mobile-screen-item:first-child .nav-mobile-screen-trigger {
-    border-top-width: 2px;
+    border-top: 1px solid var(--nav-mobile-rule);
   }
 
   header nav .nav-mobile-screen-link,
   header nav .nav-mobile-screen-trigger {
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 16px;
     width: 100%;
-    min-height: 78px;
-    border-top: 2px solid #0a1f32;
-    border-right: 0;
-    border-bottom: 2px solid #0a1f32;
-    border-left: 0;
+    min-height: 52px;
+    margin: 0;
+    padding: 12px var(--nav-mobile-gutter);
+    border: 0;
     border-radius: 0;
-    background: linear-gradient(180deg, #fff 0%, #f7fafc 100%);
-    box-shadow: none;
-    color: #10344f;
+    background: transparent;
+    color: var(--nav-mobile-ink);
     text-align: left;
     text-decoration: none;
     font-size: var(--body-size);
-    font-weight: 700;
-    line-height: 1.2;
-    padding: 18px 20px;
-    box-sizing: border-box;
+    font-weight: var(--body-weight-strong);
+    line-height: var(--deck-line-height);
+    transition: background-color var(--hover-duration) var(--hover-ease);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  header nav .nav-mobile-root-list .nav-mobile-screen-link,
+  header nav .nav-mobile-root-list .nav-mobile-screen-trigger {
+    min-height: 56px;
+    font-size: var(--heading-5-size);
+    font-weight: var(--body-weight-bold);
+  }
+
+  /* Above the header's `a:any-link { color: currentcolor }`, which would grey them out. */
+  header nav a.nav-mobile-screen-link:any-link {
+    color: var(--nav-mobile-ink);
+  }
+
+  header nav a.nav-mobile-screen-overview:any-link {
+    color: var(--link-color);
   }
 
   header nav .nav-mobile-screen-trigger {
     cursor: pointer;
   }
 
-  header nav .nav-mobile-root-list > li .nav-mobile-screen-link,
-  header nav .nav-mobile-root-list > li .nav-mobile-screen-trigger {
-    min-height: 118px;
-    font-size: var(--deck-size);
-    line-height: 1.08;
-    padding: 28px 26px;
-  }
-
+  /* › opens more; a plain row goes to its page. */
   header nav .nav-mobile-screen-trigger::after {
     content: '';
-    width: 15px;
-    height: 15px;
-    flex: 0 0 15px;
-    border-top: 3px solid currentcolor;
-    border-right: 3px solid currentcolor;
+    flex: 0 0 auto;
+    width: 9px;
+    height: 9px;
+    margin-right: 4px;
+    border-top: 2px solid currentcolor;
+    border-right: 2px solid currentcolor;
     transform: rotate(45deg);
+    opacity: 0.7;
   }
 
+  header nav .nav-mobile-screen-link:active,
+  header nav .nav-mobile-screen-trigger:active,
+  header nav .nav-mobile-screen-overview:active {
+    background: var(--ncmec-blue-tint);
+  }
+
+  header nav .nav-mobile-screen-link:focus-visible,
+  header nav .nav-mobile-screen-trigger:focus-visible,
+  header nav .nav-mobile-screen-overview:focus-visible,
+  header nav .nav-mobile-screen-back:focus-visible {
+    outline: 2px solid var(--link-color);
+    outline-offset: -2px;
+  }
+
+  /* The section's own page, first row of its submenu. */
+  header nav .nav-mobile-screen-overview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 52px;
+    padding: 12px var(--nav-mobile-gutter);
+    border-bottom: 1px solid var(--nav-mobile-rule);
+    color: var(--link-color);
+    text-decoration: none;
+    font-size: var(--body-size);
+    font-weight: var(--body-weight-strong);
+    transition: background-color var(--hover-duration) var(--hover-ease);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  header nav .nav-mobile-screen-overview::after {
+    content: '\2192';
+    content: '\2192' / '';
+    flex: 0 0 auto;
+    font-size: var(--body-lg-size);
+  }
+
+  @media (hover: hover) {
+    header nav .nav-mobile-screen-link:hover,
+    header nav .nav-mobile-screen-trigger:hover,
+    header nav .nav-mobile-screen-overview:hover {
+      background: var(--ncmec-blue-tint);
+    }
+  }
+
+  /* ---- featured promos (root screen only) ---- */
   header nav .nav-mobile-rich-card {
     border: 0;
     border-radius: 18px;
@@ -1373,10 +1325,9 @@ header .amber-alert-count {
       inset 0 0 0 1px rgb(19 54 84 / 8%),
       0 8px 18px rgb(7 24 38 / 6%);
     padding: 16px 18px;
-    margin-top: 14px;
+    margin: 14px var(--nav-mobile-gutter) 0;
   }
 
-  /* Featured desktop promos make nested mobile menus needlessly long. */
   header nav .nav-mobile-screen:not(.is-root) .nav-mobile-rich-card {
     display: none;
   }
@@ -1411,12 +1362,7 @@ header .amber-alert-count {
     line-height: 1.28;
   }
 
-  header nav .nav-mobile-rich-card .nav-mobile-rich-card-label {
-    display: block !important;
-    width: 100%;
-    margin-bottom: 8px;
-  }
-
+  header nav .nav-mobile-rich-card .nav-mobile-rich-card-label,
   header nav .nav-mobile-rich-card .nav-mobile-rich-card-heading {
     display: block !important;
     width: 100%;
@@ -1447,127 +1393,170 @@ header .amber-alert-count {
     margin-top: 12px;
   }
 
-  header nav .nav-mobile-meta,
-  header nav .nav-tools .columns > div > * {
-    opacity: 0;
-    transform: translateY(22px);
-    transition:
-      opacity 0.28s ease,
-      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  header nav .nav-mobile-root-list > li {
-    opacity: 0;
-    transform: translateY(28px);
-    transition:
-      opacity 0.4s ease,
-      transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-    will-change: opacity, transform;
-  }
-
-  header nav[aria-expanded='true'] .nav-mobile-root-list > li {
-    opacity: 1;
-    transform: translateY(0);
-    transition-delay: var(--nav-mobile-item-delay, 280ms);
-  }
-
-  header nav[aria-expanded='true'] .nav-mobile-meta {
-    opacity: 1;
-    transform: translateY(0);
-    transition-delay: 0.32s;
-  }
-
-  header nav .nav-sections .default-content-wrapper > ul.nav-top-list .nav-drop > .nav-mega-panel {
-    display: none !important;
-  }
-
-  header nav .nav-tools {
-    width: 100%;
-    display: block;
-    position: relative;
-    z-index: 3;
-    max-height: 0;
-    opacity: 0;
-    overflow: hidden;
-    pointer-events: none;
-    transform: translateY(24px);
-    transition:
-      opacity 0.26s ease,
-      transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-      max-height 0.01s linear 0.36s;
-  }
-
-  header nav[aria-expanded='true'] .nav-tools {
-    position: static;
-    max-height: 420px;
-    margin-top: 0;
-    padding: 14px 0 max(14px, env(safe-area-inset-bottom));
-    border-top: 1px solid rgb(13 41 63 / 14%);
-    background: rgb(255 255 255 / 52%);
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateY(0);
-    transition:
-      opacity 0.16s ease 0.48s,
-      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.44s,
-      max-height 0s linear;
-  }
-
-  header nav[aria-expanded='true'] .nav-tools .columns > div > :nth-child(1) {
-    opacity: 1;
-    transform: translateY(0);
-    transition-delay: 0.56s;
-  }
-
-  header nav[aria-expanded='true'] .nav-tools .columns > div > :nth-child(2) {
-    opacity: 1;
-    transform: translateY(0);
-    transition-delay: 0.64s;
-  }
-
-  header nav[aria-expanded='true'] .nav-tools .columns > div > :nth-child(3) {
-    opacity: 1;
-    transform: translateY(0);
-    transition-delay: 0.72s;
-  }
-
-  header nav .nav-tools .columns > div {
+  /* ---- Quick links + language, under the main list ---- */
+  header nav .nav-mobile-meta {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 20px var(--nav-mobile-gutter) 0;
+    border-top: 1px solid var(--nav-mobile-rule);
   }
 
-  header nav .nav-search {
+  header nav .nav-mobile-meta-title {
+    margin: 0;
+    color: var(--ncmec-gray-dark);
+    font-size: var(--caption-size);
+    font-weight: var(--body-weight-bold);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+  }
+
+  /* Two across on phones, one per link on wider screens, never an empty column. */
+  header nav .nav-mobile-meta-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  header nav .nav-mobile-meta-links li {
+    display: flex;
+    min-width: 0;
+  }
+
+  header nav .nav-mobile-meta-links a {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 8px;
     width: 100%;
-    margin-bottom: 12px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--ncmec-blue-tint);
+    color: var(--nav-mobile-ink);
+    font-size: var(--body-sm-size);
+    font-weight: var(--body-weight-strong);
+    line-height: var(--button-line-height);
+    text-decoration: none;
+    transition: background-color var(--hover-duration) var(--hover-ease);
   }
 
-  header nav .nav-search-form {
-    width: 100%;
-    height: 56px;
+  header nav .nav-mobile-meta-links a:focus-visible,
+  header nav .nav-mobile-language a:focus-visible {
+    outline: 2px solid var(--link-color);
+    outline-offset: 2px;
   }
 
-  header nav .nav-search-input {
+  header nav .nav-mobile-meta-links .icon {
+    display: inline-flex;
+    flex: 0 0 16px;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+  }
+
+  header nav .nav-mobile-meta-links a.has-active-amber,
+  header nav .nav-mobile-meta-links a.has-active-amber:hover,
+  header nav .nav-mobile-meta-links a.has-active-amber:focus-visible {
+    background: var(--button-amber);
+    color: var(--button-amber-label);
+  }
+
+  /* On the card's corner, like a notification dot: inline, it wrapped the label at phone width. */
+  header nav .nav-mobile-meta-links a.has-active-amber {
+    position: relative;
+  }
+
+  header nav .nav-mobile-meta-links a.has-active-amber .amber-alert-count {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    box-shadow: 0 0 0 2px var(--ncmec-white);
+  }
+
+  header nav .nav-mobile-language {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: fit-content;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--ncmec-gray-lightest);
+  }
+
+  header nav .nav-mobile-language .icon {
+    display: inline-flex;
+    width: 18px;
+    height: 18px;
+    margin: 0 4px 0 8px;
+  }
+
+  header nav .nav-mobile-language a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    color: var(--nav-mobile-ink);
+    font-size: var(--body-sm-size);
+    font-weight: var(--body-weight-strong);
+    text-decoration: none;
+  }
+
+  header nav .nav-mobile-language a[aria-current='true'] {
+    background: var(--nav-mobile-surface);
+    box-shadow: 0 1px 3px rgb(15 51 87 / 18%);
+  }
+
+  @media (hover: hover) {
+    header nav .nav-mobile-meta-links a:not(.has-active-amber):hover {
+      background: var(--ncmec-gray-lightest);
+    }
+  }
+
+  /* ---- bottom bar: hotline + Donate ---- */
+  header nav .nav-tools {
     display: none;
   }
 
-  header nav .nav-search-panel {
-    display: none !important;
+  header nav[aria-expanded='true'] .nav-tools {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 calc(var(--nav-mobile-gutter) * -1);
+    padding: 12px var(--nav-mobile-gutter) max(12px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--nav-mobile-rule);
+    background: var(--nav-mobile-surface);
+    animation: nav-mobile-rise var(--nav-mobile-fade) var(--nav-mobile-ease) 40ms both;
   }
 
-  header nav .nav-tools .nav-search a.button.nav-search-trigger {
-    width: 100%;
-    height: 56px;
-    min-height: 56px;
-    justify-content: center;
+  /* The authored Columns wrapper around Donate adds nothing here: let its buttons be the
+     bar's own items. */
+  header nav .nav-tools .columns-wrapper,
+  header nav .nav-tools .columns,
+  header nav .nav-tools .columns > div,
+  header nav .nav-tools .columns > div > div,
+  header nav .nav-tools .button-container,
+  header nav .nav-tools .button-container > em,
+  header nav .nav-tools .button-container > strong {
+    display: contents;
   }
 
-  header nav .nav-tools .button-container {
-    margin: 0;
+  /* The menu's own search box replaces the header's Search button. */
+  header nav .nav-tools .nav-search {
+    display: none;
   }
 
   header nav .nav-tools a.button {
-    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
     min-height: 56px;
     margin: 0;
     box-sizing: border-box;
@@ -1578,27 +1567,34 @@ header .amber-alert-count {
     justify-content: center;
     gap: 10px;
     font-weight: 600;
-    box-shadow: 0 8px 16px rgb(13 41 63 / 8%);
   }
 
   header nav .nav-tools a.button.nav-tool-mobile-hidden {
     display: none;
   }
 
-  header nav .nav-tools a.button.nav-tool-primary {
-    background: var(--ncmec-navy-raised);
-    color: #fff;
-    border: 0;
+  /* The call button wears the standard primary button; Donate keeps its exempt outline.
+     Both at the standard's size, so the pair reads as one bar. */
+  header nav .nav-tools a.button.nav-tool-hotline {
+    display: inline-flex;
+    flex-grow: 1.2;
   }
 
-  header nav .nav-tools a.button.nav-tool-primary .icon img {
+  header nav .nav-tools a.button.nav-tool-hotline .icon img {
     filter: brightness(0) invert(1);
   }
 
   header nav .nav-tools a.button.nav-tool-accent {
-    background: #fff;
-    color: #0d2a3f;
-    border: 2px solid #0d2a3f;
+    background: var(--ncmec-white);
+    color: var(--ncmec-navy-raised);
+    border: 2px solid var(--ncmec-navy-raised);
+    font-size: var(--button-font-size);
+  }
+
+  header nav .nav-tools a.button .icon,
+  header nav .nav-tools a.button .icon img {
+    width: 20px;
+    height: 20px;
   }
 
   body.nav-mobile-open .get-help-host {
@@ -1609,43 +1605,22 @@ header .amber-alert-count {
   /* stylelint-enable no-descending-specificity */
 }
 
-@media (width >= 640px) and (width < 1392px) {
-  header nav .nav-mobile-meta {
-    grid-template-columns: 1fr;
-    align-items: start;
-    gap: 10px;
-  }
-
-  header nav .nav-mobile-meta-links {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  header nav .nav-mobile-meta-language {
-    align-self: auto;
-  }
-}
-
-@media (width >= 900px) and (width < 1392px) {
-  header nav .nav-mobile-meta-links {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   header nav .nav-hamburger button,
   header nav .nav-hamburger-icon,
   header nav .nav-hamburger-icon::before,
   header nav .nav-hamburger-icon::after,
-  header nav .nav-mobile-meta,
-  header nav .nav-mobile-meta-links a,
-  header nav .nav-mobile-stack,
+  header nav::before,
+  header nav .nav-sections,
+  header nav .nav-tools,
   header nav .nav-mobile-screen,
-  header nav .nav-mobile-root-list > li,
   header nav .nav-mobile-screen-link,
   header nav .nav-mobile-screen-trigger,
-  header nav .nav-tools {
+  header nav .nav-mobile-screen-overview,
+  header nav .nav-mobile-meta-links a {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
   }
 }
